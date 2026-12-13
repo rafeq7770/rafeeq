@@ -1,0 +1,52 @@
+/* ============================================================
+   brand-theme.css — رفيق
+   هوية كل فرع. «رفيق دمج» هو الأصل والباقي يورّث الألوان الأساسية.
+   يُحمّل بعد style.css عشان يOverride متغيرات الألوان.
+   ============================================================ */
+
+/* الأصل: رفيق الدمج */
+[data-brand="inclusion"] {
+  --primary: #3b82f6; --primary-light: #60a5fa; --primary-dark: #1d4ed8; --primary-soft: #eaf3ff;
+}
+[data-brand="rafeeq"] {
+  --primary: #0F766E; --primary-light: #14B8A6; --primary-dark: #115E59; --primary-soft: #F0FDFA;
+}
+[data-brand="speech"] {
+  --primary: #6d5dfc; --primary-light: #8b7dff; --primary-dark: #4c3fc4; --primary-soft: #efecff;
+}
+[data-brand="skills"] {
+  --primary: #f59e0b; --primary-light: #fbbf24; --primary-dark: #b45309; --primary-soft: #fff5e5;
+}
+[data-brand="academic"] {
+  --primary: #10b981; --primary-light: #34d399; --primary-dark: #047857; --primary-soft: #e8fff6;
+}
+[data-brand="music"] {
+  --primary: #ec4899; --primary-light: #f472b6; --primary-dark: #be185d; --primary-soft: #ffeef6;
+}
+
+/* زر اختيار الفرع في الهيدر */
+.brand-switcher {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--primary-soft); color: var(--primary-dark);
+  border: 1px solid var(--primary); border-radius: 100px;
+  padding: 6px 10px; font-family: inherit; font-size: 0.78rem;
+  font-weight: 800; cursor: pointer; line-height: 1.2;
+}
+.brand-switcher:hover { filter: brightness(0.97); }
+.brand-switcher i { font-size: 0.65rem; opacity: 0.7; }
+
+/* قائمة الفروع */
+#brand-modal .modal-content { max-width: 460px; }
+#brand-list { max-height: 60vh; overflow-y: auto; }
+.brand-modal-note {
+  font-size: 0.72rem; color: var(--text-muted); text-align: center;
+  margin: 0.5rem 0 0.75rem; line-height: 1.6;
+}
+
+/* شرائح الوحدات (تُستخدم في لوحة الإدارة) */
+.module-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--primary-soft); color: var(--primary-dark);
+  border-radius: 100px; padding: 4px 10px; margin: 0 4px 6px 0;
+  font-size: 0.7rem; font-weight: 700;
+}
