@@ -1,0 +1,35 @@
+name: unpack-build
+
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack build to repo root
+        run: |
+          set -euo pipefail
+          zipfile=$(ls *.zip | grep -i v42b | head -1)
+          echo "using $zipfile"
+          shopt -s dotglob
+          for f in *; do
+            case "$f" in
+              .git|.github|"$zipfile") ;;
+              *) rm -rf -- "$f" ;;
+            esac
+          done
+          unzip -o -q "$zipfile" -d .
+          rm -f -- "$zipfile"
+          git config user.name "rafeeq-deploy"
+          git config user.email "rafeeq-deploy@users.noreply.github.com"
+          git add -A
+          git commit -m "rafeeq v42b build at repo root"
+          git push origin HEAD:main
