@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-brand="inclusion">
+<head><!-- هاش سكربت Live Server للتطوير فقط — بدون unsafe-inline -->
+<meta http-equiv="Content-Security-Policy" 
+      content="default-src 'self';
+               script-src 'self' 'sha256-pCoaraD72sMRZis5AiyUsqyL3a5kZeToAHX9YVhUEkI=';
+               style-src 'self' 'unsafe-inline';
+               font-src 'self' data:;
+               connect-src 'self' https://*.supabase.co https://*.sentry.io;
+               img-src 'self' data: blob: https://cdn.jsdelivr.net https://api.dicebear.com https://*.supabase.co;
+               object-src 'none';
+               base-uri 'self';
+               form-action 'self';">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق | Rafeeq</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230F766E%22/><text x=%2250%22 y=%2250%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22central%22>💬</text></svg>">
+    <meta name="theme-color" content="#0F766E">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="رفيق">
+    
+    <script src="vendor/supabase-js.js"></script>
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="vendor/html2pdf.bundle.min.js"></script>
+    <script src="vendor/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="vendor/fonts.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="brand-theme.css">
+    <link rel="stylesheet" href="ui-v2.css">
+    <link rel="stylesheet" href="assets/words/word-photos.css">
+</head>
+<body>
+<div class="app-container" id="app-root">
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <div id="sw-update-banner" role="status" aria-live="polite">
+        <span>في تحديث جديد لرفيق.</span>
+        <button type="button" data-onclick="applySWUpdate()">تحديث الآن</button>
+    </div>
+
+    <div id="auth-screen" class="screen active">
+        <div class="auth-shell">
+            <div class="auth-brand">
+                <div class="auth-logo"><i class="fa-solid fa-microphone-lines"></i></div>
+                <h1 class="auth-wordmark">رفيق</h1>
+                <p class="auth-tagline">النظام السريري المتكامل</p>
+            </div>
+
+            <div class="card auth-card">
+                <div class="auth-tabs" role="tablist" aria-label="دخول أو حساب جديد">
+                    <button data-onclick="switchAuthMode('login')" id="tab-login" class="auth-tab active" role="tab" aria-selected="true"><i class="fa-solid fa-right-to-bracket"></i> تسجيل دخول</button>
+                    <button data-onclick="switchAuthMode('signup')" id="tab-signup" class="auth-tab" role="tab" aria-selected="false"><i class="fa-solid fa-user-plus"></i> حساب جديد</button>
+                </div>
+
+                <div class="input-group" id="name-group" style="display:none">
+                    <label class="input-label" for="auth-name">الاسم</label>
+                    <input type="text" id="auth-name" class="form-control" placeholder="الاسم الكامل" autocomplete="name">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="auth-email">البريد الإلكتروني</label>
+                    <input type="email" id="auth-email" class="form-control auth-ltr" placeholder="بريدك الإلكتروني" autocomplete="email" inputmode="email">
+                </div>
+                <div class="input-group auth-pass-group">
+                    <label class="input-label" for="auth-password">كلمة المرور</label>
+                    <input type="password" id="auth-password" class="form-control auth-ltr" placeholder="••••••••" autocomplete="current-password">
+                </div>
+
+                <button type="button" id="forgot-password-btn" class="auth-link" data-onclick="openForgotPassword()">نسيت كلمة المرور؟</button>
+
+                <button class="btn btn-primary w-full auth-submit" data-onclick="handleAuth()" id="btn-auth"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</button>
+                <p id="auth-hint" class="auth-hint"></p>
+
+                <div class="auth-divider"><span>أو</span></div>
+                <button class="btn btn-outline w-full auth-demo" data-onclick="enterDemoMode()"><i class="fa-solid fa-bolt"></i> دخول تجريبي سريع</button>
+            </div>
+
+            <p class="auth-legal">
+                بالدخول، أنت توافق على
+                <a href="terms.html" target="_blank" rel="noopener noreferrer">شروط الاستخدام</a>
+                و
+                <a href="privacy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="app-shell" class="hidden" style="flex:1;display:flex;flex-direction:column;height:100%">
+        <div id="demo-banner" class="hidden demo-banner">⚠️ وضع تجريبي — البيانات مش هتتحفظ بعد إعادة التحميل</div>
+        <header class="app-header">
+            <div class="brand-mark"><i class="fa-solid fa-microphone-lines"></i> رفيق</div>
+            <div class="header-actions">
+                <span id="net-status" aria-label="متصل بالإنترنت">● متصل</span>
+                <button class="brand-switcher" data-onclick="openBrandMenu()" id="brand-switcher" aria-label="اختيار الفرع"><span id="brand-switcher-icon">🤝</span><span id="brand-switcher-name">رفيق الدمج</span><i class="fa-solid fa-chevron-down"></i></button>
+                <button class="icon-btn" data-onclick="toggleDarkMode()" id="dark-mode-btn" aria-label="الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </header>
+        
+        <main style="flex:1;overflow-y:auto;padding:1rem; padding-bottom:110px;" id="main-content">
+            
+            <!-- الرئيسية -->
+            <div id="view-home" class="view-section">
+
+                <div id="trial-banner" class="hidden">
+                    <span class="tb-text"><i class="fa-solid fa-hourglass-half"></i> التجريبي باقي <b id="trial-days">14</b> يوم</span>
+                    <button class="btn btn-sm btn-primary" data-onclick="openModal('paywall-modal')">اشترك</button>
+                </div>
+
+                <div class="home-hero">
+                    <div id="user-greeting" class="home-greeting">مرحباً</div>
+                    <div class="home-sub" id="home-today-line"></div>
+                </div>
+
+                <!-- الفعل الأساسي: الجلسة الجاية -->
+                <div id="daily-plan-cta" class="card cta-next" data-onclick="navigateTo('daily-plan')">
+                    <div class="cta-next-body">
+                        <div class="cta-top"><span class="cta-eyebrow">الجلسة الجاية</span><span class="cta-time num" id="cta-next-time"></span></div>
+                        <h3 id="cta-next-title">خطة اليوم</h3>
+                        <p id="daily-plan-cta-text">اضغط لتجهيز جلسات اليوم</p>
+                    </div>
+                    <button class="btn btn-primary cta-start" id="cta-start-btn" data-onclick="event.stopPropagation();startNextFromHome()">ابدأ</button>
+                </div>
+
+                <div class="section-head">
+                    <h3>خطة اليوم</h3>
+                    <button class="link-btn" data-onclick="navigateTo('daily-plan')">كل الخطة <i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+                <div id="home-today" class="stack"></div>
+
+                <div class="section-head">
+                    <h3>أطفالي</h3>
+                    <button class="link-btn" data-onclick="openModal('add-kid-modal')"><i class="fa-solid fa-plus"></i> إضافة</button>
+                </div>
+                <div id="kids-list-container"></div>
+
+                <div class="section-head"><h3>مواضيع وقصص</h3></div>
+                <div class="row-label">مواضيع يومية</div>
+                <div class="horizontal-scroll" id="scenarios-grid"></div>
+                <div class="row-label">قصص تفاعلية</div>
+                <div class="horizontal-scroll" id="stories-grid"></div>
+
+                <div class="card progress-card">
+                    <div class="section-head in-card" style="margin:0 0 10px">
+                        <h3>تقدمي</h3>
+                        <button class="link-btn" data-onclick="startQuickDemo()"><i class="fa-solid fa-bolt"></i> تجربة سريعة</button>
+                    </div>
+                    <div class="stat-row">
+                        <div><b id="stat-sessions">0</b><span>جلسة</span></div>
+                        <div><b id="stat-accuracy">0%</b><span>متوسط الدقة</span></div>
+                        <div><b id="stat-kids">0</b><span>أطفال</span></div>
+                    </div>
+                    <div class="chart-box"><canvas id="progressChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- الجلسة -->
+            <div id="view-session" class="view-section hidden" style="height:100%;display:flex;flex-direction:column">
+                <div id="session-setup" class="card">
+                    <h3 class="mb-4 text-primary"><i class="fa-solid fa-sliders"></i> إعداد الجلسة</h3>
+                    <div style="display:flex;gap:10px;margin-bottom:1.5rem;background:#f1f5f9;padding:5px;border-radius:12px">
+                        <button class="compass-tab active" id="tab-articulation" data-onclick="switchSessionMode('articulation')">🗣️ مسار النطق</button>
+                        <button class="compass-tab" id="tab-language" data-onclick="switchSessionMode('language')">🧠 مسار اللغة</button>
+                    </div>
+                    <div class="input-group"><label class="input-label">اختر الطفل</label><select id="session-kid-select" class="form-control" data-onchange="updateHierarchyStatus()"></select></div>
+                    <div id="mode-articulation">
+                        <div class="input-group"><label class="input-label">الصوت</label><select id="session-sound-select" class="form-control" data-onchange="updateHierarchyStatus()"><option value="ب">ب</option><option value="ت">ت</option><option value="ث">ث</option><option value="ج">ج</option><option value="ح">ح</option><option value="خ">خ</option><option value="د">د</option><option value="ذ">ذ</option><option value="ر">ر</option><option value="ز">ز</option><option value="س">س</option><option value="ش">ش</option><option value="ص">ص</option><option value="ض">ض</option><option value="ط">ط</option><option value="ظ">ظ</option><option value="ع">ع</option><option value="غ">غ</option><option value="ف">ف</option><option value="ق">ق</option><option value="ك">ك</option><option value="ل">ل</option><option value="م">م</option><option value="ن">ن</option><option value="هـ">هـ</option><option value="و">و</option><option value="ي">ي</option><option value="ء">ء</option></select></div>
+                        <div class="input-group"><label class="input-label"><i class="fa-solid fa-brain text-purple"></i> المنهج</label><select id="session-protocol-select" class="form-control" data-onchange="toggleMinimalPairsSection()"><option value="van_riper">Van Riper</option><option value="minimal_pairs">Minimal Pairs</option></select></div>
+                        <div class="input-group"><label class="input-label"><i class="fa-solid fa-layer-group text-primary"></i> المستوى</label><select id="session-level-select" class="form-control" data-onchange="updateHierarchyStatus()"><option value="isolation">1. حرف مفرد</option><option value="syllable">2. مقطع</option><option value="word_first">3. كلمة - أول</option><option value="word_mid">4. كلمة - وسط</option><option value="word_last">5. كلمة - آخر</option><option value="phrase">6. عبارة من كلمتين</option><option value="sentence">7. جملة كاملة</option><option value="conversation">8. كلام تلقائي/محادثة</option></select></div>
+                        <div id="mastery-info" class="alert" style="background:#f0f9ff;border-right:4px solid var(--primary);color:#0369a1;font-size:0.82rem"></div>
+                        <div id="minimal-pairs-section" class="hidden" style="background:#faf5ff;padding:1rem;border-radius:12px;border:2px solid #e879f9;margin-bottom:1rem">
+                            <label class="input-label" style="color:#86198f"><i class="fa-solid fa-arrows-left-right"></i> اختر زوج الأصوات</label>
+                            <select id="minimal-pair-select" class="form-control" style="margin-top:0.5rem;border-color:#e879f9"><option value="">-- اختر --</option><option value="س-ش">السين vs الشين</option><option value="ق-ك">القاف vs الكاف</option><option value="ر-ل">الراء vs اللام</option><option value="ب-م">الباء vs الميم</option><option value="ت-ط">التاء vs الطاء</option><option value="د-ض">الدال vs الضاد</option><option value="ذ-ز">الذال vs الزاي</option><option value="ث-س">الثاء vs السين</option><option value="ص-س">الصاد vs السين</option><option value="ض-د">الضاد vs الدال</option><option value="ظ-ز">الظاء vs الزاي</option><option value="ع-ء">العين vs الهمزة</option><option value="غ-ق">الغين vs القاف</option><option value="ف-ب">الفاء vs الباء</option><option value="هـ-خ">الهاء vs الخاء</option><option value="و-ي">الواو vs الياء</option><option value="ن-م">النون vs الميم</option><option value="ل-ن">اللام vs النون</option><option value="ج-ي">الجيم vs الياء</option><option value="ك-ت">الكاف vs التاء</option><option value="ح-هـ">الحاء vs الهاء</option></select>
+                            <p id="minimal-pair-note" style="font-size:0.72rem;color:#86198f;margin:6px 0 0;line-height:1.7"></p>
+                        </div>
+                    </div>
+                    <div id="mode-language" class="hidden">
+                        <div class="input-group"><label class="input-label">اختر التصنيف</label><select id="session-category-select" class="form-control"><option value="fruits">🍎 فواكه</option><option value="pets">🐶 حيوانات أليفة</option><option value="wild_animals">🦁 حيوانات برية</option><option value="body">👁️ جسم الإنسان</option><option value="transport">🚗 مواصلات</option></select></div>
+                    </div>
+                    <button class="btn btn-primary w-full mt-4" data-onclick="startSession()">ابدأ الجلسة <i class="fa-solid fa-play"></i></button>
+                    <button class="btn btn-outline w-full mt-2" data-onclick="startDynamicProbe()" style="border-color:#6d28d9;color:#6d28d9">🔁 تقييم ديناميكي (اختبار → تعليم → إعادة)</button>
+                    <p style="font-size:.7rem;color:var(--text-muted);margin:6px 0 0;text-align:center">التقييم الديناميكي تقديري ومستبعد من الإتقان — بيفرّق فرق اللغة عن الاضطراب.</p>
+                </div>
+
+                <!-- شاشة اللعب -->
+                <div id="session-game" class="hidden game-area">
+
+                    <!-- شريط الجلسة: إنهاء + عدّاد المحاولة + أدوات -->
+                    <div class="sx-bar">
+                        <button class="sx-bar-btn sx-end" data-onclick="confirmEndSession()" aria-label="إنهاء الجلسة"><i class="fa-solid fa-square"></i><span>إنهاء</span></button>
+                        <div class="sx-counter">
+                            <div class="sx-counter-num" id="game-score">1 من 20</div>
+                            <div class="sx-bar-track" aria-hidden="true"><i id="sx-trial-fill"></i></div>
+                        </div>
+                        <button class="sx-bar-btn" id="focus-btn" data-onclick="toggleFocusMode()" aria-label="وضع التركيز"><i class="fa-solid fa-expand"></i></button>
+                        <button class="sx-bar-btn sx-clinic" data-onclick="toggleClinicMode()" aria-label="وضع العيادة"><i class="fa-solid fa-user-doctor"></i></button>
+                        <button class="sx-bar-btn" id="voice-cmd-btn" data-onclick="toggleVoiceCommands()" aria-label="أوامر صوتية"><i class="fa-solid fa-microphone-lines"></i></button>
+                    </div>
+
+                    <!-- المسرح: هدف الطفل -->
+                    <div class="sx-stage">
+                        <div class="sx-stage-top">
+                            <div class="mascot-container"><svg viewBox="0 0 200 200" style="width:100%;height:100%"><defs><radialGradient id="faceGrad" cx="50%" cy="50%"><stop offset="0%" style="stop-color:#e0f2fe"/><stop offset="100%" style="stop-color:#bae6fd"/></radialGradient></defs><circle cx="100" cy="100" r="85" fill="url(#faceGrad)" stroke="#0F766E" stroke-width="4"/><circle cx="75" cy="85" r="14" fill="#0f172a"/><circle cx="75" cy="82" r="4" fill="white"/><circle cx="125" cy="85" r="14" fill="#0f172a"/><circle cx="125" cy="82" r="4" fill="white"/><path d="M 75 130 Q 100 155 125 130" stroke="#0f172a" stroke-width="6" fill="transparent" stroke-linecap="round"/></svg></div>
+                            <div class="sx-level"><span id="game-level-badge">حرف مفرد</span></div>
+                        </div>
+                        <div class="word-image-container" id="game-image"></div>
+                        <div class="word-display" id="game-word">بطة</div>
+                        <div id="game-hint" class="sx-hint"></div>
+                    </div>
+                    <div id="mp-dynamic-container"></div>
+
+                    <!-- استمع / حلل -->
+                    <div class="sx-actions">
+                        <button class="btn btn-outline" id="listen-btn" data-onclick="speakCurrentWord()"><i class="fa-solid fa-volume-high"></i> استمع</button>
+                        <button class="btn btn-primary" data-onclick="startVoiceAnalysis()"><i class="fa-solid fa-microphone"></i> حلل</button>
+                    </div>
+
+                    <!-- سطح التلميحات: 6 أزرار كبيرة، تدرّج واحد من الأقل تدخلاً للأكثر -->
+                    <div class="sx-deck">
+                        <div class="sx-deck-head">
+                            <span class="sx-deck-title">سجل التلميح</span>
+                            <span class="sx-deck-hint hidden" id="voice-cmd-status"><i class="fa-solid fa-wave-square fa-fade"></i> بيسمع</span>
+                            <span class="sx-deck-hint">الأقل تدخلاً أولاً</span>
+                        </div>
+                        <div class="prompt-grid">
+                            <button class="prompt-btn p-independent" data-onclick="handlePrompt('independent')"><i class="fa-solid fa-star"></i><span>مستقل</span></button>
+                            <button class="prompt-btn p-visual" data-onclick="handlePrompt('visual')"><i class="fa-solid fa-eye"></i><span>بصري</span></button>
+                            <button class="prompt-btn p-verbal" data-onclick="handlePrompt('verbal')"><i class="fa-solid fa-comment"></i><span>لفظي</span></button>
+                            <button class="prompt-btn p-tactile" data-onclick="handlePrompt('tactile')"><i class="fa-solid fa-hand"></i><span>لمسي</span></button>
+                            <button class="prompt-btn p-full" data-onclick="handlePrompt('full')"><i class="fa-solid fa-hands"></i><span>كامل</span></button>
+                            <button class="prompt-btn p-wrong" data-onclick="handlePrompt('wrong')"><i class="fa-solid fa-rotate-right"></i><span>حاول</span></button>
+                        </div>
+
+                        <div id="error-type-section" class="sx-errors">
+                            <span class="sx-errors-label"><i class="fa-solid fa-clipboard-list"></i> نوع الخطأ</span>
+                            <div class="sx-errors-row">
+                                <button data-onclick="recordErrorType('substitution')" id="err-substitution"><i class="fa-solid fa-right-left"></i> إبدال</button>
+                                <button data-onclick="recordErrorType('omission')" id="err-omission"><i class="fa-solid fa-eraser"></i> حذف</button>
+                                <button data-onclick="recordErrorType('distortion')" id="err-distortion"><i class="fa-solid fa-wave-square"></i> تشويه</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ملاحظات سريرية + أوامر صوتية (مطويّة افتراضياً) -->
+                    <details class="sx-note" id="sx-note-box">
+                        <summary><i class="fa-solid fa-pen-to-square"></i> ملاحظات سريرية<span class="sx-note-caret"><i class="fa-solid fa-chevron-down"></i></span></summary>
+                        <textarea id="clinical-notes" class="form-control" rows="3" placeholder="ملاحظاتك عن الجلسة..."></textarea>
+                    </details>
+
+                </div>
+            </div>
+
+            <!-- وضع العيادة -->
+            <div id="clinic-mode-screen" class="hidden" style="position:fixed;inset:0;background:#fff;z-index:9999;padding:1rem;display:flex;flex-direction:column">
+                <div class="flex justify-between items-center" style="margin-bottom:1rem">
+                    <button data-onclick="toggleClinicMode()" style="background:#f1f5f9;border:none;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;color:#64748B"><i class="fa-solid fa-xmark"></i> إغلاق</button>
+                    <div id="clinic-progress" style="font-weight:800;color:var(--primary)">1 / 20</div>
+                </div>
+                <div id="clinic-image" style="flex:1;display:flex;align-items:center;justify-content:center;background:#f0f9ff;border-radius:24px;margin-bottom:1rem;min-height:40vh"></div>
+                <div id="clinic-word" style="font-size:4rem;font-weight:900;text-align:center;color:var(--primary-dark);margin-bottom:1.5rem;font-family:'Tajawal',sans-serif">بطة</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem"><button data-onclick="clinicPrompt('independent')" class="clinic-btn-big"><i class="fa-solid fa-star" style="font-size:2.5rem;display:block;margin-bottom:0.5rem"></i>مستقل</button><button data-onclick="clinicPrompt('visual')" class="clinic-btn-hint"><i class="fa-solid fa-hand" style="font-size:2.5rem;display:block;margin-bottom:0.5rem"></i>تلميح</button></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem"><button data-onclick="clinicPrompt('verbal')" style="background:#f1f5f9;color:#475569;border:2px solid #e2e8f0;padding:1rem;border-radius:16px;font-weight:700;cursor:pointer;font-family:inherit">لفظي</button><button data-onclick="clinicPrompt('full')" style="background:#f1f5f9;color:#475569;border:2px solid #e2e8f0;padding:1rem;border-radius:16px;font-weight:700;cursor:pointer;font-family:inherit">كامل</button><button data-onclick="clinicPrompt('wrong')" style="background:#f1f5f9;color:#475569;border:2px solid #e2e8f0;padding:1rem;border-radius:16px;font-weight:700;cursor:pointer;font-family:inherit">حاول</button></div>
+            </div>            <!-- التقرير -->
+            <div id="view-report" class="view-section hidden">
+
+                <div class="rp-head">
+                    <button class="rp-back" data-onclick="navigateTo('home')" aria-label="رجوع للرئيسية"><i class="fa-solid fa-arrow-right"></i></button>
+                    <div class="rp-head-text">
+                        <h2 class="page-title">تقرير الجلسة</h2>
+                        <p class="page-sub">راجع النص واعتمده قبل ما تسلّمه</p>
+                    </div>
+                </div>
+
+                <div id="report-content-to-pdf" class="rp-doc">
+
+                    <header class="rp-doc-head">
+                        <div class="rp-brand">
+                            <span class="rp-logo"><i class="fa-solid fa-microphone-lines"></i></span>
+                            <span class="rp-brand-text"><b>رفيق</b><small>النظام السريري المتكامل</small></span>
+                        </div>
+                        <div class="rp-doc-id">
+                            <b id="rep-kid-name">—</b>
+                            <span id="rep-date">—</span>
+                        </div>
+                    </header>
+
+                    <h1 class="rp-doc-title">تقرير جلسة تخاطب <span class="rp-soap">SOAP</span></h1>
+
+                    <div class="rp-facts">
+                        <div class="rp-fact"><span>الطفل</span><b id="rep-kid-info">—</b></div>
+                        <div class="rp-fact"><span>الأخصائي</span><b id="rep-therapist">—</b></div>
+                        <div class="rp-fact"><span>مدة الجلسة</span><b id="rep-duration">—</b></div>
+                        <div class="rp-fact"><span>عدد الأنشطة</span><b id="rep-tasks">—</b></div>
+                    </div>
+
+                    <section class="rp-sec">
+                        <h3 class="rp-sec-title"><span class="rp-k k-s">S</span> الشكوى والملاحظات <em>Subjective</em></h3>
+                        <div id="rep-s" class="rp-sec-body" contenteditable="true" spellcheck="true" title="قابل للتحرير — راجع النص قبل الاعتماد">—</div>
+                    </section>
+
+                    <section class="rp-sec">
+                        <h3 class="rp-sec-title"><span class="rp-k k-o">O</span> الملاحظات الموضوعية <em>Objective</em></h3>
+                        <div id="rep-o" class="rp-sec-body" contenteditable="true" spellcheck="true" title="قابل للتحرير — راجع النص قبل الاعتماد">—</div>
+                    </section>
+
+                    <section class="rp-sec">
+                        <h3 class="rp-sec-title"><span class="rp-k k-a">A</span> التقييم السريري <em>Assessment</em></h3>
+                        <div id="rep-a" class="rp-sec-body" contenteditable="true" spellcheck="true" title="قابل للتحرير — راجع النص قبل الاعتماد">—</div>
+                    </section>
+
+                    <section class="rp-sec">
+                        <h3 class="rp-sec-title"><span class="rp-k k-p">P</span> الخطة العلاجية <em>Plan</em></h3>
+                        <div id="rep-p" class="rp-sec-body" contenteditable="true" spellcheck="true" title="قابل للتحرير — راجع النص قبل الاعتماد">—</div>
+                    </section>
+
+                    <footer class="rp-sign">
+                        <div class="rp-sign-grid">
+                            <div class="rp-sign-cell">
+                                <label class="input-label" for="report-reviewed-at">وقت المراجعة</label>
+                                <input type="datetime-local" id="report-reviewed-at" class="form-control">
+                            </div>
+                            <div class="rp-sign-cell">
+                                <label class="input-label" for="report-signature">توقيع الأخصائي المعتمد</label>
+                                <input type="text" id="report-signature" class="form-control" placeholder="الاسم الكامل" maxlength="120">
+                            </div>
+                        </div>
+                        <p class="rp-note">مسودة مولّدة من تطبيق رفيق — تلزم مراجعة الأخصائي وتوقيعه قبل الاعتماد.</p>
+                    </footer>
+                </div>
+
+                <textarea id="report-textarea" class="hidden"></textarea>
+                <textarea id="wa-textarea" class="hidden"></textarea>
+
+                <div class="rp-actions">
+                    <button class="btn btn-primary w-full" data-onclick="finalizeReport()"><i class="fa-solid fa-file-signature"></i> اعتماد التقرير</button>
+                    <div class="rp-actions-row">
+                        <button class="rp-act" data-onclick="saveReportDraft()"><i class="fa-solid fa-floppy-disk"></i> حفظ مسودة</button>
+                        <button class="rp-act" data-onclick="exportPDF()"><i class="fa-solid fa-print"></i> طباعة / PDF</button>
+                        <button class="rp-act wa" data-onclick="sendReportWhatsApp()"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المكتبة -->
+            <div id="view-library" class="view-section hidden">
+                <h2 class="page-title"><i class="fa-solid fa-book"></i> المكتبة</h2>
+                <div class="list-group" style="margin-bottom:14px">
+                    <button class="list-row" data-onclick="openLibraryHub()">
+                        <span class="lr-icon"><i class="fa-solid fa-folder-open"></i></span>
+                        <span class="lr-label">مكتبة رفيق التفاعلية<span class="lr-sub">9 ملفات PDF مجانية</span></span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                </div>
+                <div class="lib-tabs">
+                    <button class="lib-tab active" data-libtap="atlas" data-onclick="switchLibTab('atlas')">🗣️ الأصوات</button>
+                    <button class="lib-tab" data-libtap="milestones" data-onclick="switchLibTab('milestones')">📊 النمو</button>
+                    <button class="lib-tab" data-libtap="exercises" data-onclick="switchLibTab('exercises')">🏋️ التمارين</button>
+                    <button class="lib-tab" data-libtap="plans" data-onclick="switchLibTab('plans')">📋 الخطط</button>
+                    <button class="lib-tab" data-libtap="mastery" data-onclick="switchLibTab('mastery')">🎯 الإتقان</button>
+                    <button class="lib-tab" data-libtap="patterns" data-onclick="switchLibTab('patterns')">🔍 الأنماط</button>
+                    <button class="lib-tab" data-libtap="references" data-onclick="switchLibTab('references')">📚 المراجع</button>
+                    <button class="lib-tab" data-libtap="fluency" data-onclick="switchLibTab('fluency')">🌊 الطلاقة</button>
+                </div>
+                <div id="lib-content"></div>
+            </div>
+            
+            <div id="view-phoneme" class="view-section hidden"><button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('library')"><i class="fa-solid fa-arrow-right"></i> رجوع</button><div id="phoneme-detail-content"></div></div>
+            
+            <div id="view-voice" class="view-section hidden">
+                <div class="dt-head">
+                    <button class="rp-back" data-onclick="navigateTo('more')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                    <div class="rp-head-text">
+                        <h2 class="page-title"><i class="fa-solid fa-microphone"></i> الأصوات</h2>
+                        <p class="page-sub">سجّل نطق الكلمات مرة واحدة وسمعها في الجلسة</p>
+                    </div>
+                </div>
+                <div class="input-group mt-2"><input type="text" id="voice-search" class="form-control" placeholder="🔍 ابحث..." data-oninput="debounceRenderVoiceList()"></div>
+                <div id="voice-list"></div>
+            </div>
+            
+            <div id="view-history" class="view-section hidden">
+                <div class="dt-head">
+                    <button class="rp-back" data-onclick="navigateTo('home')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h2 id="history-title" class="page-title">سجل الجلسات</h2>
+                </div>
+                <div id="history-summary" class="dt-summary"></div>
+                <div id="history-list"></div>
+            </div>
+
+            <div id="view-progress" class="view-section hidden">
+                <div class="dt-head">
+                    <button class="rp-back" data-onclick="navigateTo('home')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h2 class="page-title">تقدم الطفل</h2>
+                </div>
+                <div id="progress-report-content"></div>
+            </div>
+
+            <div id="view-wordbank" class="view-section hidden">
+                <div class="dt-head">
+                    <button class="rp-back" data-onclick="navigateTo('more')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                    <div class="rp-head-text">
+                        <h2 class="page-title"><i class="fa-solid fa-pen-to-square"></i> بنك الكلمات</h2>
+                        <p class="page-sub">كلماتك الخاصة بتتضاف لتمارين الجلسة</p>
+                    </div>
+                </div>
+                <div class="card" style="background:#f0f9ff;border-right:4px solid var(--primary)">
+                    <div class="flex gap-2 w-full mb-2"><input type="text" id="custom-word-text" class="form-control" placeholder="الكلمة" style="flex:1"><input type="text" id="custom-word-emoji" class="form-control" placeholder="🧊" style="width:70px;text-align:center"></div>
+                    <select id="custom-word-position" class="form-control mb-2"><option value="word_first">كلمة - أول</option><option value="word_mid">كلمة - وسط</option><option value="word_last">كلمة - آخر</option></select>
+                    <select id="custom-word-scope" class="form-control mb-2" aria-label="نطاق الكلمة"><option value="">مشتركة بين كل الأطفال</option></select>
+                    <p style="font-size:.7rem;color:var(--text-muted);margin:0 0 .5rem">الكلمة المشتركة تظهر لكل الأطفال؛ «لطفل بس» تظهر له وحده في جلسته.</p>
+                    <button class="btn btn-primary w-full" data-onclick="addCustomWord()"><i class="fa-solid fa-plus"></i> إضافة</button>
+                </div>
+                <div id="custom-words-list"></div>
+            </div>
+            
+            <div id="view-fluency" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('library')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+                <div class="card" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);border-right:4px solid #8b5cf6"><h3 style="color:#5b21b6"><i class="fa-solid fa-water"></i> وحدة الطلاقة</h3></div>
+                <div class="card"><h4>عداد التكرار</h4><div style="font-size:4rem;font-weight:800;text-align:center;color:var(--danger)" id="dysfluency-count">0</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.75rem"><button class="btn btn-primary" data-onclick="recordDysfluency()"><i class="fa-solid fa-plus"></i> سجل</button><button class="btn btn-outline" data-onclick="resetDysfluency()"><i class="fa-solid fa-rotate-right"></i> تصفير</button></div></div>
+                <div class="card"><h4>نوع اللاتدفق</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.5rem">
+                        <button class="btn btn-outline" data-onclick="recordDysfluencyType('repeat')">تكرار</button>
+                        <button class="btn btn-outline" data-onclick="recordDysfluencyType('prolong')">إطالة</button>
+                        <button class="btn btn-outline" data-onclick="recordDysfluencyType('block')">توقف</button>
+                        <button class="btn btn-outline" data-onclick="recordDysfluencyType('other')">تاني</button>
+                    </div>
+                    <div id="fluency-types" style="margin-top:0.6rem"></div>
+                </div>
+                <div class="card"><h4>عدد المقاطع (لنسبة وصفية)</h4>
+                    <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem">
+                        <div style="font-size:2rem;font-weight:800;color:var(--primary)" id="syllable-count">0</div>
+                        <button class="btn btn-outline btn-sm" data-onclick="addSyllables(1)">+1</button>
+                        <button class="btn btn-outline btn-sm" data-onclick="addSyllables(5)">+5</button>
+                        <div style="margin-right:auto;font-size:0.8rem;color:var(--text-muted)">نسبة اللاتدفق: <strong id="ss-percent">—</strong></div>
+                    </div>
+                    <p style="font-size:0.72rem;color:var(--text-muted);margin:0.5rem 0 0">النسبة دي وصف للي اتعَدّ في الجلسة، مش SSI ولا درجة شدة.</p>
+                </div>
+                <div class="card"><h4>مؤقت معدل الكلام</h4><div style="font-size:2.5rem;font-weight:800;text-align:center;color:var(--primary)" id="speech-timer">00:00</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.75rem"><button class="btn btn-secondary" id="timer-start-btn" data-onclick="toggleSpeechTimer()">بدء</button><button class="btn btn-outline" data-onclick="resetSpeechTimer()">تصفير</button></div></div>
+                <button class="btn btn-primary w-full" data-onclick="finishFluencySession()"><i class="fa-solid fa-save"></i> حفظ</button>
+                <div id="fluency-history" class="card" style="margin-top:12px"></div>
+                <button class="btn btn-outline w-full" style="margin-top:8px" data-onclick="clearFluencyLog()">مسح القياسات المحفوظة</button>
+            </div>
+            
+            <div id="view-assessment" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('home')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+                <div class="card" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);border-right:4px solid #8b5cf6">
+                    <h3 style="color:#5b21b6"><i class="fa-solid fa-clipboard-check"></i> التقييم المبدئي</h3>
+                    <p style="font-size:0.85rem;margin:0.5rem 0 0">حدد الحروف اللي الطفل بينطقها صح</p>
+                </div>
+                <div id="assessment-content"></div>
+            </div>
+
+            <div id="view-patterns" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('library')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+                <div class="card" style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-right:4px solid #dc2626">
+                    <h3 style="color:#991b1b"><i class="fa-solid fa-magnifying-glass-chart"></i> تحليل أنماط الأخطاء</h3>
+                    <p style="font-size:0.85rem;margin:0.5rem 0 0">تحليل تلقائي لأخطاء الطفل عبر الجلسات</p>
+                </div>
+                <div id="patterns-content"></div>
+            </div>
+
+            <div id="view-book" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('more')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+                <div class="card" style="background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;text-align:center;padding:2rem">
+                    <div style="font-size:3rem">📖</div>
+                    <h2 style="color:#fff;margin:0.5rem 0">كتاب رفيق في التخاطب</h2>
+                    <p style="color:rgba(255,255,255,0.9);margin:0">من الأساسيات للاحتراف - دليل عملي</p>
+                </div>
+                <div id="book-content"></div>
+                <button class="btn btn-outline w-full mt-2" data-onclick="openLibraryHub('book')"><i class="fa-solid fa-book-open"></i> افتح الكتاب داخل رفيق</button>
+                <button class="btn btn-primary w-full mt-2" data-onclick="downloadBookPDF()">
+                    <i class="fa-solid fa-file-pdf"></i> تحميل الكتاب PDF
+                </button>
+            </div>
+
+            <!-- الأقسام: كل قسم صفحته المستقلة وأدواته -->
+            <div id="view-sections" class="view-section hidden">
+                <h2 class="mb-4 mt-2"><i class="fa-solid fa-layer-group text-primary"></i> الأقسام <span id="section-current-title" class="text-muted" style="font-size:.8rem"></span></h2>
+                <div class="section-tabs" role="tablist" aria-label="أقسام رفيق">
+                    <button type="button" class="section-tab" role="tab" data-section="speech" data-onclick="openSection('speech')"><i class="fa-solid fa-comments"></i> التخاطب</button>
+                    <button type="button" class="section-tab" role="tab" data-section="skills" data-onclick="openSection('skills')"><i class="fa-solid fa-hand-sparkles"></i> المهارات</button>
+                    <button type="button" class="section-tab" role="tab" data-section="inclusion" data-onclick="openSection('inclusion')"><i class="fa-solid fa-users-rays"></i> الدمج</button>
+                    <button type="button" class="section-tab" role="tab" data-section="academic" data-onclick="openSection('academic')"><i class="fa-solid fa-book-open"></i> أكاديمي</button>
+                    <button type="button" class="section-tab" role="tab" data-section="music" data-onclick="openSection('music')"><i class="fa-solid fa-music"></i> موسيقى</button>
+                    <button type="button" class="section-tab" role="tab" data-section="general" data-onclick="openSection('general')"><i class="fa-solid fa-shapes"></i> عام</button>
+                </div>
+
+                <div id="section-speech" class="section-page" role="tabpanel">
+                    <h3><i class="fa-solid fa-comments"></i> التخاطب</h3>
+                    <p class="text-muted">أدوات اللغة والتعبير والتفاعل — بدون أي درجات سريرية.</p>
+                    <div class="card" style="background:#f0fdfa;border-right:4px solid var(--primary)">
+                        <div style="font-weight:800;margin-bottom:6px">سلّم واحد لكل صوت</div>
+                        <div style="font-size:.78rem;color:var(--text-muted);line-height:1.9">حرف مفرد ← مقطع ← كلمة (أول/وسط/آخر) ← عبارة ← جملة ← محادثة. من أي صوت في الأطلس تبدأ جلسة على المستوى اللي محتاجه.</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                            <button class="btn btn-primary btn-sm" data-onclick="openContentMap('sounds')"><i class="fa-solid fa-map"></i> خريطة المحتوى</button>
+                            <button class="btn btn-outline btn-sm" data-onclick="navigateTo('library');switchLibTab('atlas')"><i class="fa-solid fa-font"></i> أطلس الأصوات</button>
+                        </div>
+                    </div>
+                    <div class="section-tools">
+                        <button class="btn btn-outline" data-onclick="navigateTo('library')"><i class="fa-solid fa-book"></i> مكتبة الأنشطة</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('wordbank')"><i class="fa-solid fa-font"></i> بنك الكلمات</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('fluency')"><i class="fa-solid fa-wave-square"></i> الطلاقة</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('patterns')"><i class="fa-solid fa-shapes"></i> الأنماط اللغوية</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('assessment')"><i class="fa-solid fa-clipboard-check"></i> التقييم</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('book')"><i class="fa-solid fa-book-open-reader"></i> القصص</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('phoneme')"><i class="fa-solid fa-volume-high"></i> الفونيمات</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('voice')"><i class="fa-solid fa-microphone"></i> الصوت</button>
+                    </div>
+                </div>
+
+                <div id="section-skills" class="section-page hidden" role="tabpanel">
+                    <h3><i class="fa-solid fa-hand-sparkles"></i> المهارات</h3>
+                    <p class="text-muted">أنشطة وصفية محلية ونجوم الجهد لكل جلسة — بدون اختبار أو درجة إجمالية.</p>
+                    <div class="section-tools">
+                        <button class="btn btn-outline" data-onclick="navigateTo('session')"><i class="fa-solid fa-play"></i> ابدأ جلسة</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('progress')"><i class="fa-solid fa-chart-line"></i> التقدم</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('history')"><i class="fa-solid fa-clock-rotate-left"></i> السجل</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('report')"><i class="fa-solid fa-file-lines"></i> التقرير</button>
+                    </div>
+                </div>
+
+                <div id="section-inclusion" class="section-page hidden" role="tabpanel">
+                    <h3><i class="fa-solid fa-users-rays"></i> الدمج</h3>
+                    <p class="text-muted">دعم السلوك التربوي الإيجابي — بدون بروتوكول ABA جديد.</p>
+                    <div class="section-tools">
+                        <button class="btn btn-outline" data-onclick="navigateTo('behavior')"><i class="fa-solid fa-hands-holding"></i> دعم السلوك</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('ais')"><i class="fa-solid fa-chart-simple"></i> مؤشرات AIS</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('progress')"><i class="fa-solid fa-chart-line"></i> التقدم</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('report')"><i class="fa-solid fa-file-lines"></i> التقرير</button>
+                    </div>
+                </div>
+
+                <div id="section-academic" class="section-page hidden" role="tabpanel">
+                    <h3><i class="fa-solid fa-book-open"></i> أكاديمي</h3>
+                    <p class="text-muted">كود محلي بسيط — localStorage فقط بدون SQL أو PIN أو إرسال للسيرفر.</p>
+                    <div class="section-tools">
+                        <button class="btn btn-outline" data-onclick="navigateTo('academic')"><i class="fa-solid fa-square-root-variable"></i> افتح أكاديمي</button>
+                    </div>
+                </div>
+
+                <div id="section-music" class="section-page hidden" role="tabpanel">
+                    <h3><i class="fa-solid fa-music"></i> موسيقى</h3>
+                    <p class="text-muted">كود محلي بسيط — WebAudio فقط بدون SQL أو PIN أو إرسال للسيرفر.</p>
+                    <div class="section-tools">
+                        <button class="btn btn-outline" data-onclick="navigateTo('music')"><i class="fa-solid fa-drum"></i> افتح موسيقى</button>
+                    </div>
+                </div>
+
+                <div id="section-general" class="section-page hidden" role="tabpanel">
+                    <h3><i class="fa-solid fa-shapes"></i> عام</h3>
+                    <p class="text-muted">أدوات مشتركة بين كل الأقسام.</p>
+                    <div class="section-tools">
+                        <button class="btn btn-outline" data-onclick="navigateTo('tools')"><i class="fa-solid fa-toolbox"></i> الأدوات</button>
+                        <button class="btn btn-outline" data-onclick="navigateTo('more')"><i class="fa-solid fa-ellipsis"></i> المزيد</button>
+                        <button class="btn btn-outline" data-onclick="openReleaseNotes()"><i class="fa-solid fa-clock-rotate-left"></i> آخر التحديثات</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الأدوات -->
+            <div id="view-contentmap" class="view-section hidden">
+                <div class="dt-head">
+                    <button class="rp-back" data-onclick="navigateTo('library')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                    <div class="rp-head-text">
+                        <h2 class="page-title"><i class="fa-solid fa-map"></i> خريطة المحتوى</h2>
+                        <p class="page-sub">كل صوت ومستوى ومورد في مكان واحد</p>
+                    </div>
+                </div>
+                <div id="contentmap-body"></div>
+            </div>
+
+            <div id="view-tools" class="view-section hidden">
+                <h2 class="page-title"><i class="fa-solid fa-toolbox"></i> الأدوات</h2>
+                <div class="card" style="background:linear-gradient(135deg,#F0FDFA,#CCFBF1);border-right:4px solid var(--primary)">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-gamepad"></i> أدوات الجلسة</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-onclick="navigateTo('session')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-gamepad" style="font-size:1.8rem;color:var(--primary)"></i><span style="font-size:0.85rem">جلسة جديدة</span></button>
+                        <button class="tool-btn" data-onclick="openSessionPlanner()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-clipboard-list" style="font-size:1.8rem;color:var(--purple)"></i><span style="font-size:0.85rem">تخطيط الجلسة</span></button>
+                        <button class="tool-btn" data-onclick="startRewardSystem()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-star" style="font-size:1.8rem;color:var(--accent)"></i><span style="font-size:0.85rem">نظام المكافآت</span></button>
+                        <button class="tool-btn" data-onclick="startSessionTimer()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-clock" style="font-size:1.8rem;color:var(--secondary)"></i><span style="font-size:0.85rem">مؤقت الجلسة</span></button>
+                    </div>
+                </div>
+                <div class="card" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border-right:4px solid var(--purple)">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-comment-dots"></i> أدوات النطق</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-onclick="openMirrorTool()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-camera" style="font-size:1.8rem;color:var(--purple)"></i><span style="font-size:0.85rem">مرآة النطق</span></button>
+                        <button class="tool-btn" data-onclick="openBreathingExercise()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-wind" style="font-size:1.8rem;color:#0EA5E9"></i><span style="font-size:0.85rem">تمارين التنفس</span></button>
+                        <button class="tool-btn" data-onclick="openOralMotor()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-face-smile" style="font-size:1.8rem;color:var(--accent)"></i><span style="font-size:0.85rem">العضلات الفموية</span></button>
+                        <button class="tool-btn" data-onclick="openSoundMeter()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-volume-high" style="font-size:1.8rem;color:var(--danger)"></i><span style="font-size:0.85rem">مقياس الصوت</span></button>
+                    </div>
+                </div>
+                <div class="card" style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-right:4px solid var(--accent)">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-clipboard-check"></i> أدوات التقييم</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-onclick="startInitialAssessment()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-list-check" style="font-size:1.8rem;color:var(--accent)"></i><span style="font-size:0.85rem">تقييم مبدئي</span></button>
+                        <button class="tool-btn" data-onclick="openBaselineAssessment()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-chart-column" style="font-size:1.8rem;color:var(--secondary)"></i><span style="font-size:0.85rem">Baseline</span></button>
+                        <button class="tool-btn" data-onclick="openGeneralizationTracker()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-diagram-project" style="font-size:1.8rem;color:var(--primary)"></i><span style="font-size:0.85rem">تتبع التعميم</span></button>
+                        <button class="tool-btn" data-onclick="openAdvancedProgressReport()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-chart-line" style="font-size:1.8rem;color:var(--danger)"></i><span style="font-size:0.85rem">تقرير متقدم</span></button>
+                        <button class="tool-btn" data-onclick="openStandardizedAssessment()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center">
+                            <i class="fa-solid fa-clipboard-check" style="font-size:1.8rem;color:var(--primary)"></i>
+                            <span style="font-size:0.85rem">التقييم المعياري</span>
+                        </button>
+                        <button class="tool-btn" data-onclick="openDevelopmentalProfile()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center">
+                            <i class="fa-solid fa-chart-pie" style="font-size:1.8rem;color:var(--purple)"></i>
+                            <span style="font-size:0.85rem">البروفايل التنموي</span>
+                        </button>
+                        <button class="tool-btn" data-onclick="openLanguageAssessment()" style="background:#fff;border:2px solid #8B5CF6;border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center">
+                            <i class="fa-solid fa-comments" style="font-size:1.8rem;color:#8B5CF6"></i>
+                            <span style="font-size:0.85rem">تقييم اللغة</span>
+                        </button>
+                        <button class="tool-btn" data-onclick="openPhonologicalProcesses()" style="background:#fff;border:2px solid #DC2626;border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center">
+                            <i class="fa-solid fa-wave-square" style="font-size:1.8rem;color:#DC2626"></i>
+                            <span style="font-size:0.85rem">العمليات الصوتية</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="card" style="background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border-right:4px solid #f59e0b">
+                    <h4 style="margin:0 0 0.4rem"><i class="fa-solid fa-puzzle-piece"></i> تنمية المهارات (داخل رفيق)</h4>
+                    <p style="font-size:0.75rem;line-height:1.8;color:#92400e;margin:0 0 0.75rem">أنشطة لعب وصفية محلية — مش اختبار ولا مقياس نمو. مفيش عمر نمائي، ولا بلوك حسب التشخيص، ولا ترتيب بين الأطفال.</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-onclick="openSkillsHub('fine_motor')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-hand" style="font-size:1.8rem;color:#f59e0b"></i><span style="font-size:0.85rem">✋ المهارات الحركية الدقيقة</span></button>
+                        <button class="tool-btn" data-onclick="openSkillsHub('cognitive')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-brain" style="font-size:1.8rem;color:#8b5cf6"></i><span style="font-size:0.85rem">🧠 الإدراك</span></button>
+                        <button class="tool-btn" data-onclick="openSkillsHub('adl')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-soap" style="font-size:1.8rem;color:#0ea5e9"></i><span style="font-size:0.85rem">🧼 الاعتمادية اليومية</span></button>
+                        <button class="tool-btn" data-onclick="openSkillsHub('behavior')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-star" style="font-size:1.8rem;color:#10b981"></i><span style="font-size:0.85rem">🌟 دعم السلوك</span></button>
+                        <button class="tool-btn" data-onclick="openSkillsAll()" style="grid-column:1/-1;background:#fff;border:2px dashed var(--primary);border-radius:12px;padding:0.7rem;cursor:pointer;font-family:inherit;font-weight:800;color:var(--primary);text-align:center"><i class="fa-solid fa-table-cells-large"></i> كل الأنشطة (12 نشاطاً)</button>
+                    </div>
+                </div>
+                <!-- أدوات منهجية — فرع التخاطب (P1) -->
+                <div class="card" style="background:linear-gradient(135deg,#F0FDFA,#E0F2FE);border-right:4px solid #0F766E">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-microscope"></i> أدوات منهجية — التخاطب</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-module="articulation" data-onclick="openClinicalAdvanced('method')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">🧭 مُوجِّه الطريقة</button>
+                        <button class="tool-btn" data-module="articulation" data-onclick="openClinicalAdvanced('motor')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">🔗 السلسلة الحركية</button>
+                        <button class="tool-btn" data-module="articulation" data-onclick="openClinicalAdvanced('perception')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">👂 إدراك سمعي أولاً</button>
+                        <button class="tool-btn" data-module="language" data-onclick="openClinicalAdvanced('stim')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">💬 تحفيز وصياغة</button>
+                        <button class="tool-btn" data-module="language" data-onclick="openClinicalAdvanced('sample')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">📝 عينة لغة ٥٠</button>
+                        <button class="tool-btn" data-module="sessions" data-onclick="openClinicalAdvanced('dose')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">📊 الجرعة والالتزام</button>
+                        <button class="tool-btn" data-module="parent_portal" data-onclick="openClinicalAdvanced('home')" style="grid-column:1/-1;background:#fff;border:2px dashed #0F766E;border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:800;text-align:center;font-size:.82rem;color:#0F766E">🏠 سجل ممارسة الأهل</button>
+                    </div>
+                    <p style="font-size:.72rem;color:var(--text-muted);line-height:1.8;margin:9px 0 0">تسجيل وصفي للجلسة والقرار — مش تشخيص، مش PCC، ومفيش ترتيب أساليب أو أطفال. السند: <code>ملف السند العلمي</code>.</p>
+                </div>
+
+                <!-- وحدات الدمج اللي كانت مدرجة بلا واجهة -->
+                <div class="card" style="background:linear-gradient(135deg,#eaf3ff,#F0FDFA);border-right:4px solid #3b82f6">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-hands-holding-child"></i> 🤝 وحدات الدمج — مشاركة وتيسيرات</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-module="school" data-onclick="openInclusionAdvanced('school')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">🏫 سجل المشاركة</button>
+                        <button class="tool-btn" data-module="social_stories" data-onclick="openInclusionAdvanced('stories')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">📖 قصص اجتماعية</button>
+                        <button class="tool-btn" data-module="iep" data-onclick="openInclusionAdvanced('goals')" style="grid-column:1/-1;background:#fff;border:2px dashed #3b82f6;border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:800;text-align:center;font-size:.82rem;color:#3b82f6">🎯 أهداف ICF / مقياس تحقيق الهدف</button>
+                    </div>
+                    <p style="font-size:.72rem;color:var(--text-muted);line-height:1.8;margin:9px 0 0">المشاركة تُقرأ في سياقها (AIS): هل شاركت واختارت؟ وانخفاضها سؤال عن البيئة مش عن الطفلة. مفيش ترتيب ولا درجة قبول.</p>
+                </div>
+
+                <!-- فرع الأكاديمي + فرع الموسيقى -->
+                <div class="card" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-right:4px solid #D97706">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-book-open"></i> 📚 أنشطة أكاديمية تمهيدية</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-module="literacy" data-onclick="openAcademicActivities('literacy')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">🔤 وعي صوتي</button>
+                        <button class="tool-btn" data-module="numeracy" data-onclick="openAcademicActivities('numeracy')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.82rem;min-height:70px">🔢 عدد ومقارنة</button>
+                    </div>
+                    <p style="font-size:.72rem;color:var(--text-muted);line-height:1.8;margin:9px 0 0">لعب بالأصوات والأعداد — مش اختبار قراءة، ومفيش معايير عمرية. السند: <code>ملف السند العلمي §4</code>.</p>
+                </div>
+
+                <div class="card" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border-right:4px solid #7C3AED">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-music"></i> 🎵 أنشطة موسيقية</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-module="rhythm" data-onclick="openMusicActivities('rhythm')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.78rem;min-height:70px">🥁 إيقاع</button>
+                        <button class="tool-btn" data-module="melody" data-onclick="openMusicActivities('melody')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.78rem;min-height:70px">🎼 لحن</button>
+                        <button class="tool-btn" data-module="auditory" data-onclick="openMusicActivities('auditory')" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;font-size:.78rem;min-height:70px">👂 تمييز سمعي</button>
+                    </div>
+                    <p style="font-size:.72rem;color:var(--text-muted);line-height:1.8;margin:9px 0 0">أصوات مولّدة في المتصفح فقط، ولا تُرسل لأي سيرفر. السند: <code>ملف السند العلمي §5</code>.</p>
+                </div>
+
+                <div class="card" style="background:linear-gradient(135deg,#F0F9FF,#E0F2FE);border-right:4px solid #0EA5E9">
+                    <h4 style="margin:0 0 0.75rem"><i class="fa-solid fa-wand-magic-sparkles"></i> أدوات مساعدة</h4>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                        <button class="tool-btn" data-onclick="openNoteTaker()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-note-sticky" style="font-size:1.8rem;color:var(--accent)"></i><span style="font-size:0.85rem">مفكرة سريعة</span></button>
+                        <button class="tool-btn" data-onclick="openRandomizer()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-shuffle" style="font-size:1.8rem;color:var(--purple)"></i><span style="font-size:0.85rem">عشوائي</span></button>
+                        <button class="tool-btn" data-onclick="openProgressTimeline()" style="background:#fff;border:2px solid #0F766E;border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:800;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center;color:#0F766E"><i class="fa-solid fa-clock-rotate-left" style="font-size:1.8rem;color:#0F766E"></i><span style="font-size:0.85rem">🕒 السجل الزمني</span></button>
+                        <button class="tool-btn" data-onclick="openAdditionsHub()" style="grid-column:1/-1;background:#fff;border:2px dashed #0F766E;border-radius:12px;padding:0.8rem;cursor:pointer;font-family:inherit;font-weight:800;color:#0F766E;text-align:center"><i class="fa-solid fa-wand-magic-sparkles"></i> الإضافات الجديدة <span id="pending-sessions-badge" style="display:none;background:#ef4444;color:#fff;border-radius:20px;padding:1px 7px;font-size:.72rem;margin-inline-start:5px"></span></button>
+                    </div>
+                </div>
+
+                <div class="section-head"><h3>حالة التطبيق</h3></div>
+                <div class="card" style="margin-bottom:1rem;border-right:4px solid var(--secondary)">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 style="margin:0"><i class="fa-solid fa-heart-pulse"></i> صحة النظام</h4>
+                        <button class="btn btn-outline btn-sm" data-onclick="openSystemHealth()">فحص سريع</button>
+                    </div>
+                    <div class="health-chip"><span>الشبكة</span><b id="health-network" class="ok">—</b></div>
+                    <div class="health-chip"><span>تخزين دائم</span><b id="health-persist">—</b></div>
+                    <div class="health-chip"><span>جلسات معلّقة</span><b id="health-sync">—</b></div>
+                    <div class="health-chip"><span>آخر نسخة محلية</span><b id="health-snapshot">—</b></div>
+                    <button class="btn btn-ghost w-full mt-2" data-onclick="requestPersistentStorage()">🛡️ اطلب حماية التخزين</button>
+                </div>
+                <div class="card" style="margin-bottom:1rem;border-right:4px solid var(--accent)">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 style="margin:0"><i class="fa-solid fa-bullhorn"></i> آخر التحديثات <span class="release-new">جديد</span></h4>
+                        <button class="btn btn-outline btn-sm" data-onclick="openReleaseNotes()">شوف الجديد</button>
+                    </div>
+                    <div class="health-chip"><span>الإصدار الحالي</span><b id="release-version">v38</b></div>
+                    <div id="release-updated" style="font-size:0.78rem;color:var(--text-muted)">آخر تحديث: ٢٢ نوفمبر ٢٠٢٦</div>
+                </div>
+                            </div>
+
+            <!-- المزيد -->
+            <div id="view-more" class="view-section hidden">
+                <h2 class="page-title"><i class="fa-solid fa-ellipsis"></i> المزيد</h2>
+
+                <div class="card" style="margin-bottom:14px">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 style="margin:0;font-size:0.95rem">الاشتراك</h4>
+                            <p id="subscription-status-text" style="margin:2px 0 0;font-size:0.8rem;font-weight:700;color:var(--text-muted)">تجريبي</p>
+                        </div>
+                        <button class="btn btn-sm btn-primary" data-onclick="openModal('paywall-modal')">ترقية</button>
+                    </div>
+                </div>
+
+                <div class="list-group">
+                    <div class="group-title">العمل السريري</div>
+                    <button id="clinic-reports-btn" class="list-row" data-onclick="navigateTo('clinic-reports')" style="display:none">
+                        <span class="lr-icon"><i class="fa-solid fa-chart-bar"></i></span>
+                        <span class="lr-label">تقارير فريقي</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-module="ais" data-onclick="navigateTo('ais')">
+                        <span class="lr-icon"><i class="fa-solid fa-chart-line"></i></span>
+                        <span class="lr-label">مؤشر الدمج (AIS)</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="navigateTo('patterns')">
+                        <span class="lr-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
+                        <span class="lr-label">تحليل أنماط الأخطاء</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="openSkillsAll()">
+                        <span class="lr-icon"><i class="fa-solid fa-puzzle-piece"></i></span>
+                        <span class="lr-label">أنشطة تنمية المهارات</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="navigateTo('voice')">
+                        <span class="lr-icon"><i class="fa-solid fa-microphone"></i></span>
+                        <span class="lr-label">تسجيل الأصوات</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="navigateTo('wordbank')">
+                        <span class="lr-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <span class="lr-label">بنك الكلمات</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="list-group">
+                    <div class="group-title">المكتبة</div>
+                    <button class="list-row" data-onclick="openLibraryHub()">
+                        <span class="lr-icon"><i class="fa-solid fa-folder-open"></i></span>
+                        <span class="lr-label">مكتبة رفيق التفاعلية<span class="lr-sub">9 ملفات PDF مجانية</span></span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="navigateTo('book')">
+                        <span class="lr-icon"><i class="fa-solid fa-book-open"></i></span>
+                        <span class="lr-label">كتاب رفيق</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="list-group">
+                    <div class="group-title">النسخ الاحتياطي</div>
+                    <button class="list-row" data-onclick="exportAllData()">
+                        <span class="lr-icon"><i class="fa-solid fa-download"></i></span>
+                        <span class="lr-label">تصدير البيانات</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <input type="file" id="backup-import" accept=".json" class="hidden" data-onchange="importBackup(this)">
+                    <button class="list-row" data-onclick="document.getElementById('backup-import').click()">
+                        <span class="lr-icon"><i class="fa-solid fa-upload"></i></span>
+                        <span class="lr-label">استيراد نسخة</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="exportEncryptedBackup()">
+                        <span class="lr-icon"><i class="fa-solid fa-lock"></i></span>
+                        <span class="lr-label">تصدير مشفّر</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <input type="file" id="secure-import" accept=".rafeeq,.json" class="hidden" data-onchange="importEncryptedBackup(this)">
+                    <button class="list-row" data-onclick="document.getElementById('secure-import').click()">
+                        <span class="lr-icon"><i class="fa-solid fa-unlock"></i></span>
+                        <span class="lr-label">استيراد مشفّر</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="restoreLocalSnapshot()">
+                        <span class="lr-icon"><i class="fa-solid fa-rotate-left"></i></span>
+                        <span class="lr-label">استعادة النسخة المحلية</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="list-group">
+                    <div class="group-title">الحساب والأمان</div>
+                    <button id="admin-btn" class="list-row hidden" data-onclick="openAdminDashboard()">
+                        <span class="lr-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                        <span class="lr-label">لوحة تحكم الأدمن</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" id="change-password-btn" data-onclick="openChangePassword()">
+                        <span class="lr-icon"><i class="fa-solid fa-key"></i></span>
+                        <span class="lr-label">تغيير كلمة المرور</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="openErrorConsentGate()">
+                        <span class="lr-icon"><i class="fa-solid fa-bug"></i></span>
+                        <span class="lr-label">تتبع الأخطاء<span class="lr-sub" id="error-consent-label">يحتاج موافقة</span></span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="window.open('privacy.html','_blank','noopener,noreferrer')">
+                        <span class="lr-icon"><i class="fa-solid fa-lock"></i></span>
+                        <span class="lr-label">سياسة الخصوصية</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row" data-onclick="window.open('terms.html','_blank','noopener,noreferrer')">
+                        <span class="lr-icon"><i class="fa-solid fa-file-contract"></i></span>
+                        <span class="lr-label">شروط الاستخدام</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                    <button class="list-row is-danger" data-onclick="logout()">
+                        <span class="lr-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <span class="lr-label">خروج</span>
+                        <i class="fa-solid fa-chevron-left lr-chevron"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="view-daily-plan" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('home')" style="padding-inline-start:0"><i class="fa-solid fa-arrow-right"></i> الرئيسية</button>
+                <h2 class="page-title"><i class="fa-solid fa-calendar-day"></i> خطة اليوم</h2>
+                <p class="page-sub" id="plan-date-label">—</p>
+                <div id="plan-items-container"></div>
+                <button class="btn btn-primary w-full" data-onclick="openAddPlanItem()" style="margin-top:8px"><i class="fa-solid fa-plus"></i> إضافة جلسة للخطة</button>
+                <button class="btn btn-outline w-full" data-onclick="startDayFromPlan()" style="margin-top:8px"><i class="fa-solid fa-play"></i> ابدأ اليوم</button>
+            </div>
+
+            <!-- مؤشر الدمج العربي (AIS) -->
+            <div id="view-ais" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('more')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+                <div class="card" style="background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;border:none;margin-bottom:1rem">
+                    <h2 style="margin:0 0 6px;font-size:1.25rem">🏛️ مؤشر الدمج (AIS)</h2>
+                    <p style="margin:0;font-size:0.85rem;opacity:0.95">بنقيس حياة الطفل ومشاركته.. مش طاعته. المقارنة مع الطفل نفسه بس.</p>
+                </div>
+                <div class="card" style="margin-bottom:1rem;padding:0.9rem;font-size:0.8rem;color:var(--text-muted);border-right:4px solid var(--accent)">
+                    ⚠️ لو الطفل رفض المشاركة، اختار «غير مقيس». مفيش رقم هيظهر مكانه، ومفيش صفر مزيف.
+                </div>
+
+                <div class="card" style="margin-bottom:1rem;border-right:4px solid var(--secondary)">
+                    <div style="font-weight:800;font-size:0.9rem;margin-bottom:6px">🤝 رضا الطفل (Assent)</div>
+                    <p style="font-size:0.75rem;color:var(--text-muted);margin:0 0 8px">بيسأل الطفل قبل القياس. الرفض معناه «غير مقيس» — مش صفر ومش تقدير.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <label style="font-size:0.75rem;background:#f0fdf4;color:#166534;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer"><input type="radio" name="ais_assent" data-onchange="onAISAssent(true)"> وافق بالمشاركة</label>
+                        <label style="font-size:0.75rem;background:#fef2f2;color:#991b1b;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer"><input type="radio" name="ais_assent" data-onchange="onAISAssent(false)"> رفض — غير مقيس</label>
+                    </div>
+                    <div id="ais-assent-note" style="font-size:0.72rem;color:var(--text-muted);margin-top:8px">لازم تحدد موافقة الطفل قبل الحفظ.</div>
+                </div>
+
+                <div class="card" style="margin-bottom:1rem">
+                    <div class="input-group"><label class="input-label">الطفل</label><select id="ais-child-select" class="form-control"></select></div>
+                    <div style="display:flex;gap:8px">
+                        <div class="input-group" style="flex:1"><label class="input-label">من</label><input type="date" id="ais-period-start" class="form-control"></div>
+                        <div class="input-group" style="flex:1"><label class="input-label">إلى</label><input type="date" id="ais-period-end" class="form-control"></div>
+                    </div>
+                    <div id="ais-period-label" style="font-size:0.75rem;color:var(--text-muted);font-weight:700;margin-top:-4px"></div>
+                    <div class="input-group"><label class="input-label">السياقات (البيت + سياق خارجي)</label><div id="ais-settings" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+                    <div class="input-group"><label class="input-label">مصادر الملاحظة</label><div id="ais-informants" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+                </div>
+
+                <div class="card" style="margin-bottom:1rem;padding:0.9rem;font-size:0.78rem;color:var(--text-muted);border-right:4px solid var(--primary);line-height:1.8">
+                    <strong>إزاي بيتحسب:</strong> المؤشر الكلي = متوسط المجالات الأربعة بالتساوي (مش متوسط البنود). البند «غير مقيس» بيخرج من متوسط مجاله، والمجال اللي كل بنوده غير مقيسة ما بيدخلش في المؤشر. مجال «الأثر» فيه بند منفصل للبيت، وبند للمدرسة، وبند للعيلة.
+                </div>
+
+                <div id="ais-form"></div>
+
+                <button class="btn btn-primary w-full" style="margin:12px 0" data-onclick="saveAIS()"><i class="fa-solid fa-floppy-disk"></i> حفظ القياس</button>
+                <div id="ais-history"></div>
+                <button class="btn btn-outline w-full" style="margin-top:12px" data-onclick="exportAISReport()"><i class="fa-solid fa-file-pdf"></i> تصدير تقرير المؤشر</button>
+            </div>
+
+            <div id="view-clinic-reports" class="view-section hidden">
+                <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('more')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+                <div id="clinic-reports-content"></div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-target="home" data-onclick="navigateTo('home')"><i class="fa-solid fa-house"></i><span>الرئيسية</span></div>
+            <div class="nav-item" data-target="session" data-onclick="navigateTo('session')"><i class="fa-solid fa-gamepad"></i><span>جلسة</span></div>
+            <div class="nav-item" data-target="library" data-onclick="navigateTo('library')"><i class="fa-solid fa-book"></i><span>المكتبة</span></div>
+            <div class="nav-item" data-target="tools" data-onclick="navigateTo('tools')"><i class="fa-solid fa-toolbox"></i><span>الأدوات</span></div>
+            <div class="nav-item" data-target="sections" data-onclick="openSections()"><i class="fa-solid fa-layer-group"></i><span>الأقسام</span></div>
+            <div class="nav-item" data-target="more" data-onclick="navigateTo('more')"><i class="fa-solid fa-ellipsis"></i><span>المزيد</span></div>
+        </nav>
+    </div>
+
+    <div id="parent-screen" class="screen">
+        <header class="app-header"><button class="btn btn-ghost btn-sm" data-onclick="exitParentPortal()"><i class="fa-solid fa-arrow-right"></i> رجوع</button><div style="font-weight:800;color:var(--primary);font-size:1.2rem"><i class="fa-solid fa-heart text-danger"></i> بوابة الأهل</div></header>
+        <main style="padding:1rem;padding-bottom:100px" id="parent-content"></main>
+    </div>
+
+    <!-- المودالز -->
+    <div id="add-kid-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>إضافة طفل</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('add-kid-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="input-group"><label class="input-label">الاسم</label><input type="text" id="kid-name" class="form-control"></div><div class="flex gap-2 w-full"><div class="input-group w-full"><label class="input-label">العمر</label><input type="number" id="kid-age" class="form-control"></div><div class="input-group w-full"><label class="input-label">التشخيص</label><input type="text" id="kid-diagnosis" class="form-control"></div></div><div class="input-group"><label class="input-label">الهدف</label><input type="text" id="kid-goal" class="form-control" placeholder="صوت /س/"></div><div class="input-group"><label class="input-label">اللهجة (لضبط تفسير أعمار الاكتساب)</label><select id="kid-dialect" class="form-control"><option value="egyptian">مصرية</option><option value="levantine">شامية</option><option value="gulf">خليجية</option><option value="saudi">حجازية/نجدية</option><option value="maghrebi">مغاربية</option><option value="other">أخرى</option></select><p style="font-size:0.7rem;color:#64748B;margin:4px 0 0">الأعمار تقريبية وتختلف باللهجة؛ ليست معياراً تشخيصياً.</p></div>
+    <div style="background:#FEF2F2;padding:10px;border-radius:8px;border-right:3px solid #EF4444;margin-bottom:10px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#991B1B;cursor:pointer">
+            <input type="checkbox" id="hearing-check" style="width:18px;height:18px;">
+            <strong>إقرار سريري:</strong> أؤكد أن الطفل خضع لتخطيط السمع (Audiogram) وسمعه سليم قبل البدء.
+        </label>
+    </div>
+    <button class="btn btn-primary w-full mt-2" data-onclick="startNewKidFlow()">حفظ</button></div></div>
+    
+    <div id="record-voice-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>🎙️ سجل صوتك</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('record-voice-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="word-display" id="rec-word" style="font-size:2.5rem;color:var(--primary)">بطة</div><div class="rec-status empty" id="rec-status">اضغط "ابدأ"</div><div style="display:grid;gap:0.5rem"><button class="btn btn-primary" id="rec-start-btn" data-onclick="startRec()"><i class="fa-solid fa-microphone"></i> ابدأ</button><button class="btn btn-danger hidden" id="rec-stop-btn" data-onclick="stopRec()"><i class="fa-solid fa-stop"></i> إيقاف</button><button class="btn btn-secondary hidden" id="rec-save-btn" data-onclick="saveRec()"><i class="fa-solid fa-save"></i> حفظ</button><button class="btn btn-outline hidden" id="rec-delete-btn" data-onclick="deleteRec()" style="color:var(--danger)"><i class="fa-solid fa-trash"></i> حذف</button></div><button class="btn btn-ghost mt-3" data-onclick="closeModal('record-voice-modal')">إغلاق</button></div></div>
+    
+    <div id="paywall-modal" class="modal-overlay"><div class="modal-content"><div id="referral-paywall-note" class="hidden" style="background:var(--primary-soft);color:var(--primary-dark);padding:8px 10px;border-radius:8px;font-size:0.72rem;font-weight:800;margin-bottom:0.75rem;text-align:center"></div><div class="flex justify-between items-center mb-4"><h3>ترقية</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('paywall-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="plan-card" data-onclick="selectPlan('starter',79,this)"><div class="flex justify-between"><h4 style="margin:0">Starter</h4><div style="font-weight:800">79 ج</div></div></div><div class="plan-card selected" data-onclick="selectPlan('pro',199,this)"><div class="flex justify-between"><h4 style="margin:0">Pro</h4><div style="font-weight:800;color:var(--primary)">199 ج</div></div></div><div class="plan-card" data-onclick="selectPlan('clinic',499,this)"><div class="flex justify-between"><h4 style="margin:0">Clinic</h4><div style="font-weight:800">499 ج</div></div></div><div class="mt-4" style="background:#f8fafc;border-radius:var(--radius-md);padding:1rem"><p style="text-align:center;margin-bottom:0.75rem;font-weight:700">اختر وسيلة الدفع:</p><div style="display:flex;gap:0.5rem"><div style="flex:1;background:#fff;padding:0.75rem;border-radius:10px;text-align:center;border:2px solid #ef4444"><i class="fa-solid fa-mobile-screen-button" style="font-size:1.5rem;color:#ef4444"></i><div style="font-weight:700;font-size:0.85rem">فودافون</div><div style="font-size:0.78rem;direction:ltr;font-weight:700">01080658767</div></div><div style="flex:1;background:#fff;padding:0.75rem;border-radius:10px;text-align:center;border:2px solid #8b5cf6"><i class="fa-solid fa-bolt" style="font-size:1.5rem;color:#8b5cf6"></i><div style="font-weight:700;font-size:0.85rem">InstaPay</div><div style="font-size:0.78rem;direction:ltr;font-weight:700">01080658767</div></div></div></div><input type="file" id="receipt-upload" accept="image/*" class="hidden" data-onclick="event.stopPropagation()" data-onchange="handleReceiptUpload(this)"><button id="btn-pay-now" class="btn btn-primary w-full mt-4" data-onclick="document.getElementById('receipt-upload').click()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع الإيصال</button></div></div>
+    
+    <div id="admin-login-modal" class="modal-overlay"><div class="modal-content" style="max-width:320px;text-align:center"><div class="flex justify-between items-center" style="margin-bottom:0.25rem"><h3 style="margin:0">دخول الأدمن</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('admin-login-modal')" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div><p style="font-size:0.85rem;color:var(--text-muted);margin:0.5rem 0">اضغط دخول للمتابعة</p><button class="btn btn-primary w-full mt-2" data-onclick="verifyAdmin()">دخول</button></div></div>
+    
+    <!-- اختيار فرع رفيق -->
+    <div id="brand-modal" class="modal-overlay"><div class="modal-content" style="padding:1.25rem">
+        <div class="flex justify-between items-center" style="margin-bottom:0.4rem">
+            <h3 style="margin:0"><i class="fa-solid fa-sitemap"></i> اختر فرع رفيق</h3>
+            <button data-onclick="closeBrandMenu()" style="background:transparent;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p class="brand-modal-note">«رفيق دمج» هو الفرع الأساسي والباقي يورّث منه. حسابك واحد && شغّال على كل الفروع.</p>
+        <div id="brand-list"></div>
+        <div style="border-top:1px solid var(--border);margin-top:0.75rem;padding-top:0.6rem">
+            <div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);margin-bottom:0.4rem">الوحدات المفعّلة في الفرع</div>
+            <div id="module-list"></div>
+        </div>
+    </div></div>
+
+    <div id="admin-dashboard-modal" class="modal-overlay"><div class="modal-content" style="max-width:800px;padding:0;overflow:hidden"><div style="background:linear-gradient(135deg,#115E59,#0F766E);padding:1.25rem;color:#fff"><div class="flex justify-between items-center"><h3 style="margin:0;color:#fff"><i class="fa-solid fa-shield-halved"></i> لوحة التحكم</h3><button data-onclick="closeModal('admin-dashboard-modal')" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer"><i class="fa-solid fa-xmark"></i></button></div></div><div style="padding:0.75rem;background:#f8fafc;display:grid;grid-template-columns:repeat(5,1fr);gap:0.4rem"><div style="background:#fff;padding:0.6rem;border-radius:10px;text-align:center;border-right:3px solid var(--primary)"><div id="adm-stat-total" style="font-size:1.3rem;font-weight:800;color:var(--primary)">0</div><div style="font-size:0.65rem;color:var(--text-muted)">مستخدم</div></div><div style="background:#fff;padding:0.6rem;border-radius:10px;text-align:center;border-right:3px solid var(--secondary)"><div id="adm-stat-active" style="font-size:1.3rem;font-weight:800;color:var(--secondary)">0</div><div style="font-size:0.65rem;color:var(--text-muted)">مشترك</div></div><div style="background:#fff;padding:0.6rem;border-radius:10px;text-align:center;border-right:3px solid var(--accent)"><div id="adm-stat-trial" style="font-size:1.3rem;font-weight:800;color:var(--accent)">0</div><div style="font-size:0.65rem;color:var(--text-muted)">تجريبي</div></div><div style="background:#fff;padding:0.6rem;border-radius:10px;text-align:center;border-right:3px solid var(--danger)"><div id="adm-stat-pending" style="font-size:1.3rem;font-weight:800;color:var(--danger)">0</div><div style="font-size:0.65rem;color:var(--text-muted)">معلق</div></div></div>
+    <div style="display:flex;background:#fff;border-bottom:1px solid var(--border)">
+        <button class="adm-tab active" data-admtab="users" data-onclick="switchAdminTab('users')" style="flex:1;padding:0.75rem;background:transparent;border:none;font-weight:700;font-family:inherit;cursor:pointer;color:var(--primary);border-bottom:3px solid var(--primary);font-size:0.8rem">👥 المستخدمين</button>
+        <button class="adm-tab" data-admtab="payments" data-onclick="switchAdminTab('payments')" style="flex:1;padding:0.75rem;background:transparent;border:none;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;font-size:0.8rem">💳 المدفوعات</button>
+        <button class="adm-tab" data-admtab="data" data-onclick="switchAdminTab('data')" style="flex:1;padding:0.75rem;background:transparent;border:none;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;font-size:0.8rem">📊 الإحصائيات</button>
+        <button class="adm-tab" data-admtab="clinics" data-onclick="switchAdminTab('clinics')" style="flex:1;padding:0.75rem;background:transparent;border:none;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;font-size:0.8rem">🏥 الجمعيات</button>
+        <button class="adm-tab" data-admtab="brands" data-onclick="switchAdminTab('brands')" style="flex:1;padding:0.75rem;background:transparent;border:none;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;font-size:0.8rem">🏛️ الفروع</button>
+        <button class="adm-tab" data-admtab="partners" data-onclick="switchAdminTab('partners')" style="flex:1;padding:0.75rem;background:transparent;border:none;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;font-size:0.8rem">🤝 الشركاء</button>
+    </div>
+    <div id="admin-content" style="padding:1rem;max-height:60vh;overflow-y:auto;background:#f8fafc"></div></div></div>
+    
+    <div id="disclaimer-modal" class="modal-overlay active">
+        <div class="modal-content" style="text-align:center">
+            <div style="font-size:3rem;color:var(--accent)">⚠️</div>
+            <h2 style="color:var(--danger)">إخلاء مسؤولية</h2>
+            <div style="margin:1rem 0;text-align:right;font-size:0.85rem;line-height:1.7">
+                <p><strong>رفيق</strong> أداة مساعدة للأخصائي وليس بديلاً عن التشخيص الطبي.</p>
+                <p>جميع التقييمات داخل التطبيق (نسبة النجاح في التدريب، قوائم الملاحظات، تقييم اللغة) مؤشرات تدريبية وقوائم فحص أولي وليست تشخيصاً نهائياً. القرار النهائي يرجع للأخصائي المؤهل.</p>
+                <p>قوائم الفحص الأولية وصفية وليست درجات معيارية، وأعمار اكتساب الأصوات تقريبية وتختلف باللهجة. لا تُستخدم درجات غير معيارية للحكم على شدة حالة.</p>
+            </div>
+            <button class="btn btn-primary w-full" data-onclick="acceptDisclaimer()">أوافق</button>
+        </div>
+    </div>
+    
+    <div id="safari-warning-modal" class="modal-overlay"><div class="modal-content" style="text-align:center"><div style="font-size:3rem">🍎</div><h2>تنبيه Safari</h2><p style="margin:1rem 0">استخدم Chrome للتقييم الصوتي.</p><button class="btn btn-primary w-full" data-onclick="closeModal('safari-warning-modal')">فهمت</button></div></div>
+    
+    <div id="onboarding-modal" class="modal-overlay"><div class="modal-content"><div style="text-align:center;margin-bottom:1.5rem"><div style="font-size:3rem">👋</div><h2>أهلاً بك</h2></div><div id="onboarding-content"></div><button class="btn btn-primary w-full mt-3" id="onboarding-next" data-onclick="nextOnboarding()">التالي</button><button class="btn btn-ghost w-full mt-1" data-onclick="skipOnboarding()">تخطي</button></div></div>
+    
+    <div id="parent-access-modal" class="modal-overlay"><div class="modal-content" style="text-align:center"><div style="font-size:2.5rem;color:var(--primary)">🔐</div><h2>بوابة الأهل</h2><input type="tel" id="parent-pin-input" class="form-control text-center" placeholder="••••••" maxlength="6" inputmode="numeric" style="font-size:1.5rem;letter-spacing:0.5rem;font-weight:800;margin:1rem 0"><button class="btn btn-primary w-full" data-onclick="verifyParentPin()">دخول</button><button class="btn btn-ghost w-full mt-2" data-onclick="cancelParentAccess()">إلغاء</button></div></div>
+    
+    <div id="mirror-modal" class="modal-overlay"><div class="modal-content" style="max-width:500px;padding:1rem"><div class="flex justify-between items-center mb-3"><h3>🪞 مرآة النطق</h3><button class="btn btn-ghost btn-sm" data-onclick="closeMirror()"><i class="fa-solid fa-xmark"></i></button></div><video id="mirror-video" autoplay playsinline muted style="width:100%;border-radius:16px;background:#000;transform:scaleX(-1)"></video><p style="font-size:0.8rem;text-align:center;margin-top:0.5rem;color:var(--text-muted)">شاهد فمك أثناء النطق</p></div></div>
+    
+    <div id="breathing-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>🌬️ تمارين التنفس</h3><button class="btn btn-ghost btn-sm" data-onclick="closeBreathing()"><i class="fa-solid fa-xmark"></i></button></div><div id="breathing-circle" style="width:200px;height:200px;border-radius:50%;background:linear-gradient(135deg,#0EA5E9,#0284C7);margin:1.5rem auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;font-weight:800;transition:transform 4s ease-in-out;transform:scale(0.7)">شهيق</div><div id="breathing-step" style="font-size:1.5rem;font-weight:800;margin:1rem 0">استعد</div><div id="breathing-count" style="font-size:3rem;font-weight:800;color:var(--primary)">4</div><button class="btn btn-primary w-full mt-3" id="breathing-start-btn" data-onclick="startBreathingCycle()">ابدأ</button><button class="btn btn-outline w-full mt-2" data-onclick="closeBreathing()">إغلاق</button></div></div>
+    
+    <div id="oral-motor-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>😊 إحماء ووعي فموي</h3><button class="btn btn-ghost btn-sm" data-onclick="closeOralMotor()"><i class="fa-solid fa-xmark"></i></button></div><div id="oral-motor-content"></div></div></div>
+    
+    <div id="sound-meter-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>🔊 مؤشر طاقة الصوت (غير معاير)</h3><button class="btn btn-ghost btn-sm" data-onclick="closeSoundMeter()"><i class="fa-solid fa-xmark"></i></button></div><div style="background:#f1f5f9;border-radius:16px;padding:1.5rem;margin:1rem 0"><div id="sound-level-bar" style="height:40px;background:linear-gradient(90deg,#10B981 0%,#F59E0B 50%,#EF4444 100%);border-radius:8px;width:0%;transition:width 0.1s;background-size:250px 100%"></div></div><div style="font-size:3rem;font-weight:800;color:var(--primary)" id="sound-db">0%</div><p style="margin:0;font-size:0.8rem;color:var(--text-muted)">مؤشر نسبي غير معاير — ليس قراءة ديسيبل أو مقياساً سريرياً للشدة</p><button class="btn btn-primary w-full mt-3" data-onclick="startSoundMeter()">ابدأ المؤشر</button><button class="btn btn-outline w-full mt-2" data-onclick="closeSoundMeter()">إغلاق</button></div></div>
+    
+    <div id="reward-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>⭐ نظام المكافآت</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('reward-modal')"><i class="fa-solid fa-xmark"></i></button></div><div style="font-size:5rem;font-weight:900;color:var(--accent);margin:1rem 0" id="reward-count">0</div><p style="margin:0 0 1rem">نجوم</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem"><button class="btn btn-secondary" data-onclick="addReward()"><i class="fa-solid fa-plus"></i> نجمة</button><button class="btn btn-outline" data-onclick="resetRewards()">تصفير</button></div><div style="margin-top:1rem;font-size:2rem" id="reward-visual"></div></div></div>
+    
+    <div id="session-timer-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>⏱️ مؤقت الجلسة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('session-timer-modal')"><i class="fa-solid fa-xmark"></i></button></div><div style="font-size:4rem;font-weight:900;color:var(--primary);margin:1rem 0;font-family:'Tajawal',sans-serif" id="session-timer-display">00:00</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem"><button class="btn btn-secondary" id="session-timer-btn" data-onclick="toggleSessionTimerTool()">ابدأ</button><button class="btn btn-outline" data-onclick="resetSessionTimerTool()">تصفير</button></div></div></div>
+    
+    <div id="planner-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>📋 تخطيط الجلسة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('planner-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="planner-content"></div></div></div>
+    
+    <div id="baseline-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>📊 تقدير أولي (Baseline)</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('baseline-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="baseline-content"></div></div></div>
+    
+    <div id="generalization-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>🔗 تتبع التعميم</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('generalization-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="generalization-content"></div></div></div>
+    
+    <div id="advanced-progress-modal" class="modal-overlay"><div class="modal-content" style="max-width:700px"><div class="flex justify-between items-center mb-4"><h3>📈 تقرير التقدم المتقدم</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('advanced-progress-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="advanced-progress-content"></div></div></div>
+    
+    <div id="note-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>📝 مفكرة سريعة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('note-modal')"><i class="fa-solid fa-xmark"></i></button></div><textarea id="quick-note-text" class="form-control" rows="6" placeholder="اكتب ملاحظاتك..."></textarea><button class="btn btn-primary w-full mt-2" data-onclick="saveQuickNote()">حفظ</button><div id="quick-notes-list" style="margin-top:1rem"></div></div></div>
+
+    <!-- نافذة كلمة مرور النسخة المشفّرة: حقل مخفي بدل prompt() عشان الكلمة ما تظهرش على الشاشة -->
+    <div id="vault-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title"><div class="modal-content" style="max-width:420px"><div class="flex justify-between items-center mb-4"><h3 id="vault-modal-title">🔐 نسخة مشفّرة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeVaultDialog()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div><p id="vault-modal-hint" style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.75rem"></p><div class="input-group"><label class="input-label" for="vault-password">كلمة المرور</label><input type="password" id="vault-password" class="form-control" autocomplete="new-password" maxlength="128"></div><div class="input-group hidden" id="vault-confirm-group"><label class="input-label" for="vault-confirm">تأكيد كلمة المرور</label><input type="password" id="vault-confirm" class="form-control" autocomplete="new-password" maxlength="128"></div><p id="vault-error" role="alert" style="font-size:0.78rem;color:var(--danger);min-height:1.1em;margin:0.4rem 0"></p><div class="flex gap-2 w-full"><button class="btn btn-primary w-full" id="vault-submit-btn" data-onclick="submitVaultDialog()">تشفير</button><button class="btn btn-outline" data-onclick="closeVaultDialog()">إلغاء</button></div></div></div>
+
+    <!-- تأكيد استعادة النسخة المحلية بدل confirm() -->
+    <div id="restore-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="restore-modal-title"><div class="modal-content" style="max-width:400px;text-align:center"><h3 id="restore-modal-title">🗄️ استعادة النسخة المحلية</h3><p style="font-size:0.85rem;color:var(--text-muted);margin:1rem 0">هترجّع النسخة المحلية الأخيرة وتستبدل البيانات الحالية. متأكد؟</p><div class="flex gap-2 w-full"><button class="btn btn-primary w-full" data-onclick="confirmLocalRestore()">تأكيد</button><button class="btn btn-outline" data-onclick="closeModal('restore-modal')">إلغاء</button></div></div></div>
+
+    <div id="health-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="health-modal-title"><div class="modal-content" style="max-width:520px"><div class="flex justify-between items-center mb-4"><h3 id="health-modal-title">🩺 تقرير صحة النظام</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('health-modal')" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div><p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.75rem">بيانات محلية معقّمة — مفيش أسماء ولا توكنات ولا إرسال للسيرفر.</p><pre id="health-report"></pre><div class="flex gap-2 w-full mt-3"><button class="btn btn-primary w-full" data-onclick="downloadHealthReport()">تنزيل JSON</button><button class="btn btn-outline" data-onclick="closeModal('health-modal')">إغلاق</button></div></div></div>
+
+    <div id="release-notes-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="release-notes-title"><div class="modal-content" style="max-width:560px"><div class="flex justify-between items-center mb-4"><h3 id="release-notes-title">🆕 آخر التحديثات</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('release-notes-modal')" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div><p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.75rem">سجل محلي جوه التطبيق — مفيش إرسال للسيرفر ولا تغيير في القواعد السريرية.</p><div id="release-notes-content"></div><div class="flex gap-2 w-full mt-3 release-actions"><button class="btn btn-ghost" id="release-history-btn" data-onclick="toggleReleaseHistory()">عرض كل الدفعات (16)</button><button class="btn btn-ghost" id="release-copy-btn" data-onclick="copyReleaseSummary()">نسخ الملخص</button><button class="btn btn-outline" data-onclick="closeModal('release-notes-modal')">إغلاق</button></div></div></div>
+    
+    <div id="randomizer-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>🎲 اختيار عشوائي</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('randomizer-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="randomizer-display" style="font-size:5rem;font-weight:900;color:var(--primary);margin:2rem 0;min-height:120px;display:flex;align-items:center;justify-content:center">🎲</div><button class="btn btn-primary w-full" data-onclick="spinRandomizer()"><i class="fa-solid fa-shuffle"></i> اختار عشوائي</button><div style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted)">حروف • كلمات • ألوان</div></div></div>
+
+    <div class="modal-overlay" id="add-clinic-modal">
+        <div class="modal-content">
+            <h3 style="margin:0 0 16px">➕ إضافة جمعية / مركز</h3>
+            <div class="input-group"><label class="input-label">اسم الجمعية *</label><input type="text" id="clinic-name" class="form-control" placeholder="مثال: جمعية الحق في الحياة"></div>
+            <div class="input-group"><label class="input-label">إيميل المدير (اختياري)</label><input type="email" id="clinic-manager-email" class="form-control" placeholder="manager@example.com"></div>
+            <div class="input-group"><label class="input-label">الحد الأقصى للأخصائيين</label><input type="number" id="clinic-max-therapists" class="form-control" value="5" min="1" max="50"></div>
+            <div style="display:flex;gap:8px"><button class="btn btn-primary w-full" data-onclick="saveNewClinic()">حفظ وإنشاء دعوة</button><button class="btn btn-outline" data-onclick="closeModal('add-clinic-modal')" style="padding:14px 20px">إلغاء</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="invite-link-modal">
+        <div class="modal-content" style="text-align:center">
+            <div style="font-size:3rem;margin-bottom:8px">🔗</div>
+            <h3 style="margin:0 0 8px">لينك الدعوة</h3>
+            <p style="margin:0 0 16px;color:var(--text-muted);font-size:0.85rem">ابعت اللينك ده للمدير عشان يكمل التسجيل</p>
+            <div style="background:var(--bg-soft);padding:14px;border-radius:10px;word-break:break-all;font-family:monospace;font-size:0.8rem;direction:ltr;margin-bottom:16px" id="invite-link-text">—</div>
+            <div style="display:flex;gap:8px"><button class="btn btn-primary w-full" data-onclick="copyInviteLink()">📋 نسخ اللينك</button><button class="btn btn-outline" data-onclick="closeModal('invite-link-modal')" style="padding:14px 20px">إغلاق</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="add-plan-item-modal">
+        <div class="modal-content">
+            <h3 style="margin:0 0 16px">➕ إضافة جلسة للخطة</h3>
+            <div class="input-group"><label class="input-label">الطفل</label><select id="plan-child-select" class="form-control"></select></div>
+            <div class="input-group"><label class="input-label">الوقت</label><input type="time" id="plan-time" class="form-control" value="09:00"></div>
+            <div class="input-group"><label class="input-label">المدة المتوقعة (دقيقة)</label><input type="number" id="plan-duration" class="form-control" value="45" min="15" max="120"></div>
+            <div class="input-group"><label class="input-label">الصوت</label><select id="plan-sound" class="form-control"><option value="س">س</option><option value="ر">ر</option><option value="ل">ل</option><option value="ك">ك</option><option value="ب">ب</option><option value="ت">ت</option><option value="م">م</option><option value="ن">ن</option></select></div>
+            <div class="input-group"><label class="input-label">المستوى</label><select id="plan-level" class="form-control"><option value="word_first">كلمة - أول</option><option value="word_mid">كلمة - وسط</option><option value="word_last">كلمة - آخر</option><option value="phrase">جملة اسمية</option><option value="sentence">جملة فعلية</option></select></div>
+            <div style="display:flex;gap:8px"><button class="btn btn-primary w-full" data-onclick="savePlanItem()">حفظ</button><button class="btn btn-outline" data-onclick="closeModal('add-plan-item-modal')" style="padding:14px 20px">إلغاء</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="standardized-assessment-modal">
+        <div class="modal-content" style="max-width:700px">
+            <div class="flex justify-between items-center mb-4"><h3>📊 مؤشرات التدريب وقوائم الملاحظة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('standardized-assessment-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div style="padding:8px 12px;background:#F0F9FF;border-radius:8px;font-size:0.75rem;color:#0369A1;margin-bottom:12px;border-right:3px solid #0EA5E9">⚠️ <strong>تنبيه منهجي:</strong> هذه أدوات تدريبية وقوائم ملاحظة أولية داخل التطبيق، وليست اختبارات معيارية ولا تُنتج تشخيصاً أو تصنيف شدة.</div>
+            <div style="display:flex; gap:8px; margin-bottom:16px; background:#f1f5f9; padding:4px; border-radius:12px">
+                <button id="tab-pcc" data-onclick="switchScaleTab('pcc')" style="flex:1; padding:10px; border:none; background:#fff; border-radius:9px; font-weight:700; font-family:inherit; cursor:pointer; color:var(--primary); font-size:0.85rem">نسبة النجاح في التدريب</button>
+                <button id="tab-cars" data-onclick="switchScaleTab('cars')" style="flex:1; padding:10px; border:none; background:transparent; border-radius:9px; font-weight:700; font-family:inherit; cursor:pointer; color:var(--text-muted); font-size:0.85rem">قائمة ملاحظات أولية</button>
+            </div>
+            <div id="standardized-assessment-content" style="max-height:60vh; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="developmental-profile-modal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="flex justify-between items-center mb-4"><h3>📊 البروفايل التنموي</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('developmental-profile-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="input-group"><label class="input-label">اختر الطفل</label><select id="profile-kid-select" class="form-control" data-onchange="renderRadarChart()"><option value="">-- اختر --</option></select></div>
+            <div style="position:relative; height:320px; width:100%; margin-top:20px"><canvas id="radarChart"></canvas></div>
+            <p style="text-align:center; font-size:0.8rem; color:var(--text-muted); margin-top:16px">المحاور غير المتاحة تُعرض كـ «غير متاح» ولا تعني صفراً. التخاطب يقيس أداء الجلسات داخل التطبيق فقط.</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="language-assessment-modal">
+        <div class="modal-content" style="max-width:600px">
+            <div class="flex justify-between items-center mb-4"><h3>📋 تقييم اللغة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('language-assessment-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="language-assessment-content" style="max-height:60vh; overflow-y:auto"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="parent-pin-modal">
+        <div class="modal-content" style="max-width:380px;text-align:center">
+            <div style="font-size:2.4rem">🔐</div>
+            <h3 style="margin:6px 0">كود الأهل</h3>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 10px">احفظه الآن واعطِه لولي الأمر فقط — لن يظهر في إشعار عابر.</p>
+            <div id="parent-pin-value" style="font-size:2rem;font-weight:800;letter-spacing:6px;direction:ltr;background:#F0FDFA;padding:14px;border-radius:12px;margin-bottom:12px">—</div>
+            <button class="btn btn-primary w-full" data-onclick="closeModal('parent-pin-modal')">حفظتُه</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="consent-modal">
+        <div class="modal-content" style="max-width:500px">
+            <div style="text-align:center;margin-bottom:1rem"><div style="font-size:3rem">📝</div><h3 style="margin:0.5rem 0">موافقة ولي الأمر</h3><p style="font-size:0.85rem;color:#64748B">قبل إنشاء ملف الطفل</p></div>
+            <div style="background:#F0FDF4;padding:1rem;border-radius:12px;border-right:4px solid #10B981;font-size:0.85rem;line-height:1.7;max-height:40vh;overflow-y:auto;margin-bottom:1rem">
+                <p style="margin:0 0 8px"><strong>أقر أنا ولي أمر الطفل:</strong> <span id="consent-kid-name" style="color:#0F766E;font-weight:700"></span></p>
+                <ul style="margin:0;padding-right:1.2rem;color:#475569">
+                    <li>أوافق على استخدام بيانات الطفل لأغراض علاجية فقط</li>
+                    <li>أفهم أن التطبيق أداة مساعدة وليس بديلاً عن التقييم الطبي</li>
+                    <li>أوافق على الاحتفاظ بالتسجيلات الصوتية على الجهاز لمدة 30 يوماً كحد أقصى، وتُحذف تلقائياً بعدها</li>
+                    <li>يحق لي سحب الموافقة في أي وقت</li>
+                </ul>
+                <p style="margin:8px 0 0;font-size:0.75rem;color:#64748B">التاريخ: <span id="consent-date"></span></p>
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;margin-bottom:1rem;cursor:pointer">
+                <input type="checkbox" id="consent-checkbox" data-onchange="document.getElementById('consent-btn').disabled=!this.checked" style="margin-top:4px;width:18px;height:18px">
+                <span>أوافق على ما ورد أعلاه وأتحمل المسؤولية القانونية</span>
+            </label>
+            <div style="display:flex;gap:8px">
+                <button class="btn btn-primary w-full" id="consent-btn" data-onclick="confirmConsentAndSaveKid()" disabled>✅ موافق، أنشئ الملف</button>
+                <button class="btn btn-outline" data-onclick="closeModal('consent-modal')" style="padding:14px 20px">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="phonological-processes-modal">
+        <div class="modal-content" style="max-width:600px">
+            <div class="flex justify-between items-center mb-4"><h3>🔬 تحليل العمليات الصوتية</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('phonological-processes-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="input-group"><label class="input-label">اختر الطفل</label><select id="phonological-kid-select" class="form-control" data-onchange="renderPhonologicalProcessesAnalysis(this.value)"></select></div>
+            <div id="phonological-processes-content" style="max-height:60vh; overflow-y:auto"></div>
+        </div>
+    </div>
+
+    <!-- أنشطة تنمية المهارات (داخل التطبيق) -->
+    <div class="modal-overlay" id="skills-modal">
+        <div class="modal-content" style="max-width:720px;max-height:88vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 style="margin:0"><i class="fa-solid fa-puzzle-piece"></i> 🎨 أنشطة تنمية المهارات</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('skills-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="skills-hub-content"></div>
+            <p style="font-size:0.75rem;color:var(--text-muted);margin:12px 0 0;line-height:1.8">أنشطة لعب وتدريب داعم — مش اختبار، ومفيش مقارنة بين الأطفال. التقدّم يُحفظ على الجهاز ويتقرأ كاتجاه للطفل نفسه.</p>
+        </div>
+    </div>
+
+    <!-- أدوات التخاطب المنهجية (P1) -->
+    <div class="modal-overlay" id="clinical-advanced-modal">
+        <div class="modal-content" style="max-width:760px;max-height:88vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 style="margin:0"><i class="fa-solid fa-microscope"></i> 🗣️ أدوات منهجية — التخاطب</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('clinical-advanced-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="ca-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+            <div id="ca-body" style="font-size:.9rem;line-height:1.9"></div>
+            <p style="font-size:.74rem;color:var(--text-muted);margin:12px 0 0;line-height:1.8">كل الأدوات تسجيلية/وصفية: لا تشخيص، لا PCC، لا ترتيب بين الأطفال، ولا ادعاء بتفوّق أي أسلوب. البيانات محفوظة على الجهاز. السند: <code>ملف السند العلمي</code>.</p>
+        </div>
+    </div>
+
+    <!-- وحدات الدمج: المدرسة / القصص / أهداف ICF -->
+    <div class="modal-overlay" id="inclusion-advanced-modal">
+        <div class="modal-content" style="max-width:760px;max-height:88vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 style="margin:0"><i class="fa-solid fa-hands-holding-child"></i> 🤝 مشاركة وتيسيرات</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('inclusion-advanced-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="inc-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+            <div id="inc-body" style="font-size:.9rem;line-height:1.9"></div>
+            <p style="font-size:.74rem;color:var(--text-muted);margin:12px 0 0;line-height:1.8">الدمج هنا منهج (شمول + دعم + تيسيرات + مشاركة) مش مكان. المقارنة مع الطفلة نفسها عبر الزمن فقط، والتقديرات/الرفض لا تتحوّل لصفر. السند: <code>ملف خريطة الأبحاث §4</code>.</p>
+        </div>
+    </div>
+
+    <!-- أنشطة أكاديمية تمهيدية -->
+    <div class="modal-overlay" id="academic-modal">
+        <div class="modal-content" style="max-width:760px;max-height:88vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 style="margin:0"><i class="fa-solid fa-book-open"></i> 📚 أنشطة أكاديمية تمهيدية</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('academic-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="acad-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+            <div id="acad-body" style="font-size:.9rem;line-height:1.9"></div>
+            <p style="font-size:.74rem;color:#92400E;background:#fffbeb;padding:8px;border-radius:8px;margin:12px 0 0;line-height:1.8"><strong>مكمّل:</strong> وعي صوتي وعدد ومقارنة كتمهيد. مش تقييم قراءة ولا استعداد مدرسي، ومش بديل لتقييم تعليمي متخصص. البيانات محفوظة على الجهاز، ولا تتضمن درجة أو ترتيباً.</p>
+        </div>
+    </div>
+
+    <!-- أنشطة موسيقية -->
+    <div class="modal-overlay" id="music-modal">
+        <div class="modal-content" style="max-width:760px;max-height:88vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 style="margin:0"><i class="fa-solid fa-music"></i> 🎵 إيقاع ولحن وتمييز</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('music-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="music-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+            <div id="music-body" style="font-size:.9rem;line-height:1.9"></div>
+            <p style="font-size:.74rem;color:#92400E;background:#fffbeb;padding:8px;border-radius:8px;margin:12px 0 0;line-height:1.8"><strong>مكمّل:</strong> إيقاع ولحن وتمييز سمعي بأصوات مولّدة. مش علاج موسيقي، ومش اختبار سمع، ومش بيدخل في حساب الإتقان ولا في AIS.</p>
+        </div>
+    </div>
+
+    <!-- السجل الزمني الموحّد (محلي ووصفي) -->
+    <div class="modal-overlay" id="progress-timeline-modal">
+        <div class="modal-content" style="max-width:820px;max-height:90vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 style="margin:0"><i class="fa-solid fa-clock-rotate-left"></i> 🕒 السجل الزمني الموحّد</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('progress-timeline-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="pt-body" style="font-size:.9rem;line-height:1.9"></div>
+            <p style="font-size:.74rem;color:var(--text-muted);margin:12px 0 0;line-height:1.8">محلي بالكامل: لا يقرأ AIS ولا يرسل للسيرفر. لا تشخيص، لا ترتيب، ولا اتجاه قبل ٣ قياسات. السند: <code>ملف السند العلمي §8</code>.</p>
+        </div>
+    </div>
+
+    <!-- استعادة وتغيير كلمة المرور 🔐 -->
+    <div class="modal-overlay" id="forgot-password-modal">
+        <div class="modal-content" style="max-width:440px">
+            <div class="flex justify-between items-center mb-3">
+                <h3 style="margin:0"><i class="fa-solid fa-rotate-left"></i> نسيت كلمة المرور؟</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('forgot-password-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="font-size:0.85rem;line-height:1.9;color:var(--text-muted);margin:0 0 12px">اكتب بريدك المسجّل، وهنبعت لك رابط استعادة صالح لفترة محدودة. الرسالة عامة: مش بنقول إذا كان البريد موجوداً أم لا.</p>
+            <div class="input-group"><label class="input-label">البريد الإلكتروني</label><input type="email" id="reset-email" class="form-control" placeholder="بريدك الإلكتروني" autocomplete="email"></div>
+            <p id="reset-status" role="status" aria-live="polite" style="font-size:0.78rem;line-height:1.8;color:var(--primary);min-height:24px;margin:6px 0"></p>
+            <button class="btn btn-primary w-full" id="reset-submit" data-onclick="submitPasswordReset()"><i class="fa-solid fa-paper-plane"></i> إرسال رابط الاستعادة</button>
+            <button class="btn btn-ghost w-full mt-2" data-onclick="closeModal('forgot-password-modal')">إغلاق</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="new-password-modal">
+        <div class="modal-content" style="max-width:440px">
+            <div class="flex justify-between items-center mb-3">
+                <h3 style="margin:0"><i class="fa-solid fa-key"></i> كلمة مرور جديدة</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closePasswordResetFlow()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="font-size:0.85rem;line-height:1.9;color:var(--text-muted);margin:0 0 12px">الحد الأدنى ٨ أحرف ورقم واحد على الأقل. بعد الحفظ هترجع للتطبيق مباشرة.</p>
+            <div class="input-group"><label class="input-label">كلمة المرور الجديدة</label><input type="password" id="new-password" class="form-control" placeholder="••••••••" autocomplete="new-password"></div>
+            <div class="input-group"><label class="input-label">تأكيد كلمة المرور</label><input type="password" id="new-password-confirm" class="form-control" placeholder="••••••••" autocomplete="new-password"></div>
+            <p id="new-password-status" role="status" aria-live="polite" style="font-size:0.78rem;line-height:1.8;color:var(--danger);min-height:24px;margin:6px 0"></p>
+            <button class="btn btn-primary w-full" id="new-password-submit" data-onclick="submitNewPassword()"><i class="fa-solid fa-key"></i> حفظ كلمة المرور</button>
+            <button class="btn btn-ghost w-full mt-2" data-onclick="closePasswordResetFlow()">إلغاء والعودة لتسجيل الدخول</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="change-password-modal">
+        <div class="modal-content" style="max-width:440px">
+            <div class="flex justify-between items-center mb-3">
+                <h3 style="margin:0"><i class="fa-solid fa-shield-halved"></i> تغيير كلمة المرور</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeModal('change-password-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="font-size:0.85rem;line-height:1.9;color:var(--text-muted);margin:0 0 12px">هنتحقق من كلمة المرور الحالية قبل حفظ الجديدة. الجديدة ٨ أحرف على الأقل وتحتوي رقماً.</p>
+            <div class="input-group"><label class="input-label">كلمة المرور الحالية</label><input type="password" id="change-current" class="form-control" autocomplete="current-password"></div>
+            <div class="input-group"><label class="input-label">كلمة المرور الجديدة</label><input type="password" id="change-new" class="form-control" autocomplete="new-password"></div>
+            <div class="input-group"><label class="input-label">تأكيد الجديدة</label><input type="password" id="change-confirm" class="form-control" autocomplete="new-password"></div>
+            <p id="change-status" role="status" aria-live="polite" style="font-size:0.78rem;line-height:1.8;color:var(--danger);min-height:24px;margin:6px 0"></p>
+            <button class="btn btn-primary w-full" id="change-submit" data-onclick="submitChangePassword()"><i class="fa-solid fa-shield-halved"></i> تحديث كلمة المرور</button>
+            <button class="btn btn-ghost w-full mt-2" data-onclick="closeModal('change-password-modal')">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- المكتبة والكتاب (داخل التطبيق) -->
+    <div class="modal-overlay" id="library-hub-modal">
+        <div class="modal-content" style="max-width:820px;max-height:90vh;overflow-y:auto">
+            <div class="flex justify-between items-center mb-3">
+                <h3 style="margin:0"><i class="fa-solid fa-book-open"></i> 📚 مكتبة رفيق التفاعلية</h3>
+                <button class="btn btn-ghost btn-sm" data-onclick="closeLibraryHub()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="library-hub-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+            <div id="library-hub-body" style="font-size:0.9rem;line-height:1.9;max-height:64vh;overflow-y:auto"></div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-primary" data-onclick="downloadContentPDF()"><i class="fa-solid fa-file-pdf"></i> تحميل الملف PDF</button>
+                <button class="btn btn-outline" data-onclick="closeLibraryHub()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- الفروع والهوية والوحدات -->
+<script src="brands.js"></script>
+<script src="modules.js"></script>
+<!-- مؤشر الدمج العربي (AIS) — حساب العرض فقط؛ السيرفر بيحسب الدرجات الرسمية -->
+<script src="ais.js"></script>
+
+<!-- الأمان (لازم قبل app.js) -->
+<script src="security.js"></script>
+
+<!-- الإعدادات -->
+<script src="config.js"></script>
+<script src="word-photos.js"></script>
+<script src="content-map.js"></script>
+
+<!-- الشركاء && أكواد الخصم -->
+<script src="referrals.js"></script>
+
+<!-- الجلسات -->
+<script src="session.js"></script>
+
+<!-- الميزات -->
+<script src="clinical-features.js"></script>
+
+<!-- أنشطة تنمية المهارات + المكتبة التفاعلية (جوه التطبيق) -->
+<script src="skills.js"></script>
+<script src="content-hub.js"></script>
+
+<!-- أدوات المنهجية: التخاطب (P1) + وحدات الدمج + الأكاديمي + الموسيقى + السجل الزمني -->
+<script src="clinical-advanced.js"></script>
+<script src="inclusion-features.js"></script>
+<script src="academic-activities.js"></script>
+<script src="music-activities.js"></script>
+<script src="progress-timeline.js"></script>
+
+<!-- استعادة/تغيير كلمة المرور (قبل app.js عشان boot يكتشف رابط الاستعادة) -->
+<script src="password-reset.js"></script>
+
+<!-- طبقات التخزين والتشفير الحديثة (قبل app.js عشان تكون جاهزة عند الإقلاع) -->
+<script src="storage-guard.js"></script>
+<script src="system-health.js"></script>
+<script src="release-notes.js"></script>
+<script src="local-data.js"></script>
+<script src="crypto-vault.js"></script>
+
+<!-- التطبيق الأساسي -->
+<script src="app.js"></script>
+
+<!-- الإضافات العشر (بعد app.js وقبل جسر الأحداث) -->
+<script src="additions.js"></script>
+
+<!-- تنظيم واجهة الأقسام (بعد app.js عشان navigateTo جاهز) -->
+<script src="sections.js"></script>
+
+<!-- جسر الأحداث: بديل آمن لـ inline handlers (بعد ما كل المتغيرات تتهيأ) -->
+<script src="csp-bridge.js"></script>
+
+<!-- تتبع الأخطاء -->
+<script src="error-tracker.js"></script>
+<script src="ui-v2.js"></script>
+<!-- v40: طبقة الربط بين الوحدات (بعد كل حاجة، عشان تلف الدوال النهائية) -->
+<script src="integrations.js"></script>
+</body>
+</html>

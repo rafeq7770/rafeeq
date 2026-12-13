@@ -1,0 +1,815 @@
+// ============ SESSION LOGIC ============
+
+// Helper: يبني تسلسل محاولات عادل (round-robin + shuffle)
+function buildTrialSequence(pool, count=20){
+    if(!pool || pool.length === 0) return [];
+    const shuffled = shuffleArray(pool);
+    if(shuffled.length >= count){
+        return avoidAdjacentDuplicates(shuffled.slice(0, count));
+    }
+    const result = [];
+    const cycles = Math.ceil(count / shuffled.length);
+    for(let c = 0; c < cycles; c++){
+        const cycle = shuffleArray(shuffled);
+        for(const item of cycle){
+            if(result.length >= count) break;
+            result.push(item);
+        }
+    }
+    return avoidAdjacentDuplicates(result);
+}
+
+function avoidAdjacentDuplicates(arr){
+    if(arr.length < 2) return arr;
+    for(let i = 1; i < arr.length; i++){
+        if(arr[i].w === arr[i-1].w){
+            for(let j = i + 1; j < arr.length; j++){
+                if(arr[j].w !== arr[i-1].w){
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                    break;
+                }
+            }
+        }
+    }
+    return arr;
+}
+
+function buildRepeatedSequence(steps, cycles){
+    const result = [];
+    for(let c = 0; c < cycles; c++){
+        for(const step of steps) result.push(step);
+    }
+    return result;
+}
+
+function switchSessionMode(m){
+    currentSessionMode=m;
+    const ta=document.getElementById('tab-articulation'),tl=document.getElementById('tab-language'),ma=document.getElementById('mode-articulation'),ml=document.getElementById('mode-language');
+    if(m==='articulation'){ta.classList.add('active');tl.classList.remove('active');ma.classList.remove('hidden');ml.classList.add('hidden')}
+    else{tl.classList.add('active');ta.classList.remove('active');ml.classList.remove('hidden');ma.classList.add('hidden')}
+}
+
+// مادة مستوى «مقطع»: الصوت مع حركة (سا / سو / سي) بدل ما نعرض الحرف لوحده.
+function syllablePool(sound){
+    const s=String(sound||'').replace(/[\/\s]/g,'');
+    if(!s) return [];
+    const forms = s==='ء' ? ['أَ','أُ','إِ'] : [s+'ا', s+'و', s+'ي'];
+    return forms.map(function(w){ return {w:w,e:'📝',p:'syllable'} });
+}
+// بنك واحد للصوت والموضع: الافتراضي + اليومي + كلماتك، بدون تكرار.
+function wordPool(sound,level){
+    const seen={}, out=[];
+    function push(arr){
+        (arr||[]).forEach(function(x){
+            const w=String((x&&x.w)||'').trim();
+            if(!w) return;
+            const k=level+'|'+w;
+            if(seen[k]) return;
+            seen[k]=1;
+            out.push({w:w,e:(x&&x.e)||'🔤',p:level});
+        });
+    }
+    push(((typeof DEFAULT_WORDS!=='undefined'&&DEFAULT_WORDS[sound])||[]).filter(function(x){return x.p===level}));
+    push(((typeof DAILY_WORDS!=='undefined'&&DAILY_WORDS[sound])||[]).filter(function(x){return x.p===level}));
+    if(typeof getCustomWordsForSound==='function'){ try{ push(getCustomWordsForSound(sound,level)); }catch(e){} }
+    return out;
+}
+
+function startSession(){
+    const p=document.getElementById('session-protocol-select').value;
+    if(p==='minimal_pairs'&&currentSessionMode==='articulation')return startMinimalPairsSession();
+    const kidId=document.getElementById('session-kid-select').value;if(!kidId)return showToast('اختر طفلاً','error');
+    let pool=[],sound='',level='';
+    if(currentSessionMode==='articulation'){
+        sound=document.getElementById('session-sound-select').value;
+        level=document.getElementById('session-level-select').value;
+        if(level==='isolation'){
+            pool=[{w:sound,e:'🔤',p:level}];
+        }else if(level==='syllable'){
+            pool=syllablePool(sound);
+        }else if(level==='phrase'||level==='sentence'||level==='conversation'){
+            // المستويات دي بتحتاج كلمات من كل المواضع، والمطلوب من الطفل بيتحدد في LEVEL_FRAME.
+            pool=shuffleArray(wordPool(sound,'word_first').concat(wordPool(sound,'word_mid'),wordPool(sound,'word_last')))
+                .slice(0,8).map(x=>({w:x.w,e:x.e,p:level}));
+        }else{
+            pool=wordPool(sound,level);
+        }
+    }else{
+        const cat=document.getElementById('session-category-select').value;
+        sound='لغة';
+        level='semantic';
+        pool=SEMANTIC_CATEGORIES[cat].items.map(i=>({...i,p:'semantic'}));
+    }
+    if(pool.length===0){showToast(`⚠️ مفيش كلمات لـ "${sound}" — أضف من بنك الكلمات`,'error');pool=[{w:sound,e:'❓',p:level}]}
+    
+    const final = buildTrialSequence(pool, 20);
+    
+    currentSession={startedAt:Date.now(),actual_duration_sec:0,source:'session',is_estimate:false,trials:final,trials_log:[],index:0,total:0,independent:0,prompted:0,kidId,sound,level,protocol:currentSessionMode,isScenario:false,isStory:false,isMinimalPairs:false};
+    consecutiveSuccesses=0;consecutiveFailures=0;
+    document.getElementById('session-setup').classList.add('hidden');
+    document.getElementById('session-game').classList.remove('hidden');
+    renderTrial();
+}
+
+// ✅ تقييم ديناميكي (test–teach–retest): اختبار قصير → تعليم موجّه → إعادة الاختبار.
+// تقديري دايماً ومستبعد من الإتقان؛ بيفرّق «فرق لغوي» عن «اضطراب» بالاستجابة للتعليم.
+function startDynamicProbe(){
+    const kidId=document.getElementById('session-kid-select')?.value;
+    if(!kidId)return showToast('اختر طفلاً أولاً','error');
+    const sound=document.getElementById('session-sound-select')?.value||'س';
+    const pool=(DEFAULT_WORDS[sound]||[]).filter(x=>x.p==='word_first').slice(0,5);
+    if(!pool.length)return showToast('مفيش كلمات كافية لهذا الصوت','error');
+    const pre=buildTrialSequence(pool,5).map(x=>Object.assign({},x,{dynPhase:'pre'}));
+    const post=buildTrialSequence(pool,5).map(x=>Object.assign({},x,{dynPhase:'post'}));
+    const trials=pre.concat([{w:'تعلّم موجّه',e:'🧠',p:'teach',dynPhase:'teach'}],post);
+    currentSession={startedAt:Date.now(),actual_duration_sec:0,source:'session',is_estimate:true,
+        trials,trials_log:[],index:0,total:0,independent:0,prompted:0,kidId,sound,level:'word_first',
+        protocol:'dynamic_assessment',isScenario:false,isStory:false,isMinimalPairs:false,
+        dynamic:{sound,pre:[],post:[],help:'نمذجة + تكرار موجّه'}};
+    consecutiveSuccesses=0;consecutiveFailures=0;
+    document.getElementById('session-setup').classList.add('hidden');
+    document.getElementById('session-game').classList.remove('hidden');
+    renderTrial();
+    showToast('اختبار → تعليم → إعادة اختبار','info');
+}
+function continueDynamicProbe(){
+    currentSession.index++;
+    if(currentSession.index>=currentSession.trials.length)return finishSession();
+    renderTrial();
+}
+
+function startScenario(id){
+    const sc=SCENARIOS[id];
+    if(!sc)return;
+    if(kids.length===0)return showToast('أضف طفلاً','error');
+    const kidId=document.getElementById('session-kid-select').value||kids[0].id;
+    // كل خطوة معاها تلميحها (سؤال مفتوح + أول مقطع)، والسيناريو مش محمّل على صوت واحد.
+    const baseSteps=sc.steps.map(s=>({w:s.w,e:s.e,p:'scenario',hint:s.hint||''}));
+    const trials=buildRepeatedSequence(baseSteps, 3);
+    currentSession={startedAt:Date.now(),actual_duration_sec:0,source:'session',is_estimate:false,trials,trials_log:[],index:0,total:0,independent:0,prompted:0,kidId,sound:'روتين',level:'scenario',protocol:'van_riper',isScenario:true,scenarioName:sc.name,scenarioAsk:sc.ask||'',isStory:false,isMinimalPairs:false};
+    navigateTo('session');
+    document.getElementById('session-setup').classList.add('hidden');
+    document.getElementById('session-game').classList.remove('hidden');
+    renderTrial();
+}
+
+function startStory(id){
+    const st=INTERACTIVE_STORIES[id];
+    if(!st)return;
+    if(kids.length===0)return showToast('أضف طفلاً','error');
+    const kidId=document.getElementById('session-kid-select')?.value||kids[0].id;
+    const baseSteps=st.steps.map(s=>({w:s.word,e:s.emoji,p:'story',sentence:s.sentence,q:s.q||''}));
+    const trials=buildRepeatedSequence(baseSteps, 2);
+    currentSession={startedAt:Date.now(),actual_duration_sec:0,source:'session',is_estimate:false,trials,trials_log:[],index:0,total:0,independent:0,prompted:0,kidId,sound:'قصة',level:'story',protocol:'story',isScenario:false,isStory:true,storyTitle:st.title,isMinimalPairs:false};
+    navigateTo('session');
+    document.getElementById('session-setup').classList.add('hidden');
+    document.getElementById('session-game').classList.remove('hidden');
+    renderTrial();
+    showToast(`📖 ${st.title}`,'success');
+}
+
+async function startQuickDemo(){
+    if(kids.length===0)return showToast('أضف طفلاً','error');
+    currentSessionMode='articulation';
+    const kidId=kids[0].id;
+    const pool=[
+        ...(DEFAULT_WORDS['س']||[]).filter(x=>x.p==='word_first'),
+        ...(DAILY_WORDS['س']||[]).filter(x=>x.p==='word_first')
+    ];
+    if(pool.length===0){pool=[{w:'سمكة',e:'🐟',p:'word_first'},{w:'ساعة',e:'⌚',p:'word_first'},{w:'سكر',e:'🍬',p:'word_first'},{w:'سرير',e:'🛏️',p:'word_first'},{w:'ساندوتش',e:'🥪',p:'word_first'}]}
+    const trials=buildTrialSequence(pool, 20);
+    currentSession={startedAt:Date.now(),actual_duration_sec:0,source:'session',is_estimate:false,trials,trials_log:[],index:0,total:0,independent:0,prompted:0,kidId,sound:'س',level:'word_first',protocol:'van_riper',isScenario:false,isStory:false,isMinimalPairs:false};
+    navigateTo('session');
+    document.getElementById('session-setup').classList.add('hidden');
+    document.getElementById('session-game').classList.remove('hidden');
+    renderTrial();
+    showToast('تجربة سريعة!','info');
+}
+
+// ============ MINIMAL PAIRS ============
+// قائمة الأزواج بتتبني من البيانات نفسها، عشان أي مجموعة جديدة تظهر بدون ما ننسى نضيفها في الـHTML.
+function fillMinimalPairOptions(){
+    const sel=document.getElementById('minimal-pair-select');
+    if(!sel||typeof MINIMAL_PAIRS==='undefined')return;
+    // ✅ بوابة اللهجة: الأزواج المصرية (ث→ت، ذ→د، ق→ء) بتظهر بس لما لهجة الطفل مصرية.
+    const kidId=document.getElementById('session-kid-select')?.value||'';
+    const dialect=(typeof kidDialect==='function')?kidDialect(kidId):'other';
+    const allowed=(typeof availablePairGroups==='function')?availablePairGroups(dialect):Object.keys(MINIMAL_PAIRS);
+    const hidden=(typeof hiddenPairGroups==='function')?hiddenPairGroups(dialect):[];
+    const cur=sel.value;
+    sel.innerHTML='<option value="">-- اختر --</option>'+allowed.map(function(k){
+        const g=MINIMAL_PAIRS[k]||{};
+        const n=(g.pairs||[]).length;
+        return '<option value="'+k+'">'+(g.name||k)+(n?' ('+n+')':'')+'</option>';
+    }).join('');
+    if(cur&&allowed.indexOf(cur)!==-1)sel.value=cur; else sel.value='';
+    const note=document.getElementById('minimal-pair-note');
+    if(note){
+        note.textContent=hidden.length
+            ? 'مخفي للطفل ده: '+hidden.map(function(k){return (MINIMAL_PAIRS[k]||{}).name||k}).join('، ')+' — دي أزواج لهجة مصرية وبتظهر بس لما لهجة الطفل «مصرية».'
+            : 'كل المجموعات متاحة: لهجة الطفل مصرية، فأزواج توقّف الثاء والذال وتحقيق القاف ظاهرة.';
+    }
+}
+document.addEventListener('DOMContentLoaded',function(){
+    fillMinimalPairOptions();
+    document.getElementById('session-kid-select')?.addEventListener('change',fillMinimalPairOptions);
+});
+function startMinimalPairsSession(){
+    const kidId=document.getElementById('session-kid-select').value;
+    if(!kidId)return showToast('اختر طفلاً','error');
+    const pk=document.getElementById('minimal-pair-select').value;
+    if(!pk)return showToast('اختر الزوج','error');
+    const pd=MINIMAL_PAIRS[pk];
+    if(!pd)return showToast('خطأ','error');
+    // ✅ نفس بوابة اللهجة: مينفعش جلسة على مجموعة مخفية للطفل ده.
+    if(typeof pairGroupAllowed==='function'&&!pairGroupAllowed(pk,kidDialect(kidId)))
+        return showToast('المجموعة دي أزواج لهجة مصرية — متاحة للطفل المصري بس','error');
+    
+    // عدد المحاولات بيتحدد بعدد الأزواج (4 محاولات لكل زوج، من 6 لـ 20) بدل ما نكرر زوج واحد 20 مرة.
+    const pairTrials=Math.min(20,Math.max(6,pd.pairs.length*4));
+    const final=buildTrialSequence(pd.pairs, pairTrials);
+    
+    currentSession={startedAt:Date.now(),actual_duration_sec:0,source:'session',is_estimate:false,trials:final,trials_log:[],index:0,total:0,independent:0,prompted:0,kidId,sound:pk,pairTarget:pd.target,pairName:pd.name,level:'minimal_pairs',protocol:'minimal_pairs',isMinimalPairs:true,isScenario:false,isStory:false};
+    consecutiveSuccesses=0;consecutiveFailures=0;
+    document.getElementById('session-setup').classList.add('hidden');
+    document.getElementById('session-game').classList.remove('hidden');
+    renderMinimalPairsTrial();
+}
+
+function renderMinimalPairsTrial(){
+    const t=currentSession.trials[currentSession.index];
+    if(!t)return finishSession();
+    const isLeft=Math.random()<0.5;
+    const left=isLeft?t.target:t.distractor;
+    const right=isLeft?t.distractor:t.target;
+    document.getElementById('game-image').style.display='none';
+    document.getElementById('game-word').style.display='none';
+    const hint=document.getElementById('game-hint');hint.textContent='🎯 اسمع الكلمة واختار الصورة الصحيحة — لو احتجت، استمع تاني';
+    const listen=document.getElementById('listen-btn');
+    listen.style.display='inline-flex';
+    listen.innerHTML='<i class="fa-solid fa-volume-high text-primary"></i> استمع تاني';
+    listen.onclick=()=>speakWord(t.target.w);
+    document.getElementById('error-type-section').style.display='none';
+    document.getElementById('game-level-badge').innerText='🔊 تمييز سمعي';
+    const m=document.querySelector('.mascot-container');if(m)m.style.display='none';
+    const box=document.getElementById('mp-dynamic-container');
+    box.textContent='';
+    [left,right].forEach(item=>{
+        const card=document.createElement('div');card.className='mp-card';
+        const img=document.createElement('img');img.src=(typeof wordImageSrc==='function'?wordImageSrc(item.w,item.e):getTwemojiUrl(item.e));img.alt='صورة للاختيار';
+        // لا نعرض الكلمة مكتوبة: المهمة تمييز سمعي وليست قراءة/matching لطفل قبل المدرسة.
+        card.append(img);
+        card.addEventListener('click',()=>handleMPSel(card,item.w,t.target.w));
+        box.appendChild(card);
+    });
+    box.classList.add('mp-container');
+    document.getElementById('game-score').innerText=`${currentSession.index+1} / ${currentSession.trials.length}`;
+    speakWord(t.target.w);
+}
+
+function handleMPSel(el,sel,tgt){
+    const ok=sel===tgt;
+    if(ok){el.style.background='#f0fdf4';el.style.borderColor='var(--secondary)';playSound('success');confetti({particleCount:50});currentSession.independent++;currentSession.trials_log.push({word:tgt,prompt:'independent'})}
+    else{el.style.background='#fef2f2';el.style.borderColor='var(--danger)';playSound('fail');currentSession.prompted++;currentSession.trials_log.push({word:tgt,selected:sel,prompt:'wrong',errorType:null});document.getElementById('error-type-section').style.display='block';showToast(`❌ "${sel}" بدل "${tgt}" — اختر نوع الخطأ`,'error')}
+    currentSession.total++;
+    setTimeout(()=>{currentSession.index++;if(currentSession.index>=currentSession.trials.length)return finishSession();renderMinimalPairsTrial()},1200);
+}
+
+// ============ RENDER TRIAL ============
+function renderTrial(){
+    document.getElementById('game-image').style.display='flex';
+    document.getElementById('game-word').style.display='block';
+    document.getElementById('listen-btn').style.display='inline-flex';
+    document.getElementById('error-type-section').style.display='block';
+    document.getElementById('mp-dynamic-container').innerHTML='';
+    const m=document.querySelector('.mascot-container');if(m)m.style.display='block';
+    const t=currentSession.trials[currentSession.index];
+    
+    // خطوة التعليم في التقييم الديناميكي — مش محاولة، فما تُحسبش ضمن total.
+    if(t && t.dynPhase==='teach'){
+        document.getElementById('game-image').innerHTML='';
+        const box=document.getElementById('game-word');
+        box.innerHTML='<b>🧠 خطوة التعليم</b><div style="font-size:.82rem;line-height:1.8;margin-top:6px">اسمع الكلمات من الأخصائي، قولها وراه، وبعدين نعيد نفس الاختبار عشان نشوف أثر التعليم.</div>';
+        document.getElementById('game-hint').innerHTML='<span style="color:#6d28d9">تعلّم موجّه — نمذجة + تكرار</span>';
+        document.getElementById('game-level-badge').innerText='🔁 تقييم ديناميكي — تعليم';
+        const btn=document.createElement('button');
+        btn.className='btn btn-primary';btn.style.marginTop='10px';
+        btn.setAttribute('data-onclick','continueDynamicProbe()');btn.textContent='أكمل الإعادة ➜';
+        box.appendChild(btn);
+        if(window.cspBridge)window.cspBridge.scan(box);
+        return;
+    }
+
+    // ✅ حماية: لو الكلمة مش موجودة اقفل الجلسة
+    if(!t || !t.w) return finishSession(); 
+    
+    const img=getWordImageUrl(t.w,t.e);
+    document.getElementById('game-image').innerHTML=`<img src="${img.local}" class="${img.photo?'word-photo-fill':''}" alt="${t.w}" data-onerror="this.onerror=null;this.src='${img.fallback}'">`;
+    if(t.sentence)document.getElementById('game-word').innerHTML=`<div style="font-size:0.85rem;color:#64748B;font-weight:600;margin-bottom:8px">${t.sentence}</div><div>${t.w}</div>`;
+    else document.getElementById('game-word').innerText=t.w;
+    // سؤال الفهم / التلميح السريري الخاص بالخطوة دي (مش تلميح عام).
+    if(currentSession.isStory&&t.q){
+        var qd=document.createElement('div');
+        qd.style.cssText='font-size:.8rem;color:#0369a1;font-weight:700;margin-top:8px;background:#f0f9ff;padding:6px 8px;border-radius:8px';
+        qd.textContent='❓ سؤال فهم: '+t.q;
+        document.getElementById('game-word').appendChild(qd);
+    }else if(currentSession.isScenario&&t.hint){
+        var hd=document.createElement('div');
+        hd.style.cssText='font-size:.8rem;color:#92400E;font-weight:700;margin-top:8px;background:#fffbeb;padding:6px 8px;border-radius:8px';
+        hd.textContent='💡 '+t.hint;
+        document.getElementById('game-word').appendChild(hd);
+    }
+    // إطار المستوى: بيقول للأخصائي المطلوب من الطفل، مش جملة مفروضة على الكلمة.
+    var frame=(typeof LEVEL_FRAME!=='undefined')?LEVEL_FRAME[currentSession.level]:'';
+    if(frame&&['phrase','sentence','conversation'].indexOf(currentSession.level)!==-1){
+        var fdiv=document.createElement('div');
+        fdiv.style.cssText='font-size:.78rem;color:#64748B;font-weight:600;margin-top:6px';
+        fdiv.textContent=frame;
+        document.getElementById('game-word').appendChild(fdiv);
+    }
+    document.getElementById('game-score').innerText=currentSession.isScenario?`${currentSession.scenarioName}: ${currentSession.index+1}/${currentSession.trials.length}`:currentSession.isStory?`${currentSession.storyTitle}: ${currentSession.index+1}/${currentSession.trials.length}`:`${currentSession.index+1} من ${currentSession.trials.length}`;
+    const lvl=HIERARCHY.find(h=>h.key===currentSession.level);
+    document.getElementById('game-level-badge').innerText=currentSession.isStory?'📖 قصة':currentSession.isScenario?'قصة':(lvl?lvl.icon+' '+lvl.label:(currentSession.level==='semantic'?'🧠 لغة':currentSession.level));
+    document.getElementById('game-hint').innerHTML='';
+    checkVoiceAndUpdateBtn(t.w);
+    if(isClinicModeActive)updateClinicDisplay();
+}
+
+async function checkVoiceAndUpdateBtn(w){
+    if(!w) return; // ✅ حماية
+    const r=await hasVoice(w);
+    const b=document.getElementById('listen-btn'),h=document.getElementById('game-hint');
+    if(r){b.innerHTML='<i class="fa-solid fa-volume-high text-primary"></i> استمع';b.style.borderColor='var(--secondary)';b.style.background='#f0fdf4';h.innerHTML='<span style="color:var(--secondary)"><i class="fa-solid fa-check-circle"></i> صوت الأخصائي</span>';b.onclick=speakCurrentWord;setTimeout(async()=>{await playVoice(w)},400)}
+    else{b.innerHTML='<i class="fa-solid fa-microphone text-accent"></i> سجل';b.style.borderColor='var(--accent)';b.style.background='#fffbeb';h.innerHTML='<span style="color:var(--accent)"><i class="fa-solid fa-exclamation-triangle"></i> صوت المتصفح</span>';b.onclick=()=>openRecordModal(w)}
+}
+
+async function speakWord(w){
+    if(!w) return;
+    let ok=false;
+    try{ ok=await playVoice(w); }catch(e){ ok=false; }
+    if(ok) return;
+    if('speechSynthesis' in window){
+        const u=new SpeechSynthesisUtterance(w);u.lang='ar-EG';u.rate=0.8;
+        const voices=window.speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ar'));
+        if(voices.length) u.voice=voices.find(v=>v.lang.includes('EG'))||voices[0];
+        window.speechSynthesis.speak(u);
+    }
+}
+async function speakCurrentWord(){
+    const t=currentSession.trials[currentSession.index];if(!t)return;
+    const ok=await playVoice(t.w);
+    if(!ok){if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(t.w);u.lang='ar-EG';u.rate=0.85;const v=window.speechSynthesis.getVoices();const ar=v.filter(x=>x.lang.startsWith('ar'));if(ar.length>0)u.voice=ar.find(x=>x.lang.includes('EG'))||ar[0];window.speechSynthesis.speak(u);showToast('🔊 صوت المتصفح','info')}else{showToast('سجل صوتك','info');openRecordModal(t.w)}}
+}
+
+// ============ ERROR TYPE ============
+function recordErrorType(type){
+    if(currentSession.trials_log.length===0)return showToast('سجل تلميح','info');
+    const last=currentSession.trials_log[currentSession.trials_log.length-1];
+    if(last.prompt==='independent')return showToast('المستقل لا يحتاج','info');
+    last.errorType=type;
+    const labels={substitution:'إبدال',omission:'حذف',distortion:'تشويه'};
+    ['substitution','omission','distortion'].forEach(t=>{const b=document.getElementById('err-'+t);if(!b)return;if(t===type){b.style.background='#dc2626';b.style.color='#fff';b.style.borderColor='#dc2626'}else{b.style.background='#fff';b.style.color='#991b1b';b.style.borderColor='#fecaca'}});
+    showToast(`✅ ${labels[type]}`,'success');
+}
+function resetErrorTypeButtons(){['substitution','omission','distortion'].forEach(t=>{const b=document.getElementById('err-'+t);if(b){b.style.background='#fff';b.style.color='#991b1b';b.style.borderColor='#fecaca'}})}
+
+// ============ ICF ============
+function setICFAssessment(v){icfAssessment=(icfAssessment===v)?null:v;const y=document.getElementById('icf-yes'),n=document.getElementById('icf-no');if(y){y.style.background=icfAssessment===true?'#8b5cf6':'#fff';y.style.color=icfAssessment===true?'#fff':'#5b21b6'}if(n){n.style.background=icfAssessment===false?'#8b5cf6':'#fff';n.style.color=icfAssessment===false?'#fff':'#5b21b6'}showToast(icfAssessment===null?'تم إلغاء الاختيار':(icfAssessment?'✅ تؤثر':'✅ لا تؤثر'),'info')}
+
+// ============ HANDLE PROMPT ============
+function handlePrompt(level){
+    // ✅ حماية: لو إحنا في وضع Minimal Pairs، الكيبورد والأوامر الصوتية متشتغلش
+    if(currentSession.isMinimalPairs) return; 
+    
+    const t=currentSession.trials[currentSession.index];
+    if(!t) return;
+    currentSession.trials_log.push({word:t.w,prompt:level,errorType:level==='wrong'?null:undefined});
+    if(currentSession.dynamic){
+        const bucket=t.dynPhase==='pre'?'pre':(t.dynPhase==='post'?'post':null);
+        if(bucket)currentSession.dynamic[bucket].push({word:t.w,prompt:level});
+    }
+    if(level==='wrong'){
+        playSound('fail');showToast('خطأ — اختر نوع الخطأ ثم أكمل','error');
+        currentSession.prompted++;
+        consecutiveFailures++;consecutiveSuccesses=0;
+        if(autoAdjustEnabled&&consecutiveFailures>=3){showAdaptiveSuggestion('down');consecutiveFailures=0}
+        resetErrorTypeButtons();
+        currentSession.total++;
+        currentSession.index++;
+        if(currentSession.index>=currentSession.trials.length)return finishSession();
+        renderTrial();
+        return;
+    }
+    
+    currentSession.total++;
+    
+    if(level==='independent'){
+        currentSession.independent++;playSound('success');consecutiveSuccesses++;consecutiveFailures=0;
+        confetti(CONFETTI_PRESETS[Math.floor(Math.random()*CONFETTI_PRESETS.length)]);
+        if(Math.random()>0.7)showToast('ممتاز! 🌟','success');
+        if(autoAdjustEnabled&&consecutiveSuccesses>=3){showAdaptiveSuggestion('up');consecutiveSuccesses=0}
+    }else{
+        currentSession.prompted++;const p=PROMPT_LEVELS[level];showToast(`تلميح ${p.label}`,'info');
+        consecutiveFailures++;consecutiveSuccesses=0;
+        if(autoAdjustEnabled&&consecutiveFailures>=3){showAdaptiveSuggestion('down');consecutiveFailures=0}
+    }
+    resetErrorTypeButtons();
+    currentSession.index++;
+    if(currentSession.index>=currentSession.trials.length)return finishSession();
+    renderTrial();
+}
+
+function showAdaptiveSuggestion(dir){
+    const levels=['isolation','syllable','word_first','word_mid','word_last','phrase','sentence'];
+    const ci=levels.indexOf(currentSession.level);
+    let s='',nl='',at='';
+    if(dir==='up'&&ci<levels.length-1){nl=levels[ci+1];const ln=HIERARCHY.find(h=>h.key===nl)?.label||nl;s=`🎯 <b>تكيف:</b> ارفع المستوى إلى "${ln}"`;at='رفع'}
+    else if(dir==='down'&&ci>0){nl=levels[ci-1];const ln=HIERARCHY.find(h=>h.key===nl)?.label||nl;s=`💡 <b>تكيف:</b> بسّط المستوى إلى "${ln}"`;at='خفض'}
+    if(!s)return;
+    const c=document.getElementById('toast-container'),t=document.createElement('div');
+    t.className='toast info';
+    t.style.cssText='background:#0F766E;padding:16px;display:block;border-right:4px solid #F59E0B;max-width:340px;pointer-events:auto';
+    t.innerHTML=`${s}<div style="margin-top:10px;display:flex;gap:8px"><button data-onclick="this.parentElement.parentElement.remove();acceptAdaptiveChange('${nl}')" style="background:white;color:#0F766E;border:none;padding:6px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">${at}</button><button data-onclick="this.parentElement.parentElement.remove()" style="background:rgba(255,255,255,0.2);color:white;border:none;padding:6px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">تجاهل</button></div>`;
+    c.appendChild(t);
+    setTimeout(()=>{if(t.parentElement)t.remove()},15000);
+}
+function acceptAdaptiveChange(n){currentSession.level=n;const lvl=HIERARCHY.find(h=>h.key===n);document.getElementById('game-level-badge').innerText=lvl?lvl.icon+' '+lvl.label:n;consecutiveSuccesses=0;consecutiveFailures=0;showToast('✅ تم تعديل المستوى','success')}
+
+// ============ FINISH SESSION & REPORT ============
+async function finishSession(){
+    if(currentSession.total===0)return navigateTo('home');
+    const total=currentSession.total,indep=currentSession.independent,prompted=currentSession.prompted;
+    const ip=total>0?Math.round(indep/total*100):0; // نسبة الاستقلال فقط
+    const ws=currentSession.trials_log.reduce((sum,x)=>sum+(PROMPT_LEVELS[x.prompt]?.score||0),0);
+    const wp=total>0?Math.round(ws/total):0; // نسبة النجاح المرجّحة (المعيار المستخدم في الإتقان)
+    const duration=Math.max(0,Math.round((Date.now()-(currentSession.startedAt||Date.now()))/1000));
+    const kid=kids.find(k=>k.id==currentSession.kidId);const kn=kid?kid.name:'الطفل';
+
+    // ✅ قاعدة اللهجة: إبدال على حرف حسّاس للهجة = احتمال فرق لهجي → تقدير آلي مستبعد من الإتقان.
+    const dialectFlag=dialectReviewNeeded(currentSession.trials_log,kid);
+    // ✅ التقييم الديناميكي دايماً تقديري، ومعاه تفسير قابلية التعلّم.
+    const dynamicRec=currentSession.dynamic?dynamicAssessmentRecord(currentSession.dynamic.pre,currentSession.dynamic.post,currentSession.dynamic.help):null;
+    const finalIsEstimate=currentSession.is_estimate===true||dialectFlag||!!dynamicRec;
+    
+    // ✅ حماية: لو الصوت مش موجود نستخدم قيمة افتراضية
+    const safeSound = currentSession.sound || 'غير محدد'; 
+    const safeLevel = currentSession.level || 'غير محدد';
+    const targetStr = currentSession.isScenario ? `سيناريو: ${currentSession.scenarioName||''}`
+        : currentSession.isStory ? `قصة: ${currentSession.storyTitle||''}`
+        : currentSession.isMinimalPairs ? `تمييز سمعي: ${currentSession.pairName||''}`
+        : `${safeSound} - ${(typeof levelLabel==='function'?levelLabel(safeLevel):(HIERARCHY.find(h=>h.key===safeLevel)?.label||safeLevel))}`;
+    
+    // توزيع التلميحات
+    const dist={};
+    currentSession.trials_log.forEach(x=>{dist[x.prompt]=(dist[x.prompt]||0)+1});
+    
+    // تحليل الأخطاء
+    const errBreakdown={substitution:0,omission:0,distortion:0};
+    currentSession.trials_log.forEach(x=>{if(x.errorType&&errBreakdown[x.errorType]!==undefined)errBreakdown[x.errorType]++});
+    
+    const mastery=(currentSession.isScenario||currentSession.isStory)?null:getMasteryStatus(currentSession.kidId,safeSound,safeLevel);
+    const rawNotes=document.getElementById('clinical-notes')?.value||'';
+    const notes=[rawNotes,
+        dialectFlag?'⚠️ فرق لهجي محتمل على حرف حسّاس للهجة — الجلسة تقديرية ومستبعدة من الإتقان لحد مراجعة الأخصائي.':'',
+        dynamicRec?'🔁 تقييم ديناميكي (اختبار→تعليم→إعادة): قبل '+dynamicRec.before+'% / بعد '+dynamicRec.after+'% / الفرق '+(dynamicRec.gain===null?'—':(dynamicRec.gain>=0?'+':'')+dynamicRec.gain+'%')+' — '+dynamicRec.interpretation:''
+    ].filter(Boolean).join('\n');
+    
+    // إرسال الداتا — الخادم يحسب الدرجات ولا نثق في حسابات المتصفح
+    const trials=currentSession.trials_log.map((x,i)=>({
+        index:i+1,word:String(x.w||''),prompt:x.prompt,errorType:x.errorType||null,
+        selected:x.selected||null,position:safeLevel
+    }));
+    const sessionData={
+        therapist_id:currentUser.id,child_id:currentSession.kidId,child_name:kn,
+        target_sound:safeSound,target_position:safeLevel,position:safeLevel,
+        total_attempts:total,correct_count:indep,independent_count:indep,prompted_count:prompted,
+        independent_pct:ip,weighted_score:wp,accuracy_percentage:wp,protocol:currentSession.protocol,
+        error_breakdown:errBreakdown,trials:trials,
+        actual_duration_sec:duration,source:'session',is_estimate:finalIsEstimate,
+        created_at:new Date().toISOString(),completed_at:new Date().toISOString(),notes:notes,
+        clinic_id:userProfile?.clinic_id||null
+    };
+    
+    let saved=false;
+    if(currentUser.id!=='demo-user'){
+        try{
+            const row=await submitSessionRecord(sessionData);
+            if(row) sessionData.id=row.id;
+            sessionData.weighted_score=Number.isFinite(Number(row?.weighted_score))?Number(row.weighted_score):wp;
+            sessionData.accuracy_percentage=sessionData.weighted_score;
+            sessionData.independent_pct=Number.isFinite(Number(row?.independent_pct))?Number(row.independent_pct):ip;
+            sessionData.mastery_met=!!row?.mastery_met;
+            await loadSessions();await loadKids();saved=true;
+            if(typeof lastReportSessionId!=='undefined') lastReportSessionId=sessionData.id||null;
+            if(typeof updatePlanItemOnFinish === 'function') await updatePlanItemOnFinish(sessionData);
+        }catch(err){
+            console.error('Session save failed:',err);
+            await saveSessionLocally(sessionData);
+            showToast('⚠️ الجلسة محفوظة محلياً','error');
+            sessions.unshift(sessionData);
+        }
+    }else{
+        sessions.unshift(sessionData);
+        localStorage.setItem('rafeeq_demo_sessions',JSON.stringify(sessions));
+        saved=true;
+    }
+    
+    // ============ التقرير العلمي الجديد ============
+    const today = new Date().toLocaleDateString('ar-EG-u-nu-latn');
+    const therapistName = currentUser?.user_metadata?.name || userProfile?.name || 'الأخصائي';
+    const kidAge = kid?.age ? `${kid.age} سنوات` : 'غير محدد';
+    
+    // صياغة التلميحات
+    let promptsArr = [];
+    ['independent', 'visual', 'verbal', 'tactile', 'full', 'wrong'].forEach(k => {
+        if(dist[k]) promptsArr.push(`${PROMPT_LEVELS[k].label} (${dist[k]})`);
+    });
+    const promptsText = promptsArr.length ? promptsArr.join(' | ') : 'لا يوجد';
+    
+    // صياغة الأخطاء
+    let errList = [];
+    if (errBreakdown.substitution > 0) errList.push(`إبدال (${errBreakdown.substitution})`);
+    if (errBreakdown.omission > 0) errList.push(`حذف (${errBreakdown.omission})`);
+    if (errBreakdown.distortion > 0) errList.push(`تشويه (${errBreakdown.distortion})`);
+    const errText = errList.length > 0 ? errList.join(' | ') : 'لا توجد أخطاء مسجلة';
+    
+    // ICF
+    const icfText = icfAssessment !== null ? (icfAssessment ? 'نعم، تؤثر على المشاركة' : 'لا، لا تؤثر على المشاركة') : 'لم يتم التقييم';
+
+    // ملء الـ HTML
+    if (document.getElementById('rep-kid-name')) {
+        document.getElementById('rep-kid-name').innerText = kn;
+        document.getElementById('rep-date').innerText = today;
+        document.getElementById('rep-kid-info').innerText = `${kn} (${kidAge})`;
+        document.getElementById('rep-therapist').innerText = therapistName;
+        document.getElementById('rep-duration').innerText = duration>0?`${Math.floor(duration/60)} د ${duration%60} ث (${total} محاولة)`:`${total} محاولة (المدة غير متاحة)`;
+        document.getElementById('rep-tasks').innerText = 1;
+        
+        // S = اللي اتقال/اتلاحظ، مش استنتاج من نسبة الدقة.
+        const goalText = kid && kid.current_goal ? kid.current_goal : 'غير مسجّل';
+        document.getElementById('rep-s').innerHTML = `
+            <p style="margin-bottom:8px;"><strong>الهدف المسجّل للطفل:</strong> ${escapeHTML(goalText)}</p>
+            <p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ${escapeHTML(notes) || 'لا توجد ملاحظات إضافية.'}</p>
+            <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>
+        `;
+        
+        document.getElementById('rep-o').innerHTML = `
+            <table style="width:100%; border-collapse: collapse; margin-top: 5px;">
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0; width: 40%;"><strong>الهدف:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${targetStr}</td></tr>
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>إجمالي المحاولات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${total}</td></tr>
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات المستقلة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${indep} (استقلال ${ip}%)</td></tr>
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>نسبة النجاح المرجّحة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${wp}% (أوزان التلميحات: 100/75/50/25/0/0)</td></tr>
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات بتلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${prompted}</td></tr>
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>توزيع التلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${promptsText}</td></tr>
+                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>أنواع الأخطاء:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${errText}</td></tr>
+            </table>
+        `;
+        
+        const minT=(typeof MASTERY_RULE!=='undefined')?MASTERY_RULE.minTrials:10;
+        const shortSession = total < minT
+            ? `<p style="margin-bottom:8px;color:#92400E"><strong>ملاحظة:</strong> الجلسة ${total} محاولة بس، والحد الأدنى لدليل الإتقان ${minT} محاولات. الجلسة مسجّلة، بس <strong>مش هتتحسب في الإتقان</strong> — محتاجة جلسة تانية.</p>`
+            : '';
+        document.getElementById('rep-a').innerHTML = `
+            <p style="margin-bottom:8px;"><strong>حالة الإتقان:</strong> ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين بنسبة ≥80%، وكل جلسة ≥'+(typeof MASTERY_RULE!=='undefined'?MASTERY_RULE.minTrials:10)+' محاولة'}</p>
+            <p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> نسبة النجاح المرجّحة ${wp}%، ونسبة الاستقلال ${ip}%. ${wp >= 80 ? 'أداء قوي في هذه الجلسة.' : 'يحتاج إلى تعديل التلميحات أو تبسيط المستوى.'}</p>
+            ${shortSession}
+            <p style="margin-bottom:8px;"><strong>التقييم الوظيفي (ICF):</strong> ${icfText}</p>
+            <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التقييم مبني على محاولات الجلسة دي بس، مش على عيّنة كلام متصل.</p>
+        `;
+        
+        const hw = (typeof homeworkFor==='function') ? homeworkFor(safeSound,safeLevel) : ('تدريب /'+safeSound+'/ 10 دقايق يومياً.');
+        document.getElementById('rep-p').innerHTML = `
+            <p style="margin-bottom:8px;"><strong>الإجراء:</strong> ${mastery?.mastered ? 'الانتقال للمستوى التالي (مع تثبيت المستوى الحالي)' : 'الاستمرار في نفس المستوى مع تعديل التلميحات'}.</p>
+            <p style="margin-bottom:8px;"><strong>الواجب المنزلي:</strong> ${hw}</p>
+            <p style="margin-bottom:8px;"><strong>التعميم:</strong> نفس المستوى مع شخص أو مكان تاني قبل ما ترفع المستوى.</p>
+            <p style="margin-bottom:0;"><strong>التوصيات:</strong> ${ip < 50 ? 'مراجعة خطة العلاج مع الفريق.' : 'الاستمرار في الخطة الحالية.'}</p>
+        `;
+        
+        // For Textarea fallback
+        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${duration>0?Math.floor(duration/60)+' د '+duration%60+' ث':'غير متاحة'}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- الهدف المسجّل: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total} (مستقل: ${indep} | تلميحات: ${prompted})\n- نسبة النجاح المرجّحة: ${wp}%\n- نسبة الاستقلال: ${ip}%\n- التلميحات: ${promptsText}\n- الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
+        
+        document.getElementById('report-textarea').value = soapText;
+        
+        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${total} محاولة\n✅ نسبة النجاح: ${wp}%\n💡 تلميحات: ${prompted}\n📝 ${notes || 'لا توجد ملاحظات'}`;
+        document.getElementById('wa-textarea').value = wa;
+    }
+    
+    icfAssessment=null;
+    // ✅ إصلاح مشكلة العناصر المحذوفة
+    if(document.getElementById('icf-yes')) {
+        document.getElementById('icf-yes').style.background='#fff';
+        document.getElementById('icf-yes').style.color='#5b21b6';
+    }
+    if(document.getElementById('icf-no')) {
+        document.getElementById('icf-no').style.background='#fff';
+        document.getElementById('icf-no').style.color='#5b21b6';
+    }
+    const notesField = document.getElementById('clinical-notes');
+    if(notesField) notesField.value='';
+    
+    navigateTo('report');updateUI();
+    if(saved)confetti({particleCount:150,spread:100});
+}
+
+function confirmEndSession(){if(currentSession.total===0)return showToast('لم تسجل','info');if(confirm('إنهاء؟'))finishSession()}
+
+// ✅ تصدير التقرير: بنستخدم طباعة المتصفح (حفظ كـ PDF) بدل html2canvas.
+//    html2canvas بيكسر تشكيل العربي (سطور متراكبة وحروف مقطوعة)، والطباعة
+//    بتطلع نفس الورقة بالظبط بخطوط عربية سليمة ونص قابل للبحث.
+function exportPDF(){
+    if(!isProUser()){showToast('PDF متاح فقط في الباقة الاحترافية','info');openModal('paywall-modal');return}
+    const element = document.getElementById('report-content-to-pdf');
+    if(!element) return showToast('التقرير غير موجود', 'error');
+    if(!document.getElementById('view-report') || document.getElementById('view-report').classList.contains('hidden')){
+        navigateTo('report');
+    }
+    showToast('اختر «حفظ كـ PDF» من نافذة الطباعة', 'info');
+    document.body.classList.add('printing-report');
+    // تصغير بسيط لمقاس الخط وقت الطباعة عشان الورقة تطلع صفحة واحدة
+    const rootEl = document.documentElement, prevFont = rootEl.style.fontSize;
+    rootEl.style.fontSize = '14px';
+    const done = function () {
+        document.body.classList.remove('printing-report');
+        rootEl.style.fontSize = prevFont;
+        window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () {
+        try { window.print(); } catch (e) { showToast('تعذر فتح الطباعة', 'error'); done(); }
+        setTimeout(done, 1500);
+    }, 120);
+}
+
+function collectReportContent(){
+    const get=id=>document.getElementById(id)?.innerText?.trim()||'';
+    return {
+        child:get('rep-kid-name'),date:get('rep-date'),therapist:get('rep-therapist'),
+        duration:get('rep-duration'),s:get('rep-s'),o:get('rep-o'),a:get('rep-a'),p:get('rep-p'),
+        reviewed_at:document.getElementById('report-reviewed-at')?.value||new Date().toISOString()
+    };
+}
+async function saveReportDraft(){
+    if(!lastReportSessionId)return showToast('لا توجد جلسة مرتبطة بهذا التقرير','error');
+    try{
+        const {error}=await sb.rpc('save_report_draft',{p_session_id:lastReportSessionId,p_content:collectReportContent()});
+        if(error)throw error;
+        showToast('✅ تم حفظ مسودة التقرير','success');
+    }catch(e){showToast('تعذر حفظ المسودة: '+(e.message||''),'error')}
+}
+async function finalizeReport(){
+    if(!lastReportSessionId)return showToast('لا توجد جلسة مرتبطة بهذا التقرير','error');
+    const signature=stripTags(document.getElementById('report-signature')?.value||'').trim().slice(0,120);
+    if(signature.length<2)return showToast('اكتب اسم التوقيع أولاً','error');
+    if(!confirm('تأكيد اعتماد التقرير؟ لن يمكن تعديله بعد الاعتماد.'))return;
+    try{
+        const {error}=await sb.rpc('finalize_report',{p_session_id:lastReportSessionId,p_signature:signature});
+        if(error)throw error;
+        showToast('✅ تم اعتماد التقرير','success');
+    }catch(e){showToast('تعذر الاعتماد: '+(e.message||''),'error')}
+}
+function sendReportWhatsApp(){window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('wa-textarea').value)}`,'_blank')}
+
+// ============ VOICE ANALYSIS ============
+function startVoiceAnalysis(){
+    if(!('webkitSpeechRecognition'in window)&&!('SpeechRecognition'in window))return notifyVoiceUnsupported();
+    const trial=currentSession.trials[currentSession.index];
+    if(!trial)return;
+    const target=trial.w;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    recognition=new SR();
+    recognition.lang='ar-EG';
+    showToast('🎤 استمع...','info');
+    recognition.onresult=e=>{
+        try{recognition.stop()}catch(err){}
+        const r=e.results[0][0];
+        const spoken=String(r.transcript||'').trim();
+        const score=Math.round(calcSim(spoken,target)*100);
+        // تقدير آلي غير معتمد: لا يمنح مستوى تلميح ولا يُسجّل كدرجة سريرية.
+        trial.asr_raw=spoken.slice(0,200);
+        trial.asr_estimate=score;
+        trial.asr_confidence=typeof r.confidence==='number'?Math.round(r.confidence*100):null;
+        showSpeechResult(spoken,score,target);
+    };
+    recognition.onerror=()=>showToast('تعذر','error');
+    recognition.start();
+}
+function calcSim(a,b){const n=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u065F]/g,'').replace(/\s+/g,' ').trim();const A=n(a),B=n(b);if(A===B)return 1;if(!A.length||!B.length)return 0;const m=[];for(let i=0;i<=B.length;i++)m[i]=[i];for(let j=0;j<=A.length;j++)m[0][j]=j;for(let i=1;i<=B.length;i++)for(let j=1;j<=A.length;j++)m[i][j]=B[i-1]===A[j-1]?m[i-1][j-1]:Math.min(m[i-1][j-1]+1,m[i][j-1]+1,m[i-1][j]+1);return 1-m[B.length][A.length]/Math.max(A.length,B.length);}
+function escTxt(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
+function showSpeechResult(spoken,score,target){
+    const o=document.getElementById('speech-result-modal');if(o)o.remove();
+    const m=document.createElement('div');
+    m.id='speech-result-modal';m.className='modal-overlay active';m.style.zIndex='200';
+    m.innerHTML=`<div class="modal-content" style="text-align:center;max-width:400px">
+        <div style="font-size:2.2rem">🎤</div>
+        <h3 style="margin:6px 0">تقدير آلي غير معتمد</h3>
+        <div style="background:#FEF9C3;padding:12px;border-radius:12px;margin:10px 0;text-align:right;font-size:0.85rem;line-height:1.7">
+            <div>النص المسموع: <strong>${escTxt(spoken)||'—'}</strong></div>
+            <div>الكلمة المستهدفة: <strong>${escTxt(target)}</strong></div>
+            <div>تطابق نصي تقريبي: ${Number.isFinite(score)?score:'—'}% (ليس درجة نطق)</div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 12px">التعرف الصوتي غير معاير للهجة أو الضوضاء. اسمع الطفل بنفسك ثم سجّل مستوى التلميح الذي تراه صحيحاً. لا يُحتسب هذا التقدير آلياً في الإتقان.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary" data-onclick="confirmAsrPrompt('independent')">سجّل: مستقل</button>
+            <button class="btn btn-outline" data-onclick="confirmAsrPrompt('visual')">بصري</button>
+            <button class="btn btn-outline" data-onclick="confirmAsrPrompt('full')">كامل</button>
+            <button class="btn btn-ghost" data-onclick="document.getElementById('speech-result-modal')?.remove()">إلغاء</button>
+        </div>
+    </div>`;
+    document.body.appendChild(m);
+}
+function confirmAsrPrompt(p){document.getElementById('speech-result-modal')?.remove();handlePrompt(p)}
+
+// ============ FOCUS / CLINIC ============
+function toggleFocusMode(){isFocusMode=!isFocusMode;const h=document.querySelector('.app-header'),n=document.querySelector('.bottom-nav'),b=document.getElementById('focus-btn');if(isFocusMode){h.style.display='none';n.style.display='none';b.innerHTML='<i class="fa-solid fa-compress"></i> إلغاء';b.style.background='var(--primary)';b.style.color='#fff'}else{h.style.display='flex';n.style.display='flex';b.innerHTML='<i class="fa-solid fa-expand"></i> تركيز';b.style.background='#fff';b.style.color='var(--primary)'}}
+function toggleClinicMode(){isClinicModeActive=!isClinicModeActive;const s=document.getElementById('clinic-mode-screen');if(isClinicModeActive){s.classList.remove('hidden');updateClinicDisplay()}else s.classList.add('hidden')}
+function updateClinicDisplay(){if(!isClinicModeActive)return;const t=currentSession.trials[currentSession.index];if(!t)return;document.getElementById('clinic-image').innerHTML=`<img src="${(typeof wordImageSrc==='function'?wordImageSrc(t.w,t.e):getTwemojiUrl(t.e||'🔤'))}" style="width:60%;height:60%;object-fit:contain">`;document.getElementById('clinic-word').innerText=t.w;document.getElementById('clinic-progress').innerText=`${currentSession.index+1} / ${currentSession.trials.length}`}
+function clinicPrompt(l){handlePrompt(l);setTimeout(()=>updateClinicDisplay(),100)}
+
+// ============ VOICE COMMANDS ============
+function toggleVoiceCommands(){
+    const btn=document.getElementById('voice-cmd-btn'),status=document.getElementById('voice-cmd-status');
+    if(isVoiceCmdActive){if(voiceCmdRecognition)voiceCmdRecognition.stop();isVoiceCmdActive=false;btn.innerHTML='<i class="fa-solid fa-microphone-lines"></i> تفعيل الأوامر الصوتية';btn.style.background='#f5f3ff';btn.style.color='var(--purple)';status.classList.add('hidden');showToast('تم الإيقاف','info');return}
+    if(!('webkitSpeechRecognition'in window)&&!('SpeechRecognition'in window))return notifyVoiceUnsupported();
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    voiceCmdRecognition=new SR();
+    voiceCmdRecognition.lang='ar-EG';voiceCmdRecognition.continuous=true;voiceCmdRecognition.interimResults=false;
+    voiceCmdRecognition.onresult=e=>{const last=e.results.length-1;const cmd=e.results[last][0].transcript.trim();if(cmd.includes('مستقل')||cmd.includes('لوحده'))handlePrompt('independent');else if(cmd.includes('بصري')||cmd.includes('تلميح')||cmd.includes('شاور'))handlePrompt('visual');else if(cmd.includes('لفظي')||cmd.includes('قول'))handlePrompt('verbal');else if(cmd.includes('لمسي')||cmd.includes('لمس'))handlePrompt('tactile');else if(cmd.includes('كامل')||cmd.includes('ساعد'))handlePrompt('full');else if(cmd.includes('غلط')||cmd.includes('حاول')||cmd.includes('تاني'))handlePrompt('wrong')};
+    voiceCmdRecognition.onerror=e=>{if(e.error==='not-allowed'){showToast('اسمح بالمايك','error');toggleVoiceCommands()}};
+    voiceCmdRecognition.onend=()=>{if(isVoiceCmdActive)try{voiceCmdRecognition.start()}catch(e){}};
+    voiceCmdRecognition.start();
+    isVoiceCmdActive=true;
+    btn.innerHTML='<i class="fa-solid fa-stop-circle"></i> إيقاف الأوامر';
+    btn.style.background='var(--purple)';btn.style.color='#fff';
+    status.classList.remove('hidden');
+    showToast('🎤 استمع: مستقل/بصري/لفظي/كامل','success');
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown',e=>{
+    const g=document.getElementById('session-game');
+    if(!g||g.classList.contains('hidden'))return;
+    if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+    switch(e.key){case 'ArrowRight':case ' ':case 'PageDown':handlePrompt('independent');break;case 'ArrowLeft':case 'PageUp':handlePrompt('visual');break;case 'ArrowUp':handlePrompt('verbal');break;case 'ArrowDown':handlePrompt('tactile');break;case 'Enter':handlePrompt('full');break;case 'Backspace':handlePrompt('wrong');break;}
+});
+
+// ============ FLUENCY ============
+// عدّ وصفي محلي: نوع اللاتدفق + عدد المقاطع، عشان يبقى فيه نسبة وصفية بدل رقم خام.
+var fluencyTypes={repeat:0,prolong:0,block:0,other:0},syllableCount=0;
+function updateFluencyDisplay(){
+    const c=document.getElementById('dysfluency-count');if(c)c.innerText=dysfluencyCount;
+    const sc=document.getElementById('syllable-count');if(sc)sc.innerText=syllableCount;
+    const p=document.getElementById('ss-percent');if(p)p.innerText=syllableCount>0?(Math.round(dysfluencyCount/syllableCount*1000)/10)+'%':'—';
+    const t=document.getElementById('fluency-types');
+    if(t){const labels={repeat:'تكرار',prolong:'إطالة',block:'توقف',other:'تاني'};
+        t.innerHTML=Object.keys(fluencyTypes).filter(function(k){return fluencyTypes[k]>0}).map(function(k){return '<span style="background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:8px;font-size:.72rem;font-weight:700">'+labels[k]+': '+fluencyTypes[k]+'</span>'}).join(' ')||'<span style="font-size:.75rem;color:var(--text-muted)">لسه مفيش أنواع مسجّلة</span>';}
+}
+function recordDysfluencyType(t){
+    if(!(t in fluencyTypes))t='other';
+    fluencyTypes[t]++;dysfluencyCount++;
+    updateFluencyDisplay();playSound('fail');
+}
+function recordDysfluency(){recordDysfluencyType('other')}
+function addSyllables(n){syllableCount+=Math.max(1,parseInt(n,10)||1);updateFluencyDisplay()}
+function resetDysfluency(){dysfluencyCount=0;fluencyTypes={repeat:0,prolong:0,block:0,other:0};syllableCount=0;updateFluencyDisplay()}
+function toggleSpeechTimer(){const b=document.getElementById('timer-start-btn');if(isSpeechTimerRunning){clearInterval(speechTimerInterval);isSpeechTimerRunning=false;b.innerText='استئناف'}else{speechTimerInterval=setInterval(()=>{speechTimerSeconds++;const m=String(Math.floor(speechTimerSeconds/60)).padStart(2,'0'),s=String(speechTimerSeconds%60).padStart(2,'0');document.getElementById('speech-timer').innerText=`${m}:${s}`},1000);isSpeechTimerRunning=true;b.innerText='إيقاف'}}
+function resetSpeechTimer(){clearInterval(speechTimerInterval);isSpeechTimerRunning=false;speechTimerSeconds=0;document.getElementById('speech-timer').innerText='00:00';document.getElementById('timer-start-btn').innerText='بدء'}
+// ✅ حفظ محلي لقياسات الطلاقة (آخر 30) — بدل ما الرقم يضيع مع إغلاق الصفحة.
+// لسه عدّ وصفي مش درجة شدة، ومفيش رفع للسيرفر.
+function fluencyLog(){try{return JSON.parse(localStorage.getItem('rafeeq_fluency_log')||'[]')}catch(e){return[]}}
+function saveFluencyRecord(rec){
+    try{
+        const list=fluencyLog();list.unshift(rec);
+        localStorage.setItem('rafeeq_fluency_log',JSON.stringify(list.slice(0,30)));
+    }catch(e){}
+    renderFluencyHistory();
+}
+function renderFluencyHistory(){
+    const box=document.getElementById('fluency-history');if(!box)return;
+    const list=fluencyLog();
+    if(!list.length){box.innerHTML='<h4 style="margin:0 0 6px">قياسات محفوظة</h4><p style="font-size:.78rem;color:var(--text-muted);margin:0">مفيش قياس محفوظ لسه. سجّل وسيّب المؤقت شغال، وبعدها اضغط «حفظ».</p>';return}
+    box.innerHTML='<h4 style="margin:0 0 6px">قياسات محفوظة (آخر '+list.length+')</h4>'+
+        list.slice(0,8).map(r=>{
+            const d=r.at?new Date(r.at).toLocaleDateString('ar-EG-u-nu-latn'):'—';
+            return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.78rem">'+
+                '<span>'+escapeHTML(d)+'</span>'+
+                '<span>لاتدفق '+Number(r.count||0)+' • '+Number(r.seconds||0)+' ث'+
+                (r.ssPct!=null?' • نسبة '+r.ssPct+'%':'')+
+                (r.rate?' • '+r.rate+'/دقيقة':'')+'</span></div>';
+        }).join('')+
+        '<p style="font-size:.72rem;color:var(--text-muted);margin:6px 0 0">القياسات محفوظة على الجهاز. للمزامنة بين الأجهزة محتاجة جدول على السيرفر (ملف SQL في docs).</p>';
+}
+function clearFluencyLog(){
+    if(!confirm('مسح كل قياسات الطلاقة المحفوظة؟'))return;
+    try{localStorage.removeItem('rafeeq_fluency_log')}catch(e){}
+    renderFluencyHistory();showToast('اتمسحت','info');
+}
+function finishFluencySession(){
+    if(speechTimerSeconds===0&&dysfluencyCount===0)return showToast('لم تسجل','info');
+    const rate=speechTimerSeconds>0?Math.round((dysfluencyCount/speechTimerSeconds)*60):0;
+    const ss=syllableCount>0?Math.round(dysfluencyCount/syllableCount*1000)/10:null;
+    const labels={repeat:'تكرار',prolong:'إطالة',block:'توقف',other:'تاني'};
+    const types=Object.keys(fluencyTypes).filter(function(k){return fluencyTypes[k]>0}).map(function(k){return labels[k]+' '+fluencyTypes[k]}).join(' • ')||'غير مصنّفة';
+    saveFluencyRecord({at:new Date().toISOString(),seconds:speechTimerSeconds,count:dysfluencyCount,types:Object.assign({},fluencyTypes),syllables:syllableCount,rate:rate,ssPct:ss});
+    alert(`📊 تقرير الطلاقة (عدّ وصفي محلي، مش درجة شدة)\n⏱️ المدة: ${speechTimerSeconds} ث\n🔁 اللاتدفقات المسجلة: ${dysfluencyCount}\n🏷️ الأنواع: ${types}\n🗣️ المقاطع المحسوبة: ${syllableCount}\n📈 معدل خام: ${rate}/دقيقة\n📊 نسبة اللاتدفق من المقاطع: ${ss===null?'—':ss+'%'}\n\nالرقم ده وصف للي اتعَدّ في الجلسة، مش SSI ولا درجة معيارية. دوّن كمان أثر التلعثم على المشاركة والتجنّب والمشاعر وسياق الكلام، واستخدم أداة معيارية منفصلة عند الحاجة.`);
+    resetDysfluency();resetSpeechTimer();
+}

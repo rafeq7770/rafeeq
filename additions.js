@@ -337,22 +337,35 @@
     var s = list.find(function (x, i) { return String(x.id || i) === val; }) || list[0];
     if (!s) return 'لا توجد جلسات بعد';
     var pct = typeof getIndependentPct === 'function' ? getIndependentPct(s) : (s.independent_pct || 0);
+    var wscore = typeof getSessionScore === 'function' ? getSessionScore(s) : (s.weighted_score || 0);
     var same = list.filter(function (x) { return x.child_id === s.child_id && x.target_sound === s.target_sound && x.target_position === s.target_position; });
     var m = typeof evaluateMastery === 'function' ? evaluateMastery(same) : { status: '—' };
     var eb = s.error_breakdown || {}; if (typeof eb === 'string') { try { eb = JSON.parse(eb); } catch (e) { eb = {}; } }
-    var errs = Object.keys(eb).map(function (k) { return k + ': ' + eb[k]; }).join(' • ') || 'لا يوجد تفصيل';
-    return 'S ( Subjective — ما ذكره الطفل/الأهل):\n' +
+    var errLabels = { substitution: 'إبدال', omission: 'حذف', distortion: 'تشويه' };
+    var errs = Object.keys(eb).filter(function (k) { return Number(eb[k]) > 0; }).map(function (k) { return (errLabels[k] || k) + ': ' + eb[k]; }).join(' • ') || 'لا يوجد تفصيل';
+    var kid = null;
+    try { kid = (typeof kids !== 'undefined' ? kids : []).filter(function (k) { return k.id === s.child_id; })[0] || null; } catch (e) {}
+    var lvl = s.target_position || s.position || '';
+    var lvlText = typeof levelLabel === 'function' ? levelLabel(lvl) : lvl;
+    var hw = (typeof homeworkFor === 'function') ? homeworkFor(s.target_sound, lvl) : ('تدريب /' + (s.target_sound || '—') + '/ 10 دقايق يومياً.');
+    var total = Number(s.total_attempts) || 0;
+    return 'S (الملاحظات — اللي اتقال واتلاحظ):\n' +
       '- الطفل: ' + (s.child_name || '—') + ' • التاريخ: ' + String(s.created_at || '').slice(0, 10) + '\n' +
-      '- الهدف: /' + (s.target_sound || '—') + '/ في ' + (s.target_position || s.position || '—') + '\n\n' +
-      'O ( Objective — ملاحظات الجلسة):\n' +
-      '- محاولات: ' + (s.total_attempts || 0) + ' • مستقلة: ' + (s.independent_count || 0) + ' • استقلالية: ' + Math.round(pct) + '%\n' +
+      '- الهدف المسجّل في الملف: ' + (kid && kid.current_goal ? kid.current_goal : 'غير مسجّل') + '\n' +
+      '- الهدف التدريبي: /' + (s.target_sound || '—') + '/ في ' + (lvlText || '—') + '\n' +
+      (s.notes ? '- ملاحظات: ' + String(s.notes).slice(0, 400) + '\n' : '') + '\n' +
+      'O (البيانات — أرقام الجلسة):\n' +
+      '- محاولات: ' + total + ' • مستقلة: ' + (s.independent_count || 0) + ' (استقلال ' + Math.round(pct) + '%)\n' +
+      '- نسبة النجاح المرجّحة: ' + Math.round(wscore) + '%\n' +
       '- توزيع الأخطاء: ' + errs + '\n' +
-      '- بروتوكول: ' + (s.protocol || '—') + (s.is_estimate ? ' (تقديري — مستبعد من الإتقان)' : '') + '\n\n' +
-      'A ( Assessment — تفسير تدريبي):\n' +
+      '- البروتوكول: ' + (s.protocol || '—') + (s.is_estimate ? ' (تقديري — مستبعد من الإتقان)' : '') + '\n' + '\n' +
+      'A (التقييم — تفسير تدريبي):\n' +
       '- حالة الإتقان: ' + m.status + '\n' +
-      '- weighted_score مؤشر تدريبي فقط؛ القرار السريري للأخصائي.\n\n' +
-      'P ( Plan — للمراجعة):\n' +
-      '- مراجعة التلميح التالي وتحديد موقف تعميم واحد.\n' +
+      '- قاعدة الإتقان في رفيق: جلستان مستقلتان في يومين بنسبة ≥80%، وكل جلسة ≥' + ((typeof MASTERY_RULE !== 'undefined' && MASTERY_RULE.minTrials) ? MASTERY_RULE.minTrials : 10) + ' محاولة.\n' +
+      (total > 0 && total < ((typeof MASTERY_RULE !== 'undefined' && MASTERY_RULE.minTrials) ? MASTERY_RULE.minTrials : 10) ? '- ملاحظة: الجلسة أقل من الحد الأدنى للمحاولات، فمش هتتحسب في الإتقان.\n' : '') + '\n' +
+      'P (الخطة — للمراجعة):\n' +
+      '- ' + hw + '\n' +
+      '- التعميم: نفس المستوى مع شخص أو مكان تاني قبل رفع المستوى.\n' +
       '- إعادة القياس في جلسة قادمة على يوم مختلف.\n\n' +
       'مسودة — حرّرها يدوياً قبل التوقيع. ليست تقريراً معيارياً.';
   }

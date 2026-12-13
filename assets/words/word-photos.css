@@ -1,0 +1,8 @@
+/* word-photos.css — كروت الكلمات بالصور (عيّنة صوت /ل/) */
+.word-chip-photo{display:inline-flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:6px;width:92px;box-sizing:border-box;vertical-align:top;text-align:center}
+.word-chip-photo img{width:78px;height:78px;border-radius:10px;object-fit:cover;display:block;background:#F1F5F9}
+.word-chip-photo b{font-size:.8rem;font-weight:800;color:#0F766E;line-height:1.25}
+
+/* الصورة في كارت الجلسة تملأ الكارت (الـemoji بيفضل متوسّط بحشو زي الأول) */
+.word-image-container img.word-photo-fill,
+#session-game .word-image-container img.word-photo-fill{padding:0;object-fit:cover;background:#fff}

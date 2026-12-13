@@ -1,0 +1,172 @@
+{
+  "note": "صور كلمات صوت /ل/ — عيّنة تجريبية. كل صورة مرخّصة للاستخدام التجاري بدون شرط ذكر المصدر (Unsplash License). السجل ده هو المرجع: الكلمة، ملف الصورة، صفحة المصدر، المصوّر، الترخيص، وتاريخ التنزيل.",
+  "sound": "ل",
+  "license": "Unsplash License — https://unsplash.com/license (استخدام تجاري مسموح، ذكر المصدر مش مطلوب، إعادة البيع كمنتج صور مش مسموح)",
+  "fetched_at": "2026-12-13",
+  "image_size": "400x400 WebP q82",
+  "items": [
+    {
+      "word": "ليمون",
+      "file": "assets/words/lam/lemon.webp",
+      "source_url": "https://unsplash.com/photos/lemons-on-white-fabric-with-shadows-HzswivUN-tI",
+      "author": "Vladimir Gladkov",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "lemon",
+      "depicts": "ليموتة/ليمون",
+      "bytes": 28654
+    },
+    {
+      "word": "لبن",
+      "file": "assets/words/lam/milk.webp",
+      "source_url": "https://unsplash.com/photos/a-milk-splashing-into-a-glass-of-milk-N_WtpQ06mpo",
+      "author": "Kt Rb",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "glass of milk",
+      "depicts": "كوب لبن",
+      "bytes": 12036
+    },
+    {
+      "word": "لعبة",
+      "file": "assets/words/lam/toy.webp",
+      "source_url": "https://unsplash.com/photos/wooden-train-set-qBrF1yu5Wys",
+      "author": "Jerry Wang",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "toy",
+      "depicts": "قطار خشب — لعبة",
+      "bytes": 18836
+    },
+    {
+      "word": "لسان",
+      "file": "assets/words/lam/tongue.webp",
+      "source_url": "https://unsplash.com/photos/persons-mouth-open-in-close-up-photography-4UYY3CiU0As",
+      "author": "Jacinto",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "mouth open tongue close up",
+      "depicts": "فم مفتوح واللسان ظاهر جوه الفم (صورة قريبة، من غير وش كامل)",
+      "bytes": 9074,
+      "note": "اتغيّرت بعد مراجعة: الصورة الأولى كانت وش شخص بالغ بيطلّع لسانه وبتسيطر على الكارت."
+    },
+    {
+      "word": "لوحة",
+      "file": "assets/words/lam/painting.webp",
+      "source_url": "https://unsplash.com/photos/brown-wooden-framed-painting-of-green-and-brown-tree-RdTCTv_iCbE",
+      "author": "Marek Okon",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "painting",
+      "depicts": "لوحة مرسومة في برواز",
+      "bytes": 27216
+    },
+    {
+      "word": "قلم",
+      "file": "assets/words/lam/pen.webp",
+      "source_url": "https://unsplash.com/photos/black-pen-on-white-background-6rXpQzfCYlw",
+      "author": "Kiran CK",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "pen",
+      "depicts": "قلم أسود على أبيض",
+      "bytes": 882
+    },
+    {
+      "word": "ملعقة",
+      "file": "assets/words/lam/spoon.webp",
+      "source_url": "https://unsplash.com/photos/silver-spoon-on-white-table-sL1E3sUxcAs",
+      "author": "Anna Kumpan",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "spoon",
+      "depicts": "ملعقة فضية",
+      "bytes": 3264
+    },
+    {
+      "word": "تليفون",
+      "file": "assets/words/lam/phone.webp",
+      "source_url": "https://unsplash.com/photos/yellow-rotary-telephone--haAxbjiHds",
+      "author": "Mike Meyers",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "telephone",
+      "depicts": "تليفون قديم أصفر",
+      "bytes": 7020
+    },
+    {
+      "word": "عسل",
+      "file": "assets/words/lam/honey.webp",
+      "source_url": "https://unsplash.com/photos/clear-glass-jar-with-brown-liquid-Asj5DFw8UAw",
+      "author": "Art Rachen",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "honey jar",
+      "depicts": "برطمان عسل",
+      "bytes": 21094
+    },
+    {
+      "word": "جمل",
+      "file": "assets/words/lam/camel.webp",
+      "source_url": "https://unsplash.com/photos/camel-standing-on-desert-B-rnDwqZ_g8",
+      "author": "Yana Yuzvenko",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "camel",
+      "depicts": "جمل في الصحرا",
+      "bytes": 25182
+    },
+    {
+      "word": "ليل",
+      "file": "assets/words/lam/night.webp",
+      "source_url": "https://unsplash.com/photos/full-moon-and-clouds-LluELtL5mK4",
+      "author": "Altınay Dinç",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "night",
+      "depicts": "قمر وسحاب بالليل",
+      "bytes": 6236
+    },
+    {
+      "word": "فيل",
+      "file": "assets/words/lam/elephant.webp",
+      "source_url": "https://unsplash.com/photos/brown-elephant-on-green-grass-field-during-daytime-P7L5011nD5s",
+      "author": "Wolfgang Hasselmann",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "elephant",
+      "depicts": "فيل في العشب",
+      "bytes": 28688
+    },
+    {
+      "word": "نمل",
+      "file": "assets/words/lam/ant.webp",
+      "source_url": "https://unsplash.com/photos/brown-ant-on-white-surface-XG8eYNYdz54",
+      "author": "Peter F. Wolf",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "fetched": "2026-12-13",
+      "search_term": "ant",
+      "depicts": "نملة واحدة على أبيض",
+      "bytes": 7246
+    }
+  ],
+  "not_replaced": [
+    {
+      "word": "بليلة",
+      "reason": "مفيش صورة مرخّصة واضحة للطبق ده في المصادر المسموحة — الـemoji فضل زي ما هو."
+    }
+  ]
+}

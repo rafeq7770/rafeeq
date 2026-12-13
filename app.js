@@ -194,6 +194,7 @@ function navigateTo(v){
     if(v==='library')renderLibContent();
     if(v==='voice'){ voiceListLimit = 50; renderVoiceList(); } // ✅ reset limit
     if(v==='wordbank')renderCustomWords();
+    if(v==='fluency'){try{renderFluencyHistory()}catch(e){}}
     if(v==='patterns')renderErrorPatterns();
     if(v==='assessment')renderAssessment();
     if(v==='book')renderBook();
@@ -252,21 +253,44 @@ function ensureReportState(){
 }
 
 function renderScenarios(){const g=document.getElementById('scenarios-grid');if(!g)return;g.innerHTML=Object.entries(SCENARIOS).map(([id,sc])=>`<button class="scenario-btn" data-onclick="startScenario('${id}')"><span style="font-size:1.6rem">${sc.icon}</span><span style="font-size:0.72rem">${sc.name}</span></button>`).join('')}
-function renderStories(){const g=document.getElementById('stories-grid');if(!g)return;g.innerHTML=Object.entries(INTERACTIVE_STORIES).map(([id,story])=>`<button class="scenario-btn" data-onclick="startStory('${id}')" style="border-color:${story.color}40;background:${story.color}10"><span style="font-size:1.6rem">${story.icon}</span><span style="font-size:0.72rem;color:${story.color}">${story.title}</span></button>`).join('')}
+function renderStories(){const g=document.getElementById('stories-grid');if(!g)return;g.innerHTML=Object.entries(INTERACTIVE_STORIES).map(([id,story])=>`<button class="scenario-btn" data-onclick="startStory('${id}')" style="border-color:${story.color}40;background:${story.color}10" title="${(story.questions||[]).length} سؤال فهم"><span style="font-size:1.6rem">${story.icon}</span><span style="font-size:0.72rem;color:${story.color}">${story.title}</span><span style="font-size:0.6rem;color:var(--text-muted)">❓ ${(story.questions||[]).length}</span></button>`).join('')}
 function switchLibTab(t){currentLibTab=t;document.querySelectorAll('.lib-tab').forEach(x=>x.classList.toggle('active',x.dataset.libtap===t));renderLibContent()}
 function renderLibContent(){const c=document.getElementById('lib-content');if(!c)return;
-    if(currentLibTab==='atlas'){const letters=Object.keys(PHONEME_ATLAS);c.innerHTML=`<div class="card" style="background:#f0f9ff;border-right:4px solid var(--primary)"><p style="font-size:0.85rem;color:#0369a1;margin:0"><i class="fa-solid fa-lightbulb"></i> اضغط على أي حرف</p></div><div class="atlas-grid">${letters.map(l=>{const p=PHONEME_ATLAS[l];return`<div class="atlas-letter" data-onclick="openPhonemeDetail('${l}')"><div class="big-letter">${l}</div><div class="letter-name">${p.n}</div><div class="letter-age">${p.aMin}-${p.aMax}</div></div>`}).join('')}</div>`}
-    else if(currentLibTab==='milestones'){c.innerHTML=`<table class="milestone-table"><thead><tr><th>العمر</th><th>الحروف</th></tr></thead><tbody>${MILESTONES.map(m=>`<tr><td class="age-col">${m.age}</td><td>${m.letters.map(l=>`<span class="milestone-letter">${l}</span>`).join('')}<br><small>${m.note}</small></td></tr>`).join('')}</tbody></table>`}
-    else if(currentLibTab==='plans'){c.innerHTML=TREATMENT_PLANS.map(p=>`<div class="lib-card"><div class="flex justify-between mb-2"><span style="background:#ede9fe;color:#6d28d9;padding:2px 10px;border-radius:10px;font-size:0.7rem;font-weight:700">${p.sound}</span><span style="font-size:0.75rem;color:var(--text-muted)">${p.duration}</span></div><div style="font-weight:700">${escapeHTML(p.name)}</div></div>`).join('')}
+    if(currentLibTab==='atlas'){
+        const letters=Object.keys(PHONEME_ATLAS);
+        const note=(typeof PHONEME_AGE_NOTE!=='undefined')?PHONEME_AGE_NOTE:'';
+        const src=(typeof PHONEME_AGE_SOURCE!=='undefined')?PHONEME_AGE_SOURCE:'';
+        const cav=(typeof PHONEME_AGE_CAVEAT_NOTE!=='undefined')?PHONEME_AGE_CAVEAT_NOTE:'';
+        c.innerHTML=`<div class="card" style="background:#f0f9ff;border-right:4px solid var(--primary)"><p style="font-size:0.85rem;color:#0369a1;margin:0 0 6px"><i class="fa-solid fa-lightbulb"></i> اضغط على أي حرف: الكلمات حسب الموضع، والعمر، والأزواج الدنيا، والقصص اللي فيها الصوت.</p>${src?`<p style="font-size:0.75rem;color:#0369a1;margin:0 0 4px"><strong>المصدر:</strong> ${escapeHTML(src)}</p>`:''}<p style="font-size:0.75rem;color:#0369a1;margin:0">${escapeHTML(note)}</p>${cav?`<p style="font-size:0.72rem;color:#92400E;margin:6px 0 0">${escapeHTML(cav)}</p>`:''}</div><div class="atlas-grid">${letters.map(l=>{const p=PHONEME_ATLAS[l];const cls=(typeof PHONEME_CLASS!=='undefined'&&PHONEME_CLASS[l])||'';return`<div class="atlas-letter" data-onclick="openPhonemeDetail('${l}')"><div class="big-letter">${l}</div><div class="letter-name">${p.n}</div><div class="letter-age">${p.aMin}-${p.aMax}</div>${cls?`<div style="font-size:.6rem;color:var(--text-muted)">${cls}</div>`:''}</div>`}).join('')}</div>`;
+    }
+    else if(currentLibTab==='milestones'){
+        const note=(typeof MILESTONES_NOTE!=='undefined')?MILESTONES_NOTE:'';
+        c.innerHTML=`<div class="card" style="background:#fffbeb;border-right:4px solid var(--accent)"><p style="font-size:0.8rem;color:#92400e;margin:0">${note}</p></div><table class="milestone-table"><thead><tr><th>العمر</th><th>الحروف</th></tr></thead><tbody>${MILESTONES.map(m=>`<tr><td class="age-col">${m.age}</td><td>${m.letters.map(l=>`<span class="milestone-letter">${l}</span>`).join('')}<br><small>${m.note}</small></td></tr>`).join('')}</tbody></table>`;
+    }
+    else if(currentLibTab==='plans'){
+        const note=(typeof PLAN_NOTE!=='undefined')?PLAN_NOTE:'';
+        c.innerHTML=`<div class="card" style="background:#fffbeb;border-right:4px solid var(--accent)"><p style="font-size:0.8rem;color:#92400e;margin:0">${note}</p></div>`+TREATMENT_PLANS.map(p=>`<div class="lib-card"><div class="flex justify-between mb-2"><span style="background:#ede9fe;color:#6d28d9;padding:2px 10px;border-radius:10px;font-size:0.7rem;font-weight:700">/${p.sound}/</span><span style="font-size:0.75rem;color:var(--text-muted)">${p.age} • ${p.duration}</span></div><div style="font-weight:700">${escapeHTML(p.name)}</div><div style="font-size:0.78rem;color:#92400e;background:#fffbeb;padding:6px 8px;border-radius:8px;margin-top:6px"><strong>تلميح المخرج:</strong> ${escapeHTML(p.cue)}</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px"><strong>أهداف:</strong> ${p.goals.map(escapeHTML).join(' • ')}</div><div style="font-size:0.78rem;color:var(--text-muted)"><strong>أنشطة:</strong> ${p.exercises.map(escapeHTML).join(' • ')}</div><div style="font-size:0.75rem;color:var(--primary);font-weight:700;margin-top:4px">${escapeHTML(p.mastery)}</div><button class="btn btn-outline btn-sm" style="margin-top:6px" data-onclick="r40StartSession('${p.sound}','word_first')"><i class="fa-solid fa-play"></i> ابدأ جلسة على /${p.sound}/</button></div>`).join('');
+    }
     else if(currentLibTab==='mastery'){renderMasteryTab(c)}
     else if(currentLibTab==='patterns'){c.innerHTML=`<div class="card text-center"><button class="btn btn-primary w-full" data-onclick="navigateTo('patterns')"><i class="fa-solid fa-magnifying-glass-chart"></i> تحليل أنماط الأخطاء</button></div>`}
     else if(currentLibTab==='references'){renderReferences(c)}
     else if(currentLibTab==='fluency'){c.innerHTML=`<div class="card text-center"><button class="btn btn-primary w-full" data-onclick="navigateTo('fluency')"><i class="fa-solid fa-water"></i> افتح وحدة الطلاقة</button></div>`}
-    else if(currentLibTab==='exercises'){c.innerHTML=`<div class="card"><h4>🏋️ التمارين</h4>${ORAL_MOTOR_EXERCISES.map(e=>`<div class="lib-card" data-onclick="openOralMotor()" style="border-right:4px solid var(--accent)"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:1.5rem">${e.icon}</span><div><div style="font-weight:700">${e.name}</div><div style="font-size:0.75rem;color:var(--text-muted)">${e.duration}</div></div></div></div>`).join('')}</div>`}
+    else if(currentLibTab==='exercises'){
+        const omNote=(typeof ORAL_MOTOR_NOTE!=='undefined')?ORAL_MOTOR_NOTE:'';
+        c.innerHTML=`<div class="card" style="background:#fffbeb;border-right:4px solid var(--accent)"><p style="font-size:0.78rem;color:#92400e;margin:0">${omNote}</p></div><div class="card"><h4>🏋️ تمارين فم غير كلامية</h4>${ORAL_MOTOR_EXERCISES.map(e=>`<div class="lib-card" data-onclick="openOralMotor()" style="border-right:4px solid var(--accent)"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:1.5rem">${e.icon}</span><div><div style="font-weight:700">${e.name}</div><div style="font-size:0.75rem;color:var(--text-muted)">${e.duration}</div></div></div></div>`).join('')}</div>`;
+    }
 }
 function renderReferences(c){c.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);border-right:4px solid #8b5cf6"><p style="font-size:0.85rem;color:#5b21b6;margin:0"><i class="fa-solid fa-graduation-cap"></i> المراجع</p></div>`+SCIENTIFIC_REFERENCES.map(r=>`<div class="lib-card" style="border-right:4px solid #8b5cf6"><div class="flex justify-between mb-2"><div style="font-weight:700;font-size:0.9rem;color:#5b21b6">${r.title}</div><span style="background:#ede9fe;color:#6d28d9;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:700">${r.tag}</span></div><div style="font-size:0.8rem;color:var(--text-muted)">${r.desc}</div></div>`).join('')}
-function renderMasteryTab(c){if(kids.length===0){c.innerHTML=emptyCardHTML('fa-solid fa-child-reaching','مفيش أطفال لمتابعة الإتقان','أضف طفلاً عشان تشوف تقدمه في كل صوت ومستوى.','إضافة طفل','openModal(\'add-kid-modal\')');return}let html='';kids.forEach(kid=>{html+=`<div class="card"><h4>👦 ${escapeHTML(kid.name)}</h4>`;['س','ر','ل','ك','ب','ت'].forEach(snd=>{html+=`<div style="margin-bottom:0.75rem"><strong style="color:var(--primary)">/${snd}/</strong><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">`;HIERARCHY.forEach(lvl=>{const m=getMasteryStatus(kid.id,snd,lvl.key);const color=m.mastered?'var(--secondary)':m.count>0?'var(--accent)':'#e2e8f0';const bg=m.mastered?'#dcfce7':m.count>0?'#fef3c7':'#f1f5f9';html+=`<div style="text-align:center;padding:4px;border-radius:6px;background:${bg};border:2px solid ${color};font-size:0.65rem;font-weight:700">${lvl.icon}<br>${m.mastered?'✅':m.count+'/'+MASTERY_RULE.sessions}</div>`});html+=`</div></div>`});html+=`</div>`});c.innerHTML=html}
-function openPhonemeDetail(l){const p=PHONEME_ATLAS[l];if(!p)return;document.getElementById('phoneme-detail-content').innerHTML=`<div class="phoneme-header"><div class="phoneme-big">${l}</div><div class="phoneme-name">${p.n}</div></div><div class="card"><div class="info-row"><span class="label">العمر</span><span class="value">${p.aMin}-${p.aMax}</span></div></div><div class="card"><h4>أول</h4><div class="word-chips">${p.w1.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div><div class="card"><h4>وسط</h4><div class="word-chips">${p.w2.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div><div class="card"><h4>آخر</h4><div class="word-chips">${p.w3.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div>`;navigateTo('phoneme')}
+function renderMasteryLegend(){
+    const notes=(typeof RAFEEQ_INDEX!=='undefined'&&RAFEEQ_INDEX.LEVEL_NOTES)?RAFEEQ_INDEX.LEVEL_NOTES:[];
+    if(!notes.length) return '';
+    return '<div class="card"><h4 style="margin:0 0 8px">سلّم المستويات (من الحرف للمحادثة)</h4>'+
+        notes.map(n=>{const h=HIERARCHY.find(x=>x.key===n.key)||{};return '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:.8rem"><strong>'+(h.icon||'')+' '+(h.label||n.key)+'</strong><div style="color:var(--text-muted)">'+n.what+'</div><div style="color:var(--text-muted)">خروج المستوى: '+n.exit+'</div><div style="color:var(--text-muted)">المادة: '+n.material+'</div></div>'}).join('')+
+        '<p style="font-size:.72rem;color:var(--text-muted);margin:8px 0 0">الانتقال للمستوى اللي بعده مش تلقائي: الإتقان التدريبي + قياس تعميم بره العيادة + ثبات بعد التوقف.</p>'+
+        '<p style="font-size:.72rem;color:#92400E;margin:4px 0 0">'+(typeof MASTERY_TRIALS_NOTE!=='undefined'?MASTERY_TRIALS_NOTE:'')+'</p></div>';
+}
+function renderMasteryTab(c){if(kids.length===0){c.innerHTML=emptyCardHTML('fa-solid fa-child-reaching','مفيش أطفال لمتابعة الإتقان','أضف طفلاً عشان تشوف تقدمه في كل صوت ومستوى.','إضافة طفل','openModal(\'add-kid-modal\')');return}let html=renderMasteryLegend();kids.forEach(kid=>{html+=`<div class="card"><h4>👦 ${escapeHTML(kid.name)}</h4>`;['س','ر','ل','ك','ب','ت'].forEach(snd=>{html+=`<div style="margin-bottom:0.75rem"><strong style="color:var(--primary)">/${snd}/</strong><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">`;HIERARCHY.forEach(lvl=>{const m=getMasteryStatus(kid.id,snd,lvl.key);const color=m.mastered?'var(--secondary)':m.count>0?'var(--accent)':'#e2e8f0';const bg=m.mastered?'#dcfce7':m.count>0?'#fef3c7':'#f1f5f9';html+=`<div style="text-align:center;padding:4px;border-radius:6px;background:${bg};border:2px solid ${color};font-size:0.65rem;font-weight:700">${lvl.icon}<br>${m.mastered?'✅':m.count+'/'+MASTERY_RULE.sessions}</div>`});html+=`</div></div>`});html+=`</div>`});c.innerHTML=html}
+function openPhonemeDetail(l){const p=PHONEME_ATLAS[l];if(!p)return;document.getElementById('phoneme-detail-content').innerHTML=`<div class="phoneme-header"><div class="phoneme-big">${l}</div><div class="phoneme-name">${p.n}</div></div><div class="card"><div class="info-row"><span class="label">العمر</span><span class="value">${p.aMin}-${p.aMax}</span></div><p style="font-size:.7rem;color:var(--text-muted);margin:6px 0 0">${escapeHTML((typeof PHONEME_AGE_SOURCE!=='undefined')?PHONEME_AGE_SOURCE:'')}</p></div><div class="card"><h4>أول</h4><div class="word-chips">${p.w1.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div><div class="card"><h4>وسط</h4><div class="word-chips">${p.w2.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div><div class="card"><h4>آخر</h4><div class="word-chips">${p.w3.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div>`;navigateTo('phoneme')}
 async function playOrRecord(w){if(!w) return; const p=await playVoice(w);if(!p)openRecordModal(w)}
 
 function renderKidsList(){const h=kids.map(k=>`<div class="kid-item"><div class="kid-avatar" data-onclick="selectKidForSession('${k.id}')"><img src="${getKidAvatar(k.name)}" loading="lazy"></div><div style="flex:1" data-onclick="selectKidForSession('${k.id}')"><div style="font-size:1.05rem;font-weight:700">${escapeHTML(k.name)}</div><div style="font-size:0.8rem;color:var(--text-muted)">${k.age||0} سنوات • ${escapeHTML(k.diagnosis)||'بدون تشخيص'}</div><div style="font-size:0.75rem;color:var(--primary);font-weight:700;background:#e0f2fe;display:inline-block;padding:2px 8px;border-radius:10px">دقة: ${k.avgAccuracy||0}%</div></div><div style="display:flex;flex-direction:column;gap:4px"><button data-onclick="event.stopPropagation();openKidHistory('${k.id}')" title="السجل" style="background:#f0fdf4;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--secondary)"><i class="fa-solid fa-clock-rotate-left"></i></button><button data-onclick="event.stopPropagation();openProgressReport('${k.id}')" title="التقدم" style="background:#fef3c7;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--accent)"><i class="fa-solid fa-chart-line"></i></button><button data-onclick="event.stopPropagation();shareParentLink('${k.id}')" title="مشاركة" style="background:#f0f9ff;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--primary)"><i class="fa-solid fa-share-nodes"></i></button></div></div>`).join('');document.getElementById('kids-list-container').innerHTML=h||'<div class="text-center p-4">لا يوجد أطفال</div>'}
@@ -303,12 +327,26 @@ async function saveNewKid(){
 }
 function populateSelects(){const el = document.getElementById('session-kid-select'); if(el) el.innerHTML=kids.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')||'<option value="">لا يوجد</option>'}
 function selectKidForSession(id){const el = document.getElementById('session-kid-select'); if(el) el.value=id; navigateTo('session')}
-function shareParentLink(id){
+async function shareParentLink(id){
     if(!isProUser()){showToast('بوابة الأهل متاحة فقط في الباقة الاحترافية','info');openModal('paywall-modal');return}
     const kid=kids.find(k=>k.id===id);if(!kid)return;
-    const token=kid.parent_token||kid.id, pin=String(kid.parent_pin||'');
-    if(!token||!pin||!/^\d{6}$/.test(pin))return showToast('كود الأهل غير مكتمل — أنشئ الطفل من جديد','error');
+    const token=kid.parent_token||kid.id;
+    if(!token)return showToast('رابط الأهل غير مكتمل — أنشئ الطفل من جديد','error');
+    let pin=String(kid.parent_pin||'');
+    // بعد تفعيل ملف v42 بقى السيرفر بيحفظ hash بس، فلو الكود مش في الذاكرة بنولّد واحد جديد
+    // ونوريه مرة واحدة. الكود القديم مش قابل للاسترجاع بحكم التصميم.
+    if(!/^\d{6}$/.test(pin)&&currentUser&&currentUser.id!=='demo-user'){
+        try{
+            const {data,error}=await sb.rpc('parent_pin_reset',{p_child_id:id});
+            if(!error&&data&&/^\d{6}$/.test(String(data))){pin=String(data);kid.parent_pin=pin}
+        }catch(e){}
+    }
     const url=`${location.origin}${location.pathname}#parent-${token}`;
+    if(!/^\d{6}$/.test(pin)){
+        const onlyLink=`رابط متابعة ${stripTags(kid.name)}:\n${url}\nالكود: اطلبه من الإعدادات أو ولّد كود جديد من بوابة الأهل.`;
+        if(navigator.clipboard)navigator.clipboard.writeText(onlyLink).then(()=>showToast('تم نسخ الرابط — الكود لازم يتولّد من جديد','info'));else prompt('انسخ:',onlyLink);
+        return;
+    }
     const msg=`رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود: ${pin}`;
     if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>showToast('تم النسخ ✅','success'));else prompt('انسخ:',msg)
 }
@@ -345,15 +383,29 @@ function loadMoreVoices(){ voiceListLimit += 50; renderVoiceList(); }
 let voiceSearchTimer = null;
 function debounceRenderVoiceList() { clearTimeout(voiceSearchTimer); voiceSearchTimer = setTimeout(()=>{ voiceListLimit = 50; renderVoiceList(); }, 400); }function getCustomWords(){try{return JSON.parse(localStorage.getItem('rafeeq_custom_words')||'[]')}catch(e){return[]}}
 function saveCustomWords(w){localStorage.setItem('rafeeq_custom_words',JSON.stringify(w))}
+// نطاق كلمة الأخصائي: null = مشتركة بين كل الأطفال، أو id طفل معيّن.
+function activeBankKid(){
+    const sel=document.getElementById('session-kid-select');
+    if(sel&&sel.value)return String(sel.value);
+    try{return String(localStorage.getItem('rafeeq_active_child')||'')}catch(e){return ''}
+}
+function customWordInScope(w,kidId){
+    if(!w)return false;
+    if(!w.kid)return true; // مشتركة
+    return String(w.kid)===String(kidId||'');
+}
 function addCustomWord(){
     const t=stripTags(document.getElementById('custom-word-text').value).slice(0,40);
     const e=stripTags(document.getElementById('custom-word-emoji').value).slice(0,8)||'❓';
     const p=document.getElementById('custom-word-position').value;
+    const scopeEl=document.getElementById('custom-word-scope');
+    const kid=(scopeEl&&scopeEl.value)?String(scopeEl.value):null;
     if(!t)return showToast('أدخل الكلمة','error');
+    if((t.match(/[\u0621-\u064A]/g)||[]).length<2)return showToast('اكتب كلمة عربية من حرفين على الأقل','error');
     if(!['word_first','word_mid','word_last'].includes(p))return showToast('موضع غير صحيح','error');
     const words=getCustomWords();
-    if(words.find(w=>w.w===t))return showToast('موجودة','error');
-    words.push({w:t,e:e,p:p,custom:true});saveCustomWords(words);
+    if(words.find(w=>rafeeqNormWord(w.w)===rafeeqNormWord(t)&&String(w.kid||'')===String(kid||'')))return showToast('موجودة بالفعل','error');
+    words.push({w:t,e:e,p:p,custom:true,kid:kid});saveCustomWords(words);
     document.getElementById('custom-word-text').value='';document.getElementById('custom-word-emoji').value='';
     renderCustomWords();showToast('تمت الإضافة ✅','success')
 }
@@ -365,6 +417,12 @@ function deleteCustomWordByIndex(i){
 }
 function renderCustomWords(){
     const c=document.getElementById('custom-words-list');if(!c)return;
+    const scopeSel=document.getElementById('custom-word-scope');
+    if(scopeSel){
+        const cur=scopeSel.value;
+        scopeSel.innerHTML='<option value="">مشتركة بين كل الأطفال</option>'+(kids||[]).map(k=>`<option value="${escapeHTML(String(k.id))}">لـ ${escapeHTML(String(k.name||''))} بس</option>`).join('');
+        scopeSel.value=cur||'';
+    }
     const words=getCustomWords().filter(w=>w&&typeof w.w==='string');
     c.textContent='';
     if(words.length===0){c.innerHTML='<div class="card text-center" style="color:var(--text-muted);padding:1.4rem"><i class="fa-solid fa-pen-to-square" style="font-size:1.6rem;display:block;margin-bottom:.5rem;opacity:.5"></i><p style="margin:0 0 .2rem;font-weight:800;color:var(--text)">لا توجد كلمات مخصصة</p><p style="margin:0;font-size:.82rem">اكتب الكلمة فوق واختار موضع الحرف واضغط إضافة.</p></div>';return}
@@ -377,7 +435,10 @@ function renderCustomWords(){
       const word=document.createElement('div');word.style.fontWeight='700';word.textContent=w.w.slice(0,40);
       const pos=document.createElement('div');pos.style.cssText='font-size:0.7rem;color:var(--text-muted)';
       pos.textContent=String(HIERARCHY.find(h=>h.key===w.p)?.label||w.p||'').slice(0,60);
-      body.append(word,pos);right.append(emoji,body);
+      const scope=document.createElement('div');scope.style.cssText='font-size:0.66rem;color:var(--primary)';
+      const kidName=w.kid?((kids||[]).filter(k=>String(k.id)===String(w.kid))[0]||{}).name:null;
+      scope.textContent=w.kid?('لـ '+(kidName||'طفل محدّد')):'مشتركة بين كل الأطفال';
+      body.append(word,pos,scope);right.append(emoji,body);
       const btn=document.createElement('button');btn.type='button';btn.className='btn btn-sm btn-outline';
       btn.style.cssText='color:var(--danger);padding:6px 10px';btn.dataset.idx=String(i);
       btn.innerHTML='<i class="fa-solid fa-trash"></i>';
@@ -385,7 +446,11 @@ function renderCustomWords(){
       card.append(right,btn);c.appendChild(card);
     });
 }
-function getCustomWordsForSound(snd,lvl){return getCustomWords().filter(w=>w.p===lvl&&w.w.includes(snd))}
+// مطابقة الصوت بنفس تطبيع الحروف (أ/إ/آ = ء، ى = ي، ة = ه) عشان الكلمات المخصّصة تظهر صح.
+function rafeeqNormWord(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'')}
+function rafeeqSoundVariants(snd){if(snd==='ء')return ['ء','أ','إ','آ','ؤ','ئ','ا'];if(snd==='هـ')return ['ه'];if(snd==='ي')return ['ي','ى'];return [snd]}
+function wordHasSound(word,snd){const w=rafeeqNormWord(word),vs=rafeeqSoundVariants(snd);for(let i=0;i<w.length;i++){if(vs.indexOf(w[i])!==-1)return true}return false}
+function getCustomWordsForSound(snd,lvl){const kid=activeBankKid();return getCustomWords().filter(w=>w.p===lvl&&wordHasSound(w.w,snd)&&customWordInScope(w,kid))}
 
 function selectPlan(t,p,el){selectedPlanType=t;selectedPlanPrice=p;document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));if(el)el.classList.add('selected');const btn = document.getElementById('btn-pay-now'); if(btn) btn.innerHTML=`<i class="fa-solid fa-cloud-arrow-up"></i> رفع (${p} ج)`}
 const RECEIPT_TYPES=Object.freeze(['image/jpeg','image/png','image/webp']);
@@ -1610,7 +1675,7 @@ function onAISAssent(value){
     updateAISLive();
 }
 function onAISChildChange(){aisState.answers=aisBlankAnswers();aisState.settings.clear();aisState.informants.clear();aisState.assent=null;document.querySelectorAll('#ais-settings input[type=checkbox]').forEach(i=>i.checked=false);document.querySelectorAll('#ais-informants input[type=checkbox]').forEach(i=>i.checked=false);document.querySelectorAll('input[name=ais_assent]').forEach(i=>i.checked=false);document.querySelectorAll('#ais-form input[type=radio]').forEach(i=>i.checked=false);AIS.DOMAINS.forEach(d=>d.items.forEach(k=>{const el=document.getElementById('ais-'+k+'-state');if(el)el.textContent='غير مقيس'}));onAISAssent(null);loadAIS()}
-function updateAISLive(){if(typeof AIS==='undefined')return;const sc=document.getElementById('ais-live-score');if(aisState.assent===false){if(sc)sc.textContent='غير مقيس';const c=document.getElementById('ais-live-count');if(c)c.textContent='0/12';return}const s=AIS.calculate(aisState.answers);if(sc)sc.textContent=(typeof s.overall==='number')?s.overall.toFixed(2)+' / 3':'—';const c=document.getElementById('ais-live-count');if(c)c.textContent=s.rated_count+'/12'}
+function updateAISLive(){if(typeof AIS==='undefined')return;const total=Object.keys(AIS.ITEMS).length;const sc=document.getElementById('ais-live-score');if(aisState.assent===false){if(sc)sc.textContent='غير مقيس';const c=document.getElementById('ais-live-count');if(c)c.textContent='0/'+total;return}const s=AIS.calculate(aisState.answers);if(sc)sc.textContent=(typeof s.overall==='number')?s.overall.toFixed(2)+' / 3':'—';const c=document.getElementById('ais-live-count');if(c)c.textContent=s.rated_count+'/'+total;const m=document.getElementById('ais-live-method');if(m)m.textContent=(typeof AIS.METHOD==='string')?AIS.METHOD:''}
 
 function renderAISForm(){
     if(typeof AIS==='undefined'){showBootError('AIS غير محمّل — تأكد من ais.js');return}
@@ -1636,7 +1701,7 @@ function renderAISForm(){
     updateAISPeriodLabel();
     const form=document.getElementById('ais-form');
     if(form && !form.dataset.ready){
-        const live=`<div class="card" style="background:#F0FDFA;border-right:4px solid var(--primary);margin-bottom:0.8rem"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.75rem;color:var(--text-muted)">المؤشر الحالي (للعرض)</div><div id="ais-live-score" style="font-size:1.4rem;font-weight:800;color:var(--primary)">—</div></div><div style="font-size:0.8rem;font-weight:700">المقيس: <span id="ais-live-count">0/12</span></div></div></div>`;
+        const live=`<div class="card" style="background:#F0FDFA;border-right:4px solid var(--primary);margin-bottom:0.8rem"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.75rem;color:var(--text-muted)">المؤشر الحالي (للعرض)</div><div id="ais-live-score" style="font-size:1.4rem;font-weight:800;color:var(--primary)">—</div></div><div style="font-size:0.8rem;font-weight:700">المقيس: <span id="ais-live-count">0/12</span></div></div><p id="ais-live-method" style="font-size:0.7rem;color:var(--text-muted);margin:8px 0 0;line-height:1.7">${(typeof AIS.METHOD==='string')?AIS.METHOD:''}</p></div>`;
         const cards=AIS.DOMAINS.map(d=>`<div class="card" style="margin-bottom:0.8rem"><h4 style="margin:0 0 6px;font-size:1rem">${d.icon} ${d.label}</h4>${d.items.map(k=>`<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px"><div style="font-size:0.85rem;font-weight:700">${AIS.ITEMS[k]}</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${AIS.ANCHORS.map(a=>`<label style="font-size:0.72rem;background:#f1f5f9;padding:4px 7px;border-radius:8px;cursor:pointer"><input type="radio" name="ais_${k}" data-onchange="onAISRating('${k}',${a.value})"> ${a.value}</label>`).join('')}<label style="font-size:0.72rem;background:#fef3c7;color:#92400e;padding:4px 7px;border-radius:8px;cursor:pointer"><input type="radio" name="ais_${k}" data-onchange="onAISRating('${k}','skip')"> غير مقيس</label></div><div id="ais-${k}-state" style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">غير مقيس</div></div>`).join('')}</div>`).join('');
         form.innerHTML=live+cards;
         form.dataset.ready='1';
@@ -1701,7 +1766,11 @@ async function saveAIS(){
     if(!start||!end)return showToast('حدد فترة القياس','error');
     if(end<start)return showToast('تاريخ النهاية قبل البداية','error');
     const status=declined?'declined':(rated===12?'complete':'partial');
-    const payload={p_child_id:childId,p_period_start:start,p_period_end:end,p_answers:answers,p_informants:informants,p_settings:settings,p_status:status,p_evidence:{assent:!declined}};
+    // ✅ نسخة من نص البنود والمجالات وقت القياس: أي نسخة متخزنة على السيرفر ما تتناقضش مع الشاشة.
+    const itemsSnapshot={};Object.keys(AIS.ITEMS).forEach(k=>itemsSnapshot[k]=AIS.ITEMS[k]);
+    const payload={p_child_id:childId,p_period_start:start,p_period_end:end,p_answers:answers,p_informants:informants,p_settings:settings,p_status:status,
+        p_evidence:{assent:!declined,items:itemsSnapshot,items_version:'v42',method:(typeof AIS.METHOD==='string'?AIS.METHOD:''),
+            domains:AIS.DOMAINS.map(d=>({key:d.key,label:d.label,items:d.items}))}};
     if(currentUser&&currentUser.id==='demo-user'){
         let rows=[];try{rows=JSON.parse(localStorage.getItem('rafeeq_demo_ais')||'[]')}catch(e){}
         rows.unshift(Object.assign({id:'demo-'+Date.now(),child_id:childId,period_start:start,period_end:end,status:status,assent:!declined,scores:AIS.calculate(declined?{}:answers),created_at:new Date().toISOString()},payload));

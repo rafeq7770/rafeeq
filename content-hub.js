@@ -12,15 +12,35 @@
 
   var FILES = [
     { id: 'book',     icon: '📖', title: 'كتاب رفيق في التخاطب',    desc: 'من أول تشخيص لتسليم التقرير — أمثلة حوارية واقعية.' },
-    { id: 'words',    icon: '🗣️', title: '351 كلمة مصورة',          desc: 'حسب موضع الحرف + كلمات يومية، جاهزة للجلسة.' },
-    { id: 'pairs',    icon: '🔊', title: '21 مجموعة تمييز سمعي',    desc: '68 زوجاً لتدريب التمييز السمعي.' },
-    { id: 'scenarios',icon: '🌅', title: '16 سيناريو جلسة',         desc: 'روتين يومي مع تلميح سريري لكل خطوة.' },
-    { id: 'stories',  icon: '📚', title: '10 قصص تفاعلية',          desc: 'جمل قصيرة + أسئلة فهم بعد كل قصة.' },
+    { id: 'words',    icon: '🗣️', title: 'بنك الكلمات',             desc: 'حسب موضع الحرف + كلمات يومية، جاهزة للجلسة.' },
+    { id: 'pairs',    icon: '🔊', title: 'مجموعات التمييز السمعي',  desc: 'أزواج دنيا للتمييز السمعي.' },
+    { id: 'scenarios',icon: '🌅', title: 'سيناريوهات جلسة',         desc: 'روتين يومي بمفرداته.' },
+    { id: 'stories',  icon: '📚', title: 'قصص تفاعلية',             desc: 'جمل قصيرة + أصوات كل قصة + سؤال فهم على كل جملة.' },
     { id: 'soap',     icon: '📝', title: 'تقرير SOAP — أمثلة كاملة', desc: 'مثالان حقيقيان (نطق ولغة) للاقتباس.' },
     { id: 'assessment',icon:'📋', title: '50 سؤال ملاحظة أولية',    desc: 'قائمة غير معيارية في 5 مجالات — ليست تشخيصاً.' },
     { id: 'icf',      icon: '🎯', title: 'إطار ICF (WHO)',           desc: 'شرح مبسط + 3 حالات تطبيقية.' },
     { id: 'parent_guide', icon: '🏠', title: 'دليل تدريب الأهل',    desc: 'خطة أسبوعية، أخطاء شائعة، وأسئلة الأمهات.' }
   ];
+
+  // أعداد الملفات بتتحسب من البيانات نفسها بدل ما تتكتب بالإيد وتقدم.
+  (function () {
+    try {
+      var wc = 0, dc = 0;
+      Object.keys(typeof DEFAULT_WORDS !== 'undefined' ? DEFAULT_WORDS : {}).forEach(function (k) { wc += (DEFAULT_WORDS[k] || []).length; });
+      Object.keys(typeof DAILY_WORDS !== 'undefined' ? DAILY_WORDS : {}).forEach(function (k) { dc += (DAILY_WORDS[k] || []).length; });
+      var groups = Object.keys(typeof MINIMAL_PAIRS !== 'undefined' ? MINIMAL_PAIRS : {}).length;
+      var pairs = 0;
+      Object.keys(typeof MINIMAL_PAIRS !== 'undefined' ? MINIMAL_PAIRS : {}).forEach(function (k) { pairs += (MINIMAL_PAIRS[k].pairs || []).length; });
+      var sc = Object.keys(typeof SCENARIOS !== 'undefined' ? SCENARIOS : {}).length;
+      var st = Object.keys(typeof INTERACTIVE_STORIES !== 'undefined' ? INTERACTIVE_STORIES : {}).length;
+      FILES.forEach(function (f) {
+        if (f.id === 'words') { f.title = wc + ' كلمة أساسية + ' + dc + ' يومية'; f.desc = 'حسب موضع الحرف + كلمات يومية، جاهزة للجلسة.'; }
+        if (f.id === 'pairs') { f.title = groups + ' مجموعة تمييز سمعي'; f.desc = pairs + ' زوجاً دنيًا، كل مجموعة مربوطة بالصوت المستهدف والبديل.'; }
+        if (f.id === 'scenarios') { f.title = sc + ' سيناريو جلسة'; }
+        if (f.id === 'stories') { f.title = st + ' قصص تفاعلية'; }
+      });
+    } catch (e) {}
+  })();
 
   /* ---------------- renderers ---------------- */
   function renderBook() {
@@ -32,7 +52,12 @@
   }
   function chips(list) {
     return '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' +
-      list.map(function (w) { return '<span style="background:#f0fdfa;color:#0F766E;padding:4px 9px;border-radius:9px;font-weight:700">' + E(w.e || '') + ' ' + E(w.w || w) + '</span>'; }).join('') + '</div>';
+      list.map(function (w) {
+        var word = (w && w.w) ? w.w : w;
+        var photo = (typeof wordPhotoFor === 'function') ? wordPhotoFor(word) : null;
+        if (photo) return '<span class="word-chip-photo"><img src="' + E(photo) + '" alt="' + E(word) + '" loading="lazy" decoding="async" width="78" height="78"><b>' + E(word) + '</b></span>';
+        return '<span style="background:#f0fdfa;color:#0F766E;padding:4px 9px;border-radius:9px;font-weight:700">' + E((w && w.e) || '') + ' ' + E(word) + '</span>';
+      }).join('') + '</div>';
   }
   function renderWords() {
     var html = '<p>الكلمات مقسّمة حسب <strong>موضع الحرف</strong>. استخدمها كبطاقات أو مرجع سريع في الجلسة.</p>';
@@ -55,32 +80,39 @@
     var pairs = (typeof MINIMAL_PAIRS !== 'undefined') ? MINIMAL_PAIRS : {};
     Object.keys(pairs).forEach(function (k) {
       var p = pairs[k];
-      html += '<h3 style="color:#0F766E">' + (p.icon || '') + ' ' + E(p.name || k) + '</h3>' +
-        '<table style="width:100%;border-collapse:collapse;margin-bottom:14px"><thead><tr><th>✅ /' + E(p.target || '') + '/</th><th>❌ البديل</th></tr></thead><tbody>';
+      html += '<h3 style="color:#0F766E">' + (p.icon || '') + ' ' + E(p.name || k) + ' <span style="font-size:.75rem;color:var(--text-muted);font-weight:600">(' + (p.pairs || []).length + ' زوج)</span></h3>' +
+        (p.note ? '<p style="font-size:.78rem;color:#92400E;background:#fffbeb;padding:8px;border-radius:8px">' + E(p.note) + '</p>' : '') +
+        (p.dialect === 'egyptian' ? '<p style="font-size:.75rem;color:var(--text-muted)">أزواج لهجة مصرية.</p>' : '') +
+        '<table style="width:100%;border-collapse:collapse;margin-bottom:6px"><thead><tr><th>✅ /' + E(p.target || '') + '/</th><th>❌ /' + E((p.a && p.b) ? (p.a === p.target ? p.b : p.a) : '') + '/</th></tr></thead><tbody>';
       (p.pairs || []).forEach(function (x) {
         html += '<tr><td style="padding:6px;border-bottom:1px solid #e2e8f0">' + E(x.target.e || '') + ' <strong>' + E(x.target.w || '') + '</strong></td>' +
           '<td style="padding:6px;border-bottom:1px solid #e2e8f0">' + E(x.distractor.e || '') + ' ' + E(x.distractor.w || '') + '</td></tr>';
       });
-      html += '</tbody></table>';
+      html += '</tbody></table>' +
+        '<button class="btn btn-outline btn-sm" style="margin-bottom:14px" data-onclick="r40StartMinimalPair(\'' + E(k) + '\')"><i class="fa-solid fa-play"></i> ابدأ جلسة على المجموعة دي</button>';
     });
     return html;
   }
   function renderScenarios() {
     var sc = (typeof SCENARIOS !== 'undefined') ? SCENARIOS : {};
-    return '<p>16 سيناريو جاهز. كل خطوة ليها تلميح سريري.</p>' + Object.keys(sc).map(function (k) {
+    return '<p>' + Object.keys(sc).length + ' سيناريو. كل خطوة ليها تلميحها: السؤال + أول مقطع من الكلمة.</p>' + Object.keys(sc).map(function (k) {
       var s = sc[k];
-      return '<h3 style="color:#0F766E">' + (s.icon || '') + ' ' + E(s.name || k) + '</h3><ol>' +
+      return '<h3 style="color:#0F766E">' + (s.icon || '') + ' ' + E(s.name || k) + '</h3>' +
+        (s.ask ? '<p style="font-size:.8rem;color:#0F766E">❓ ' + E(s.ask) + '</p>' : '') + '<ol>' +
         (s.steps || []).map(function (x) { return '<li style="margin-bottom:7px"><strong>' + E(x.w || '') + '</strong> ' + E(x.e || '') +
-          '<br><span style="font-size:0.8rem;color:#64748B">💡 اسأل سؤال مفتوح، ولو ماردش قدّم تلميحاً لفظياً.</span></li>'; }).join('') + '</ol>';
+          '<br><span style="font-size:0.8rem;color:#64748B">💡 ' + E(x.hint || '') + '</span></li>'; }).join('') + '</ol>';
     }).join('');
   }
   function renderStories() {
     var st = (typeof INTERACTIVE_STORIES !== 'undefined') ? INTERACTIVE_STORIES : {};
-    return '<p>اقرأ الجملة، سجّل الطفل وهو يقول الكلمة، واسأله سؤال فهم بسيط.</p>' + Object.keys(st).map(function (k) {
+    return '<p>اقرأ الجملة، سجّل الطفل وهو يقول الكلمة، واسأله سؤال الفهم المكتوب تحتها.</p>' + Object.keys(st).map(function (k) {
       var s = st[k];
-      return '<h2 style="color:#0F766E">' + (s.icon || '') + ' ' + E(s.title || k) + '</h2><p><em>الصوت المستهدف: /' + E(s.targetSound || '') + '/</em></p><ol>' +
+      var snds = (s.sounds && s.sounds.length) ? s.sounds : (s.targetSound ? [s.targetSound] : []);
+      return '<h2 style="color:#0F766E">' + (s.icon || '') + ' ' + E(s.title || k) + '</h2>' +
+        '<p style="font-size:.8rem"><em>أصوات القصة: ' + snds.map(function (x) { return '/' + E(x) + '/'; }).join(' ') + '</em></p>' +
+        '<p style="font-size:.75rem;color:var(--text-muted)">قصة روتين: الكلمات مش محمّلة على صوت واحد. استخدمها للغة والتعميم، ولو محتاج مادة محمّلة على صوت استخدم أطلس الصوت.</p><ol>' +
         (s.steps || []).map(function (x) { return '<li style="margin-bottom:7px">' + E(x.sentence || '') + ' <strong>' + E(x.emoji || '') + '</strong>' +
-          '<br><span style="font-size:0.8rem;color:#64748B">💡 سؤال فهم: إيه اللي حصل؟ / فين كان؟</span></li>'; }).join('') + '</ol>';
+          '<br><span style="font-size:0.8rem;color:#0369a1">❓ ' + E(x.q || '') + '</span></li>'; }).join('') + '</ol>';
     }).join('');
   }
   function renderSOAP() {
@@ -88,8 +120,8 @@
       '<h2>📌 مثال 1: SOAP نطق /س/</h2><div style="background:#F8FAFC;padding:14px;border-right:4px solid #0F766E;border-radius:8px;line-height:1.9">' +
       '<p><strong>S:</strong> أحمد (5 سنوات). الأم تشتكي إنه بيستبدل /س/ بـ /ش/ (بيقول "شمس" بدل "سمس"). متعاون لكنه بيتكسف لما يلاقي صعوبة.</p>' +
       '<p><strong>O:</strong> تدريب /س/ في أول الكلمة بـ Van Riper. 20 محاولة: مستقل 16 (80%)، تلميح لفظي 3 (15%)، تلميح بصري 1 (5%). الخطأ السائد: إبدال.</p>' +
-      '<p><strong>A:</strong> دقة 80% — إتقان مبدئي في أول الكلمة. النمط يشير لصعوبة تمييز سمعي بين /س/ و/ش/.</p>' +
-      '<p><strong>P:</strong> الاستمرار في نفس المستوى جلستين لتثبيت الإتقان + تمارين Minimal Pairs. واجب: 10 دقائق يومياً على "سيف، سمكة، سكر".</p></div>' +
+      '<p><strong>A:</strong> نسبة نجاح مرجّحة 80% في أول الكلمة. جلسة واحدة مش إتقان: الإتقان في رفيق = جلستان مستقلتان في يومين بنسبة ≥80%. النمط يشير لاحتمال صعوبة تمييز سمعي بين /س/ و/ش/، ويحتاج تأكيد بعيّنة تانية.</p>' +
+      '<p><strong>P:</strong> جلسة تانية على نفس المستوى في يوم مختلف لقياس الثبات + تمييز سمعي بأزواج /س/ و/ش/. واجب: 10 دقايق يومياً على "سيف، سمكة، سكر" مقسّمة على 3 مرات قصيرة.</p></div>' +
       '<h2>📌 مثال 2: SOAP لغة (فواكه)</h2><div style="background:#F8FAFC;padding:14px;border-right:4px solid #8B5CF6;border-radius:8px;line-height:1.9">' +
       '<p><strong>S:</strong> يوسف (4 سنوات). الأهل لاحظوا حصيلة لغوية أقل من أقرانه وبيستخدم الإشارة بدل الكلام.</p>' +
       '<p><strong>O:</strong> فئة الفواكه (8 مفردات): 6 إجابات صحيحة، إشارتان بدون نطق، لا جمل — كلمات مفردة فقط.</p>' +
