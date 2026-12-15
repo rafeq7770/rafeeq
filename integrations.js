@@ -589,8 +589,10 @@
     el('rep-kid-info').innerText = (r.kid.name || '—') + (r.kid.age ? ' (' + r.kid.age + ' سنوات)' : '');
     var u = userObj();
     el('rep-therapist').innerText = (u && u.user_metadata && u.user_metadata.name) || (profileObj() && profileObj().name) || 'الأخصائي';
-    el('rep-duration').innerText = r.dur > 0 ? Math.floor(r.dur / 60) + ' د ' + (r.dur % 60) + ' ث (' + (typeof attemptsAr === 'function' ? attemptsAr(r.total) : r.total + ' محاولة') + ')' : (typeof attemptsAr === 'function' ? attemptsAr(r.total) : r.total + ' محاولة') + ' (المدة غير متاحة)';
-    el('rep-tasks').innerText = '1';
+    // كارت المدة = المدة بس. عدد المحاولات مكانه جدول O، مش هنا.
+    el('rep-duration').innerText = r.dur > 0 ? Math.floor(r.dur / 60) + ' د ' + (r.dur % 60) + ' ث' : 'غير متاحة';
+    // مفيش عندنا عدد أنشطة مسجّل في صف الجلسة — منخترعش رقم.
+    el('rep-tasks').innerText = (s && (s.activities_count || s.activities)) ? String(s.activities_count || s.activities) : '—';
     el('rep-s').innerHTML = r.S;
     el('rep-o').innerHTML = r.O;
     el('rep-a').innerHTML = r.A;
@@ -603,6 +605,8 @@
     if (rev && !rev.value) {
       try {
         var _d=new Date();var _M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var _h=_d.getHours();var _ap=_h>=12?'م':'ص';var _h12=_h%12||12;var _mi=('0'+_d.getMinutes()).slice(-2);rev.value=_d.getDate()+' '+_M[_d.getMonth()]+' '+_d.getFullYear()+'، '+_h12+':'+_mi+' '+_ap;
+        // الوقت اللي بيتطبع في التقرير لازم بنفس شكل أرقام الورقة (عربي-هندي)
+        if (typeof toArabicDigits === 'function') rev.value = toArabicDigits(rev.value);
       } catch (e) {}
     }
   }

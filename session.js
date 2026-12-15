@@ -631,8 +631,9 @@ async function finishSession(){
         document.getElementById('rep-date').innerText = today;
         document.getElementById('rep-kid-info').innerText = `${kn} (${kidAge})`;
         document.getElementById('rep-therapist').innerText = therapistName;
-        document.getElementById('rep-duration').innerText = duration>0?`${Math.floor(duration/60)} د ${duration%60} ث (${total} محاولة)`:`${total} محاولة (المدة غير متاحة)`;
-        document.getElementById('rep-tasks').innerText = 1;
+        // كارت المدة = المدة بس (عدد المحاولات مكانه جدول O)
+        document.getElementById('rep-duration').innerText = duration>0?`${Math.floor(duration/60)} د ${duration%60} ث`:'غير متاحة';
+        document.getElementById('rep-tasks').innerText = '—'; // مفيش عدد أنشطة مسجّل — منخترعش رقم
         
         // S = اللي اتقال/اتلاحظ، مش استنتاج من نسبة الدقة.
         const goalText = kid && kid.current_goal ? kid.current_goal : 'غير مسجّل';
