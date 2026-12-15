@@ -549,6 +549,8 @@
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>توزيع التلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(promptsText) + '</td></tr>' +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>أنواع الأخطاء:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(errText) + '</td></tr>' +
       '</table>';
+    // أرقام القسم كله عربية-هندية (المسودة والجدول) — الجدول بيتولّد آلياً فمفيش خطر على نص المستخدم.
+    if (typeof toArabicDigits === 'function') O = toArabicDigits(O);
     var minT = (typeof MASTERY_RULE !== 'undefined' && MASTERY_RULE.minTrials) ? MASTERY_RULE.minTrials : 10;
     var shortNote = total < minT
       ? '<p style="margin-bottom:8px;color:#92400E"><strong>ملاحظة:</strong> الجلسة ' + total + ' محاولة بس، والحد الأدنى لدليل الإتقان ' + minT + ' محاولات. الجلسة مسجّلة، بس <strong>مش هتتحسب في الإتقان</strong> — محتاجة جلسة تانية.</p>'
