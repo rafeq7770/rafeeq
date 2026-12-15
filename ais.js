@@ -117,9 +117,20 @@
     var a = assessment || {};
     var declined = isDeclined(a);
     var s = declined ? calculate({}) : (a.scores || calculate(a.answers));
+    var _statusMap = { draft: 'مسودة', partial: 'جزئي', complete: 'مكتمل', completed: 'مكتمل', locked: 'مقفول', signed: 'معتمد', declined: 'غير مقيس' };
+    var _rawStatus = a.status || (declined ? 'declined' : 'complete');
+    function _d(iso) {
+      if (!iso) return '';
+      var x = new Date(iso); if (isNaN(x.getTime())) return String(iso);
+      var M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      var out = x.getDate() + ' ' + M[x.getMonth()] + ' ' + x.getFullYear();
+      return (typeof toArabicDigits === 'function') ? toArabicDigits(out) : out;
+    }
+    var _p1 = _d(a.period_start), _p2 = _d(a.period_end);
     return {
-      period: (a.period_start || '') + (a.period_end ? ' → ' + a.period_end : ''),
-      status: a.status || (declined ? 'declined' : 'complete'),
+      period: _p1 + (_p2 ? ' → ' + _p2 : ''),
+      status: _statusMap[String(_rawStatus).toLowerCase()] || 'مسودة',
+      statusRaw: _rawStatus,
       declined: declined,
       domains: DOMAINS.map(function (d) {
         return { key: d.key, label: d.label, icon: d.icon, score: declined ? null : s[d.key], measured: !declined && typeof s[d.key] === 'number' };

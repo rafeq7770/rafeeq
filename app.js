@@ -1364,8 +1364,20 @@ function num2(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function
 function fmtDay(iso){
     if(!iso) return '—';
     var d=new Date(iso); if(isNaN(d.getTime())) return String(iso);
-    try{ return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return String(iso); }
+    try{ return (typeof toArabicDigits==='function')?toArabicDigits(formatArDate(d)):formatArDate(d); }catch(e){ return String(iso); }
 }
+// المؤشر الكلي بيتكتب عربي-هندي زي باقي الشاشة
+// منتقي التاريخ في المتصفح بيعرض أرقام لاتينية مهما عملنا — فبنكتب التاريخ المختار تحته بالعربي
+function aisPeriodEcho(){
+    try{
+        [['ais-period-start','ais-period-start-ar'],['ais-period-end','ais-period-end-ar']].forEach(function(pair){
+            var inp=document.getElementById(pair[0]), out=document.getElementById(pair[1]);
+            if(!inp||!out)return;
+            out.textContent = inp.value ? fmtDay(inp.value) : '';
+        });
+    }catch(e){}
+}
+function aisIndexAr(v){ return (typeof v==='number'&&isFinite(v)) ? (typeof toArabicDigits==='function'?toArabicDigits(v.toFixed(2)):v.toFixed(2)) + ' / ٣' : 'غير مقيس' }
 function aisStatusLabel(st){
     return ({draft:'مسودة',partial:'جزئي',complete:'مكتمل',completed:'مكتمل',locked:'مقفول',signed:'معتمد'})[String(st||'').toLowerCase()]||'مسودة';
 }
@@ -1545,7 +1557,7 @@ function renderParentAISRows(box,rows){
         const v=AIS.formatForParent(rows[0],rows);
         const domains=v.domains.map(d=>`<div style="background:#fff;padding:6px;border-radius:8px;font-size:0.75rem">${d.icon} ${escapeHTML(d.label)}: <b>${d.measured?d.score.toFixed(2):'غير مقيس'}</b></div>`).join('');
         const statusBadge=v.declined?'🚫 غير مقيس (رفض الطفل)':(v.status==='partial'?'◐ جزئي':'✅ مكتمل');
-        const history=rows.slice(0,3).map(r=>{const rv=AIS.formatForParent(r,rows);return`<div style="font-size:0.72rem;color:var(--text-muted);padding:4px 0;border-top:1px solid var(--border)">${escapeHTML(fmtDay(r.period_start))} → ${escapeHTML(fmtDay(r.period_end))} • ${rv.declined?'غير مقيس':(typeof rv.overall==='number'?rv.overall.toFixed(2)+' / 3':'—')}</div>`}).join('');
+        const history=rows.slice(0,3).map(r=>{const rv=AIS.formatForParent(r,rows);return`<div style="font-size:0.72rem;color:var(--text-muted);padding:4px 0;border-top:1px solid var(--border)">${escapeHTML(fmtDay(r.period_start))} → ${escapeHTML(fmtDay(r.period_end))} • ${rv.declined?'غير مقيس':(typeof rv.overall==='number'?aisIndexAr(rv.overall):'—')}</div>`}).join('');
         box.innerHTML=`<div style="background:#f0fdfa;border-right:3px solid var(--primary);padding:8px;border-radius:8px;margin-bottom:8px">
             <div style="font-size:0.72rem;color:var(--text-muted)">${escapeHTML(v.period)}</div>
             <div style="font-weight:800;color:var(--primary);margin:2px 0">${statusBadge}</div>
@@ -1944,7 +1956,7 @@ function renderAISHistory(rows){
         const s=r.scores||AIS.calculate(r.answers);
         const doms=AIS.DOMAINS.map(d=>{const v=s[d.key];return `<div style="background:#f8fafc;padding:6px;border-radius:8px;font-size:0.75rem">${d.icon} ${d.label}: <b>${typeof v==='number'?v.toFixed(2):'غير مقيس'}</b></div>`}).join('');
         const declined=AIS.isDeclined(r);
-        return `<div class="card" style="margin-bottom:8px"><div style="font-size:0.75rem;color:var(--text-muted)">${escapeHTML(fmtDay(r.period_start))} → ${escapeHTML(fmtDay(r.period_end))} • ${escapeHTML(aisStatusLabel(r.status))}${declined?' • 🚫 رفض/غير مقيس':''}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${doms}</div><div style="margin-top:6px;font-weight:800;color:var(--primary);font-size:0.9rem">المؤشر: ${typeof s.overall==='number'?s.overall.toFixed(2)+' / 3':'غير مقيس'}</div>${declined?'<div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px">ما اعتبرناش الرفض صفر، وما أدخلناش القياس في الاتجاه.</div>':''}</div>`;
+        return `<div class="card" style="margin-bottom:8px"><div style="font-size:0.75rem;color:var(--text-muted)">${escapeHTML(fmtDay(r.period_start))} → ${escapeHTML(fmtDay(r.period_end))} • ${escapeHTML(aisStatusLabel(r.status))}${declined?' • 🚫 رفض/غير مقيس':''}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${doms}</div><div style="margin-top:6px;font-weight:800;color:var(--primary);font-size:0.9rem">المؤشر: ${aisIndexAr(s.overall)}</div>${declined?'<div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px">ما اعتبرناش الرفض صفر، وما أدخلناش القياس في الاتجاه.</div>':''}</div>`;
     }).join('');
     box.innerHTML=`<div class="card" style="background:#fffbeb;border-right:4px solid var(--accent);margin-bottom:0.8rem;font-weight:700;font-size:0.85rem">${escapeHTML(trend)}</div><h3 style="font-size:1rem;margin:12px 0 6px">السجل</h3>${cards}`;
 }
@@ -1990,7 +2002,7 @@ async function exportAISReport(){
     const child=document.getElementById('ais-child-select')?.selectedOptions[0]?.textContent||'—';
     const latest=rows[0],v=AIS.formatForParent(latest,rows);
     const doms=v.domains.map(d=>`<tr><td style="padding:6px;border-bottom:1px solid #e2e8f0">${d.icon} ${escapeHTML(d.label)}</td><td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:left;font-weight:800">${d.measured?d.score.toFixed(2)+' / 3':'غير مقيس'}</td></tr>`).join('');
-    const hist=rows.slice(0,6).map(r=>{const rv=AIS.formatForParent(r,rows);return`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:0.8rem"><span>${escapeHTML(String(r.period_start||''))} → ${escapeHTML(String(r.period_end||''))}</span><span>${rv.declined?'غير مقيس':(typeof rv.overall==='number'?rv.overall.toFixed(2):'—')}</span></div>`}).join('');
+    const hist=rows.slice(0,6).map(r=>{const rv=AIS.formatForParent(r,rows);return`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:0.8rem"><span>${escapeHTML(fmtDay(r.period_start))} → ${escapeHTML(fmtDay(r.period_end))}</span><span>${rv.declined?'غير مقيس':(typeof rv.overall==='number'?aisIndexAr(rv.overall):'—')}</span></div>`}).join('');
     const infos=(AIS.INFORMANTS.filter(i=>latest.informants&&latest.informants[i.key]).map(i=>i.label).join('، '))||'—';
     const sets=(AIS.SETTINGS.filter(s=>(latest.settings||[]).includes(s.key)).map(s=>s.label).join('، '))||'—';
     const div=document.createElement('div');

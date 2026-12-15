@@ -869,8 +869,8 @@
                 <div class="card" style="margin-bottom:1rem">
                     <div class="input-group"><label class="input-label">الطفل</label><select id="ais-child-select" class="form-control"></select></div>
                     <div style="display:flex;gap:8px">
-                        <div class="input-group" style="flex:1"><label class="input-label">من</label><input type="date" id="ais-period-start" class="form-control"></div>
-                        <div class="input-group" style="flex:1"><label class="input-label">إلى</label><input type="date" id="ais-period-end" class="form-control"></div>
+                        <div class="input-group" style="flex:1"><label class="input-label">من</label><input type="date" id="ais-period-start" class="form-control" data-onchange="aisPeriodEcho()"><div id="ais-period-start-ar" style="font-size:.72rem;color:var(--text-muted);margin-top:3px"></div></div>
+                        <div class="input-group" style="flex:1"><label class="input-label">إلى</label><input type="date" id="ais-period-end" class="form-control" data-onchange="aisPeriodEcho()"><div id="ais-period-end-ar" style="font-size:.72rem;color:var(--text-muted);margin-top:3px"></div></div>
                     </div>
                     <div id="ais-period-label" style="font-size:0.75rem;color:var(--text-muted);font-weight:700;margin-top:-4px"></div>
                     <div class="input-group"><label class="input-label">السياقات (البيت + سياق خارجي)</label><div id="ais-settings" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
