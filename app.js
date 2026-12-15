@@ -337,25 +337,33 @@ function selectKidForSession(id){const el = document.getElementById('session-kid
 async function shareParentLink(id){
     if(!isProUser()){showToast('بوابة الأهل متاحة فقط في الباقة الاحترافية','info');openModal('paywall-modal');return}
     const kid=kids.find(k=>k.id===id);if(!kid)return;
-    const token=kid.parent_token||kid.id;
+    const token=kid.parent_token||'';
     if(!token)return showToast('رابط الأهل غير مكتمل — أنشئ الطفل من جديد','error');
-    let pin=String(kid.parent_pin||'');
-    // بعد تفعيل ملف v42 بقى السيرفر بيحفظ hash بس، فلو الكود مش في الذاكرة بنولّد واحد جديد
-    // ونوريه مرة واحدة. الكود القديم مش قابل للاسترجاع بحكم التصميم.
-    if(!/^\d{6}$/.test(pin)&&currentUser&&currentUser.id!=='demo-user'){
-        try{
-            const {data,error}=await sb.rpc('parent_pin_reset',{p_child_id:id});
-            if(!error&&data&&/^\d{6}$/.test(String(data))){pin=String(data);kid.parent_pin=pin}
-        }catch(e){}
-    }
+    // المشاركة مش بتغيّر الكود: بنبعت الرابط بس، والكود اللي ولي الأمر معاه يفضل شغال.
     const url=`${location.origin}${location.pathname}#parent-${token}`;
-    if(!/^\d{6}$/.test(pin)){
-        const onlyLink=`رابط متابعة ${stripTags(kid.name)}:\n${url}\nالكود: اطلبه من الإعدادات أو ولّد كود جديد من بوابة الأهل.`;
-        if(navigator.clipboard)navigator.clipboard.writeText(onlyLink).then(()=>showToast('تم نسخ الرابط — الكود لازم يتولّد من جديد','info'));else prompt('انسخ:',onlyLink);
-        return;
-    }
-    const msg=`رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود: ${pin}`;
-    if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>showToast('تم النسخ ✅','success'));else prompt('انسخ:',msg)
+    const pin=String(kid.parent_pin||'');
+    const known=/^\d{6}$/.test(pin);
+    const msg=known
+        ? `رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود الدخول: ${pin}`
+        : `رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود الدخول هو اللي ولي الأمر معاه بالفعل. لو مش معاه، افتح شاشة الطفل وولّد «كود جديد».`;
+    if(navigator.clipboard){
+        navigator.clipboard.writeText(msg).then(()=>showToast(known?'تم نسخ الرابط والكود':'تم نسخ الرابط — الكود القديم زي ما هو','success'));
+    }else{ prompt('انسخ:', msg) }
+}
+
+// توليد كود جديد قرار متعمّد: تأكيد صريح، وبعدها الكود القديم يبقى لاغي.
+async function rotateParentPin(id){
+    const kid=kids.find(k=>k.id===id);if(!kid)return;
+    if(!confirm('توليد كود دخول جديد لـ«'+stripTags(kid.name)+'»؟\n\nالكود القديم هيبقى لاغي فوراً، وأي ولي أمر داخل بيه مش هيقدر يدخل تاني.')) return;
+    try{
+        const {data,error}=await sb.rpc('parent_pin_reset',{p_child_id:id});
+        if(error) throw error;
+        const pin=String(data||'');
+        if(!/^\d{6}$/.test(pin)) throw new Error('no pin');
+        kid.parent_pin=pin;
+        showParentPin(pin);
+        showToast('✅ اتولد كود جديد — القديم لاغي','success');
+    }catch(e){ showToast('تعذر توليد كود جديد — جرّب تاني','error') }
 }
 
 async function openRecordModal(w){if(!w) return; if(!isProUser()){showToast('تسجيل الصوت متاح فقط في الباقة الاحترافية','info');openModal('paywall-modal');return}currentRecWord=w;recordedBlob=null;const rw = document.getElementById('rec-word'); if(rw) rw.innerText=w;const s=document.getElementById('rec-status');if(s){s.className='rec-status empty';s.innerText='اضغط ابدأ';}document.getElementById('rec-start-btn')?.classList.remove('hidden');document.getElementById('rec-stop-btn')?.classList.add('hidden');document.getElementById('rec-save-btn')?.classList.add('hidden');document.getElementById('rec-delete-btn')?.classList.add('hidden');const ex=await getVoice(w);if(ex){recordedBlob=ex;if(s){s.className='rec-status done';s.innerText='✅ يوجد تسجيل';}document.getElementById('rec-delete-btn')?.classList.remove('hidden')}openModal('record-voice-modal')}
@@ -1542,7 +1550,13 @@ function renderParentPortalEntry(hostId,kid){
 }
 function openParentPinFor(id){
     const kid=(kids||[]).find(k=>k.id===id);if(!kid)return;
-    const box=document.getElementById('parent-pin-value');if(box)box.textContent=kid.parent_pin||'—';
+    const pin=String(kid.parent_pin||'');
+    if(/^\d{6}$/.test(pin)){ showParentPin(pin); return }
+    // الكود متخزن مشفّر على السيرفر، فمش بنقدر نعرضه — بنقول ده بصراحة ونعرض توليد كود جديد.
+    const box=document.getElementById('parent-pin-value');
+    if(box){ box.textContent='—'; box.style.letterSpacing='normal'; box.style.fontSize='.85rem'; box.textContent='الكود متخزن مشفّر على السيرفر، فمش ممكن يتعرض تاني. لو ولي الأمر مش معاه، ولّد كود جديد.' }
+    const btn=document.getElementById('parent-pin-rotate-btn');
+    if(btn){ btn.classList.remove('hidden'); btn.setAttribute('data-onclick',"closeModal('parent-pin-modal');rotateParentPin('"+kid.id+"')") }
     openModal('parent-pin-modal');
 }
 
