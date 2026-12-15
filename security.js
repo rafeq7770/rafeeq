@@ -145,11 +145,13 @@
     if (!forceRefresh && _userCache && (now - _userCacheTime) < USER_CACHE_TTL) {
       return _userCache;
     }
-    if (typeof supabase === 'undefined') {
+    var client = (typeof sb !== 'undefined' && sb && sb.auth) ? sb
+               : ((typeof supabase !== 'undefined' && supabase && supabase.auth) ? supabase : null);
+    if (!client) {
       console.error('Supabase not loaded');
       return null;
     }
-    var res = await supabase.auth.getUser();
+    var res = await client.auth.getUser();
     if (res.error || !res.data || !res.data.user) {
       _userCache = null;
       return null;
@@ -166,9 +168,15 @@
 
   // ========== 6. isAdmin (من الـ DB مش من config) ==========
   async function isAdmin() {
-    var user = await getCurrentUser();
-    if (!user) return false;
-    return !!(user.user_metadata && user.user_metadata.role === 'admin');
+    // الأدمن بيتقرر على السيرفر بس. مفيش fallback على user_metadata:
+    // المستخدم يقدر يعدّل user_metadata بتاعته بنفسه، فالقيمة دي مش دليل صلاحية.
+    try {
+      if (typeof sb !== 'undefined' && sb && typeof sb.rpc === 'function') {
+        var r = await sb.rpc('is_current_user_admin');
+        if (!r.error && typeof r.data === 'boolean') return r.data;
+      }
+    } catch (e) {}
+    return false;
   }
 
   // ========== 7. validateSessionOwnership ==========

@@ -418,13 +418,30 @@
   }
 
   /* ---------- 7) لوحة الجودة والمراجعة ---------- */
+  async function ownChildIds() {
+    try {
+      if (typeof kids !== 'undefined' && Array.isArray(kids) && kids.length) {
+        return kids.map(function (k) { return k && k.id; }).filter(Boolean);
+      }
+      if (typeof sb !== 'undefined' && typeof currentUser !== 'undefined' && currentUser && currentUser.id && currentUser.id !== 'demo-user') {
+        var c = await sb.from('children').select('id').eq('therapist_id', currentUser.id);
+        if (!c.error) return (c.data || []).map(function (x) { return x.id; }).filter(Boolean);
+      }
+    } catch (e) {}
+    return [];
+  }
   async function collectResearchRows() {
     var out = [];
     try {
       if (typeof currentUser !== 'undefined' && currentUser && currentUser.id === 'demo-user') {
         out = JSON.parse(LS.get('rafeeq_demo_ais', '[]'));
       } else if (typeof sb !== 'undefined') {
-        var r = await sb.from('ais_assessments').select('child_id,answers,scores,status,assent,period_start,period_end');
+        // كل طفل لصاحبه: بنقرأ قياسات أطفال الأخصائي الحالي بس، مش كل الأطفال.
+        var ids = await ownChildIds();
+        if (!ids.length) return [];
+        var r = await sb.from('ais_assessments')
+          .select('child_id,answers,scores,status,assent,period_start,period_end')
+          .in('child_id', ids);
         if (!r.error) out = r.data || [];
       }
     } catch (e) {}
