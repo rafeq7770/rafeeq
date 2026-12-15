@@ -511,7 +511,7 @@ function parentSentenceAr(o){
     if(!total) return 'لسه مفيش جلسة مسجّلة لطفلك.';
     var s = 'آخر جلسة كانت على ' + target + ': ' + _arNum(total) + ' محاولة، ' + _arNum(indep) + ' صح لوحده';
     if(prompted>0) s += ' و' + _arNum(prompted) + ' احتاج فيها مساعدة';
-    s += '، وخدت ' + _arMinutes(o.durationSec) + '.';
+    s += (Number(o.durationSec) > 0) ? ('، وخدت ' + _arMinutes(o.durationSec) + '.') : '، والمدة مش مسجّلة.';
     return s;
 }
 
