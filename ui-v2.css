@@ -707,6 +707,9 @@ body.dark-mode .sx-errors-row button { background: #0F172A; }
   body.printing-report #sw-update-banner,
   body.printing-report .rp-head,
   body.printing-report .rp-actions { display: none !important; }
+  /* شريط موافقة تتبع الأخطاء مش جزء من التقرير — ما يتطبعش فوق الواجب المنزلي */
+  body.printing-report #sentry-consent-banner,
+  body.printing-report .sentry-consent-banner { display: none !important; }
   body.printing-report .app-container { border: none !important; box-shadow: none !important; max-width: none !important; margin: 0 !important; background: #fff !important; }
   body.printing-report #main-content { padding: 0 !important; overflow: visible !important; height: auto !important; }
   body.printing-report .view-section { animation: none !important; }

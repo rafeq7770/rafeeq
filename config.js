@@ -120,7 +120,7 @@ function evaluateMastery(list){
     const days=new Set(good.map(getSessionDay).filter(Boolean));
     const mastered=good.length>=MASTERY_RULE.sessions && days.size>=MASTERY_RULE.distinctDays;
     let status;
-    if(mastered) status='متقن ✅';
+    if(mastered) status='متقن';
     else if(shortCount>0&&good.length<MASTERY_RULE.sessions) status='محتاج جلسة تانية: '+shortCount+' جلسة بدقة كافية بس أقل من '+MASTERY_RULE.minTrials+' محاولة (مش محسوبة)';
     else status=`${good.length}/${MASTERY_RULE.sessions} جلسات مستقلة (${days.size}/${MASTERY_RULE.distinctDays} أيام)`;
     return {mastered,count:good.length,days:days.size,needed:MASTERY_RULE.sessions,shortCount,minTrials:MASTERY_RULE.minTrials,pct:Math.min(100,Math.round(good.length/MASTERY_RULE.sessions*100)),independentMin:MASTERY_RULE.minIndependent,status};
@@ -698,6 +698,41 @@ else{setTimeout(function(){sweepStaticEmoji();sweepArabicDigits()},60)}
 var AR_DIGITS=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function toArabicDigits(str){
     return String(str==null?'':str).replace(/[0-9]/g,function(d){return AR_DIGITS[+d]});
+}
+// جمع عربي سليم: ٣–١٠ بياخدوا «محاولات»، والباقي «محاولة»
+function attemptsAr(n){
+    var x=Math.abs(Number(n)||0);
+    if(x===1)return 'محاولة واحدة';
+    if(x===2)return 'محاولتين';
+    if(x>=3&&x<=10)return toArabicDigits(x)+' محاولات';
+    return toArabicDigits(x)+' محاولة';
+}
+// تحويل الأرقام جوه HTML من غير ما يلمس أي CSS أو أرقام في style/class
+function arabicDigitsInHtml(html){
+    try{
+        if(typeof document==='undefined')return html;
+        var t=document.createElement('div');
+        t.innerHTML=String(html==null?'':html);
+        var w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT,null),ns=[];
+        while(w.nextNode())ns.push(w.currentNode);
+        ns.forEach(function(n){ if(/[0-9]/.test(n.nodeValue)) n.nodeValue=toArabicDigits(n.nodeValue) });
+        return t.innerHTML;
+    }catch(e){return html}
+}
+// نفس الفكرة على عنصر موجود في الصفحة (تقرير مطبوع مثلاً)
+function arabicDigitsIn(el){
+    try{
+        if(!el)return;
+        var skip={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CODE:1,PRE:1};
+        var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[];
+        while(w.nextNode())ns.push(w.currentNode);
+        ns.forEach(function(n){
+            var p=n.parentElement;
+            if(!p||skip[p.tagName])return;
+            if(p.closest&&p.closest('[data-latin],[dir="ltr"],.ltr'))return;
+            if(/[0-9]/.test(n.nodeValue)) n.nodeValue=toArabicDigits(n.nodeValue);
+        });
+    }catch(e){}
 }
 function sweepArabicDigits(root){
     try{

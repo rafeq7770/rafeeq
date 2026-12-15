@@ -436,7 +436,7 @@
       '<div class="parent-section"><h4 style="margin:0 0 0.75rem;color:var(--primary)"><i class="fa-solid fa-trophy"></i> الهدف والإتقان</h4>' +
         '<div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-weight:700">/' + esc(snd) + '/ · ' + esc(levelLabel(lvl)) + '</span><span>' + esc(m.status) + '</span></div>' +
         '<div class="mastery-bar"><div class="mastery-fill" style="width:' + Math.max(0, Math.min(100, Number(m.pct) || 0)) + '%"></div></div>' +
-        '<p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">' + (m.mastered ? '✅ متقن — الخطوة الجاية تثبيت وتعميم' : 'محتاج تدريب') + '</p></div>' +
+        '<p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">' + (m.mastered ? 'متقن — الخطوة الجاية تثبيت وتعميم' : 'محتاج تدريب') + '</p></div>' +
       parentSentenceHtml +
       nextHtml +
       '<div class="parent-section" style="background:#fef9c3;border-right:4px solid var(--accent)"><h4 style="margin:0 0 0.75rem;color:#854d0e"><i class="fa-solid fa-book"></i> الواجب المنزلي</h4>' +
@@ -518,9 +518,10 @@
     var hw = (nonMastery && typeof homeworkFor === 'function')
       ? { sound: sound, text: homeworkFor(sound, level), chips: [] }
       : homework(kid);
+    var levelPhrase = ({ word_first: 'كلمة في أول', word_mid: 'كلمة في وسط', word_last: 'كلمة في آخر' })[level] || levelLabel(level) || level;
     var targetStr = nonMastery
-      ? (levelLabel(level) || level) + (sound && sound !== 'روتين' && sound !== 'قصة' ? ' (' + sound + ')' : '')
-      : sound + (level ? ' - ' + (levelLabel(level) || level) : '');
+      ? levelPhrase + (sound && sound !== 'روتين' && sound !== 'قصة' ? ' (' + sound + ')' : '')
+      : (sound && sound !== '—' ? '/' + sound + '/' : '') + (level ? ' — ' + levelPhrase : '');
     var dur = Number(s.actual_duration_sec) || 0;
 
     // ✅ S = اللي اتقال واتلاحظ، مش استنتاج من نسبة الدقة.
@@ -549,10 +550,10 @@
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>أنواع الأخطاء:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(errText) + '</td></tr>' +
       '</table>';
     // أرقام القسم كله عربية-هندية (المسودة والجدول) — الجدول بيتولّد آلياً فمفيش خطر على نص المستخدم.
-    if (typeof toArabicDigits === 'function') O = toArabicDigits(O);
+    if (typeof arabicDigitsInHtml === 'function') O = arabicDigitsInHtml(O);
     var minT = (typeof MASTERY_RULE !== 'undefined' && MASTERY_RULE.minTrials) ? MASTERY_RULE.minTrials : 10;
     var shortNote = total < minT
-      ? '<p style="margin-bottom:8px;color:#92400E"><strong>ملاحظة:</strong> الجلسة ' + total + ' محاولة بس، والحد الأدنى لدليل الإتقان ' + minT + ' محاولات. الجلسة مسجّلة، بس <strong>مش هتتحسب في الإتقان</strong> — محتاجة جلسة تانية.</p>'
+      ? '<p style="margin-bottom:8px;color:#92400E"><strong>ملاحظة:</strong> الجلسة فيها ' + (typeof attemptsAr === 'function' ? attemptsAr(total) : total + ' محاولة') + ' بس، والحد الأدنى لدليل الإتقان ' + (typeof attemptsAr === 'function' ? attemptsAr(minT) : minT) + '. الجلسة مسجّلة، بس <strong>مش هتتحسب في الإتقان</strong> — محتاجة جلسة تانية.</p>'
       : '';
     var masteryLine = m ? m.status : (nonMastery
       ? 'مش مستوى إتقان: السيناريو/القصة/التمييز تدريب تعميم ولغة. الإتقان بيتحسب على مستويات الصوت (حرف ← مقطع ← كلمة ← عبارة ← جملة).'
@@ -560,7 +561,7 @@
     var A = '<p style="margin-bottom:8px;"><strong>حالة الإتقان:</strong> ' + escapeHTML(masteryLine) + '</p>' +
       shortNote +
       '<p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> نسبة النجاح المرجّحة ' + wp + '%، ونسبة الاستقلال ' + ip + '%. ' + (wp >= 80 ? 'أداء قوي في هذه الجلسة.' : 'يحتاج إلى تعديل التلميحات أو تبسيط المستوى.') + '</p>' +
-      '<p style="margin-bottom:0;"><strong>التقييم الوظيفي (ICF):</strong> راجع أثر الهدف على مشاركة الطفل في البيت والمدرسة.</p>';
+      '<p style="margin-bottom:0;"><strong>التقييم الوظيفي (ICF):</strong> غير مقيس — أثر الهدف على مشاركة الطفل في البيت والمدرسة يُكتب في الملاحظات السريرية لما يتلاحظ.</p>';
     var nxt = (m && m.mastered) ? nextLevel(level) : level;
     var actionText = nonMastery
       ? 'كرر نفس الموقف في البيت أو المدرسة، واربطه بصوت الطفل اللي بيتدرب عليه'
@@ -588,12 +589,14 @@
     el('rep-kid-info').innerText = (r.kid.name || '—') + (r.kid.age ? ' (' + r.kid.age + ' سنوات)' : '');
     var u = userObj();
     el('rep-therapist').innerText = (u && u.user_metadata && u.user_metadata.name) || (profileObj() && profileObj().name) || 'الأخصائي';
-    el('rep-duration').innerText = r.dur > 0 ? Math.floor(r.dur / 60) + ' د ' + (r.dur % 60) + ' ث (' + r.total + ' محاولة)' : r.total + ' محاولة (المدة غير متاحة)';
+    el('rep-duration').innerText = r.dur > 0 ? Math.floor(r.dur / 60) + ' د ' + (r.dur % 60) + ' ث (' + (typeof attemptsAr === 'function' ? attemptsAr(r.total) : r.total + ' محاولة') + ')' : (typeof attemptsAr === 'function' ? attemptsAr(r.total) : r.total + ' محاولة') + ' (المدة غير متاحة)';
     el('rep-tasks').innerText = '1';
     el('rep-s').innerHTML = r.S;
     el('rep-o').innerHTML = r.O;
     el('rep-a').innerHTML = r.A;
     el('rep-p').innerHTML = r.P;
+    // 11: نفس شكل الأرقام في كل الورقة (كان العنوان لاتيني والجدول عربي)
+    try { if (typeof arabicDigitsIn === 'function') arabicDigitsIn(document.getElementById('report-content-to-pdf') || document.querySelector('.rp-doc')); } catch (e) {}
     var rt = el('report-textarea'); if (rt) rt.value = r.soap;
     var wt = el('wa-textarea'); if (wt) wt.value = r.wa;
     var rev = el('report-reviewed-at');
