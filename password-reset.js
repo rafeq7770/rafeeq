@@ -185,14 +185,13 @@
         toast('اكتب كلمة مرور جديدة لإكمال الاستعادة', 'info');
       } else {
         recoveryActive = false;
-        clearRecoveryFlag();
+        // نسيب العلامة: الشخص جه علشان كلمة المرور، فمايتحولش لشاشة الترحيب
         showLogin();
         toast('انتهت صلاحية رابط الاستعادة أو أنه غير صالح. اطلب رابطاً جديداً.', 'error');
       }
     } catch (e) {
       cleanURL();
       recoveryActive = false;
-      clearRecoveryFlag();
       showLogin();
       toast('تعذر إتمام الاستعادة. اطلب رابطاً جديداً.', 'error');
     }
