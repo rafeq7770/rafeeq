@@ -1153,7 +1153,19 @@ function renderRadarChart(){
 
 // ============ DISCLAIMER / ONBOARDING ============
 function checkDisclaimerAndOnboard(){if(!localStorage.getItem('raf_disclaimer')){document.getElementById('disclaimer-modal')?.classList.add('active');return}document.getElementById('disclaimer-modal')?.classList.remove('active');if(!localStorage.getItem('raf_onboarded')){showOnboarding();return}}
-function acceptDisclaimer(){localStorage.setItem('raf_disclaimer',Date.now().toString());closeModal('disclaimer-modal');if(!localStorage.getItem('raf_onboarded'))setTimeout(function(){if(!localStorage.getItem('raf_onboarded'))showOnboarding()},300);}
+function acceptDisclaimer(){
+    localStorage.setItem('raf_disclaimer',Date.now().toString());
+    closeModal('disclaimer-modal');
+    // جاي من رابط تأكيد إيميل؟ كلمة المرور الأول، وبعدها التطبيق.
+    if(signupPasswordPending() && window.RAFEEQ_PASSWORD_RESET && typeof window.RAFEEQ_PASSWORD_RESET.openNewPassword==='function'){
+        setTimeout(function(){
+            try{ window.RAFEEQ_PASSWORD_RESET.openNewPassword(false); }catch(e){}
+            try{ showToast('حدد كلمة مرور لحسابك قبل ما تبدأ','info'); }catch(e){}
+        },250);
+        return;
+    }
+    if(!localStorage.getItem('raf_onboarded'))setTimeout(function(){if(!localStorage.getItem('raf_onboarded'))showOnboarding()},300);
+}
 function isSafariNonChrome(){try{const ua=navigator.userAgent;return /^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(ua)}catch(e){return false}}
 // تحذير المتصفح بقى يظهر بس لحظة استخدام ميزة صوتية والمتصفح مش داعمها
 function notifyVoiceUnsupported(){
@@ -1173,7 +1185,10 @@ function recoveryFlowActive(){
     try{ if(sessionStorage.getItem('rafeeq_recovery_pending')==='1') return true; }catch(e){}
     return false;
 }
-function showOnboarding(){if(recoveryFlowActive())return;onboardingStep=0;renderOnboardingStep();document.getElementById('onboarding-modal')?.classList.add('active')}
+function signupPasswordPending(){
+    try{ return sessionStorage.getItem('rafeeq_signup_pending')==='1'; }catch(e){ return false; }
+}
+function showOnboarding(){if(recoveryFlowActive()||signupPasswordPending())return;onboardingStep=0;renderOnboardingStep();document.getElementById('onboarding-modal')?.classList.add('active')}
 function renderOnboardingStep(){const s=ONBOARDING_STEPS[onboardingStep];const el=document.getElementById('onboarding-content');if(!el)return;el.innerHTML=`<div style="text-align:center;padding:1rem 0"><div style="line-height:1">${(typeof uiEmoji==='function')?uiEmoji(s.icon,null,64):s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p><div style="margin-top:1rem;font-size:0.75rem;color:var(--text-muted)">${onboardingStep+1} من ${ONBOARDING_STEPS.length}</div></div>`;const nb=document.getElementById('onboarding-next');if(nb)nb.innerText=onboardingStep===ONBOARDING_STEPS.length-1?'ابدأ':'التالي'}
 function nextOnboarding(){onboardingStep++;if(onboardingStep>=ONBOARDING_STEPS.length){skipOnboarding();return}renderOnboardingStep()}
 function skipOnboarding(){localStorage.setItem('raf_onboarded',Date.now().toString());closeModal('onboarding-modal');checkBrowser()}

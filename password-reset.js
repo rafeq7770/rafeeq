@@ -151,6 +151,7 @@
       setStatus('new-password-status', '');
       recoveryActive = false;
       clearRecoveryFlag();
+      try { sessionStorage.removeItem('rafeeq_signup_pending'); } catch (e) {}
       cleanURL();
       toast('✅ تم حفظ كلمة المرور الجديدة', 'success');
       if (window.initApp && currentUser) { try { await window.initApp(); } catch (e) {} }

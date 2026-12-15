@@ -20,6 +20,10 @@ try{
     if(/type=recovery/.test(_hrefNow)||/[?&]recovery=1/.test(_hrefNow)){
         sessionStorage.setItem('rafeeq_recovery_pending','1');
     }
+    // نفس الحكاية لتأكيد الإيميل بعد التسجيل: لازم يحدد كلمة مرور قبل ما يدخل التطبيق
+    if(/type=signup/.test(_hrefNow)){
+        sessionStorage.setItem('rafeeq_signup_pending','1');
+    }
 }catch(e){}
 const SUPABASE_URL='https://egfghaburpehmuhyepjd.supabase.co';
 const SUPABASE_KEY='sb_publishable_S1myIjMgZ3KLeoINoUBASg_JqJBkh6Y';
