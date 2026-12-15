@@ -118,6 +118,7 @@ body.dark-mode #stat-accuracy { color: #34D399 !important; }
 .mp-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; width: 100%; margin: 1.25rem 0; }
 .mp-card { background: #fff; border: 3px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; cursor: pointer; text-align: center; box-shadow: var(--shadow-md); }
 .mp-card img { width: 110px; height: 110px; object-fit: contain; margin-bottom: 0.75rem; }
+.mp-card-photo img { width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius-md); padding: 0; }
 .mp-card .mp-word { font-size: 1.6rem; font-weight: 800; font-family: 'Tajawal', sans-serif; }
 .clinic-btn-big { background: linear-gradient(135deg, #10B981, #059669); color: white; border: none; padding: 2.5rem 1rem; border-radius: var(--radius-xl); font-size: 1.6rem; font-weight: 900; cursor: pointer; font-family: inherit; min-height: 140px; }
 .clinic-btn-hint { background: linear-gradient(135deg, #F59E0B, #D97706); color: white; border: none; padding: 2.5rem 1rem; border-radius: var(--radius-xl); font-size: 1.6rem; font-weight: 900; cursor: pointer; font-family: inherit; min-height: 140px; }
@@ -364,3 +365,6 @@ canvas#progressChart {
     scroll-behavior: auto !important;
   }
 }
+.ui-emoji-text{display:inline-block;line-height:1;vertical-align:-0.15em}
+
+.brand-switcher .ui-emoji,.brand-switcher img.brand-ico{width:20px;height:20px;vertical-align:-5px;flex:0 0 auto}

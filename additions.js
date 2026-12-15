@@ -217,7 +217,7 @@
       return '<div>' + l + ': ' + E(g[x] || 'لا يوجد تسجيل') + '</div>';
     }).join('');
     return '<div style="text-align:center;border-bottom:3px solid #0F766E;padding-bottom:10px;margin-bottom:14px"><h1 style="color:#0F766E;margin:0">خطة فردية — مسودة للمراجعة</h1>' +
-      '<div style="font-size:.85rem;color:#64748b">' + E(tr('خطة فردية')) + ' • ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + '</div></div>' +
+      '<div style="font-size:.85rem;color:#64748b">' + E(tr('خطة فردية')) + ' • ' + formatArDate(new Date()) + '</div></div>' +
       '<div style="background:#fffbeb;border-right:4px solid #f59e0b;padding:10px;font-weight:700;font-size:.85rem">مسودة للمراجعة — ليست قراراً تربوياً ملزماً ولا بديلاً عن تقييم متخصص متكامل.</div>' +
       '<h3>بيانات الطفل</h3><p>الاسم: ' + E(kid.name) + ' • العمر: ' + E(kid.age || '—') + ' • التشخيص المذكور: ' + E(kid.diagnosis || '—') + '</p>' +
       '<h3>الهدف الحالي</h3><p>' + E(kid.current_goal || '—') + '</p>' +
@@ -271,7 +271,7 @@
           }).join('') + '</select>';
         return '<div style="background:' + (overdue && !r ? '#fffbeb' : '#fff') + ';border:1px solid var(--border);border-right:4px solid ' + (days === 14 ? '#8b5cf6' : '#0f766e') + ';border-radius:10px;padding:10px;margin-bottom:8px">' +
           '<div style="display:flex;justify-content:space-between;gap:8px"><b>' + E(k.name) + ' — بعد ' + days + ' يوم</b><span style="font-size:.72rem;color:' + (overdue && !r ? '#b45309' : '#64748b') + '">' +
-          (due ? (overdue ? (r ? 'تم التسجيل' : 'مستحق الآن') : 'موعده ' + due.toLocaleDateString('ar-EG-u-nu-latn')) : 'مفيش جلسات بعد') + '</span></div>' +
+          (due ? (overdue ? (r ? 'تم التسجيل' : 'مستحق الآن') : 'موعده ' + formatArDate(due)) : 'مفيش جلسات بعد') + '</span></div>' +
           '<div style="font-size:.75rem;color:var(--text-muted);margin:6px 0">في البيت؟ في المدرسة؟ بعد توقف أسبوع؟ — عدّ وصفي مش درجة.</div>' + sel +
           '<button class="btn btn-sm btn-outline" style="margin-top:6px" data-onclick="saveMaintenanceAnswer(\'' + E(k.id) + '\',\'' + win + '\')">حفظ</button></div>';
       }).join('');
@@ -397,7 +397,7 @@
     var kid = (typeof kids !== 'undefined' ? kids : [])[0];
     var flags = flaggedItems();
     return 'إحالة لتقييم متخصص متكامل\n\n' +
-      'الطفل: ' + (kid ? kid.name : '—') + ' • العمر: ' + (kid ? kid.age : '—') + ' • التاريخ: ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + '\n\n' +
+      'الطفل: ' + (kid ? kid.name : '—') + ' • العمر: ' + (kid ? kid.age : '—') + ' • التاريخ: ' + formatArDate(new Date()) + '\n\n' +
       'بناءً على ملاحظات أولية غير معيارية، ظهرت الحاجات التالية للمراجعة:\n' +
       (flags.length ? flags.map(function (x, i) { return (i + 1) + ') ' + x; }).join('\n') : '- لا توجد بنود مُحدّدة بعد — يرجى مراجعة قائمة الملاحظة أولاً.') + '\n\n' +
       'المطلوب: تقييم سمع + تقييم نطق ولغة + فحص نمائي/مشاركة في البيت والمدرسة.\n\n' +

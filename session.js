@@ -237,6 +237,7 @@ function startMinimalPairsSession(){
 }
 
 function renderMinimalPairsTrial(){
+    try{saveSessionDraft()}catch(e){}
     const t=currentSession.trials[currentSession.index];
     if(!t)return finishSession();
     const isLeft=Math.random()<0.5;
@@ -244,19 +245,28 @@ function renderMinimalPairsTrial(){
     const right=isLeft?t.distractor:t.target;
     document.getElementById('game-image').style.display='none';
     document.getElementById('game-word').style.display='none';
-    const hint=document.getElementById('game-hint');hint.textContent='🎯 اسمع الكلمة واختار الصورة الصحيحة — لو احتجت، استمع تاني';
+    const hint=document.getElementById('game-hint');hint.innerHTML=(typeof uiEmoji==='function'?uiEmoji('🎯'):'')+' اسمع الكلمة واختار الصورة الصحيحة — لو احتجت، استمع تاني';
     const listen=document.getElementById('listen-btn');
     listen.style.display='inline-flex';
     listen.innerHTML='<i class="fa-solid fa-volume-high text-primary"></i> استمع تاني';
     listen.onclick=()=>speakWord(t.target.w);
     document.getElementById('error-type-section').style.display='none';
-    document.getElementById('game-level-badge').innerText='🔊 تمييز سمعي';
+    document.getElementById('game-level-badge').innerHTML=(typeof uiEmoji==='function'?uiEmoji('🔊')+' ':'')+'تمييز سمعي';
     const m=document.querySelector('.mascot-container');if(m)m.style.display='none';
     const box=document.getElementById('mp-dynamic-container');
     box.textContent='';
+    // قاعدة الاتساق: الكارتين في نفس الزوج بنفس النوع — صورة مع صورة، أو رسم مع رسم.
+    // خلط صورة واقعية مع رسم بيبقى إشارة (cue) للطفل مش تمييز سمعي.
+    const _pA=(typeof wordPhotoFor==='function')?wordPhotoFor(t.target.w):null;
+    const _pB=(typeof wordPhotoFor==='function')?wordPhotoFor(t.distractor.w):null;
+    const _usePhoto=!!(_pA&&_pB);
     [left,right].forEach(item=>{
-        const card=document.createElement('div');card.className='mp-card';
-        const img=document.createElement('img');img.src=(typeof wordImageSrc==='function'?wordImageSrc(item.w,item.e):getTwemojiUrl(item.e));img.alt='صورة للاختيار';
+        const card=document.createElement('div');card.className='mp-card'+(_usePhoto?' mp-card-photo':'');
+        const img=document.createElement('img');
+        img.src=_usePhoto?(wordPhotoFor(item.w)||getTwemojiUrl(item.e)):(typeof getTwemojiUrl==='function'?getTwemojiUrl(item.e):'');
+        img.alt='صورة للاختيار';
+        // لو الأيقونة المحلية ناقصة: نحاول الـCDN، وبعدها نحط الحرف نفسه — مفيش مربع مكسور وسط الاختيار.
+        img.setAttribute('data-ch',item.e||'');
         // لا نعرض الكلمة مكتوبة: المهمة تمييز سمعي وليست قراءة/matching لطفل قبل المدرسة.
         card.append(img);
         card.addEventListener('click',()=>handleMPSel(card,item.w,t.target.w));
@@ -269,7 +279,7 @@ function renderMinimalPairsTrial(){
 
 function handleMPSel(el,sel,tgt){
     const ok=sel===tgt;
-    if(ok){el.style.background='#f0fdf4';el.style.borderColor='var(--secondary)';playSound('success');confetti({particleCount:50});currentSession.independent++;currentSession.trials_log.push({word:tgt,prompt:'independent'})}
+    if(ok){el.style.background='#f0fdf4';el.style.borderColor='var(--secondary)';playSound('success');currentSession.independent++;currentSession.trials_log.push({word:tgt,prompt:'independent'})}
     else{el.style.background='#fef2f2';el.style.borderColor='var(--danger)';playSound('fail');currentSession.prompted++;currentSession.trials_log.push({word:tgt,selected:sel,prompt:'wrong',errorType:null});document.getElementById('error-type-section').style.display='block';showToast(`❌ "${sel}" بدل "${tgt}" — اختر نوع الخطأ`,'error')}
     currentSession.total++;
     setTimeout(()=>{currentSession.index++;if(currentSession.index>=currentSession.trials.length)return finishSession();renderMinimalPairsTrial()},1200);
@@ -277,6 +287,7 @@ function handleMPSel(el,sel,tgt){
 
 // ============ RENDER TRIAL ============
 function renderTrial(){
+    try{saveSessionDraft()}catch(e){}
     document.getElementById('game-image').style.display='flex';
     document.getElementById('game-word').style.display='block';
     document.getElementById('listen-btn').style.display='inline-flex';
@@ -289,9 +300,9 @@ function renderTrial(){
     if(t && t.dynPhase==='teach'){
         document.getElementById('game-image').innerHTML='';
         const box=document.getElementById('game-word');
-        box.innerHTML='<b>🧠 خطوة التعليم</b><div style="font-size:.82rem;line-height:1.8;margin-top:6px">اسمع الكلمات من الأخصائي، قولها وراه، وبعدين نعيد نفس الاختبار عشان نشوف أثر التعليم.</div>';
+        box.innerHTML='<b>'+(typeof uiEmoji==='function'?uiEmoji('🧠'):'')+' خطوة التعليم</b><div style="font-size:.82rem;line-height:1.8;margin-top:6px">اسمع الكلمات من الأخصائي، قولها وراه، وبعدين نعيد نفس الاختبار عشان نشوف أثر التعليم.</div>';
         document.getElementById('game-hint').innerHTML='<span style="color:#6d28d9">تعلّم موجّه — نمذجة + تكرار</span>';
-        document.getElementById('game-level-badge').innerText='🔁 تقييم ديناميكي — تعليم';
+        {const _b=document.getElementById('game-level-badge');_b.innerHTML=(typeof uiEmoji==='function')?uiEmoji('🔁')+' ':'';_b.appendChild(document.createTextNode('تقييم ديناميكي — تعليم'));}
         const btn=document.createElement('button');
         btn.className='btn btn-primary';btn.style.marginTop='10px';
         btn.setAttribute('data-onclick','continueDynamicProbe()');btn.textContent='أكمل الإعادة ➜';
@@ -304,19 +315,19 @@ function renderTrial(){
     if(!t || !t.w) return finishSession(); 
     
     const img=getWordImageUrl(t.w,t.e);
-    document.getElementById('game-image').innerHTML=`<img src="${img.local}" class="${img.photo?'word-photo-fill':''}" alt="${t.w}" data-onerror="this.onerror=null;this.src='${img.fallback}'">`;
+    document.getElementById('game-image').innerHTML=`<img src="${img.local}" class="${img.photo?'word-photo-fill':(img.emoji?'word-emoji-fill':'')}" alt="${t.w}" data-onerror="this.onerror=null;this.src='${img.fallback}'">`;
     if(t.sentence)document.getElementById('game-word').innerHTML=`<div style="font-size:0.85rem;color:#64748B;font-weight:600;margin-bottom:8px">${t.sentence}</div><div>${t.w}</div>`;
     else document.getElementById('game-word').innerText=t.w;
     // سؤال الفهم / التلميح السريري الخاص بالخطوة دي (مش تلميح عام).
     if(currentSession.isStory&&t.q){
         var qd=document.createElement('div');
         qd.style.cssText='font-size:.8rem;color:#0369a1;font-weight:700;margin-top:8px;background:#f0f9ff;padding:6px 8px;border-radius:8px';
-        qd.textContent='❓ سؤال فهم: '+t.q;
+        qd.innerHTML=(typeof uiEmoji==='function'?uiEmoji('❓')+' ':'')+'سؤال فهم: ';qd.appendChild(document.createTextNode(t.q));
         document.getElementById('game-word').appendChild(qd);
     }else if(currentSession.isScenario&&t.hint){
         var hd=document.createElement('div');
         hd.style.cssText='font-size:.8rem;color:#92400E;font-weight:700;margin-top:8px;background:#fffbeb;padding:6px 8px;border-radius:8px';
-        hd.textContent='💡 '+t.hint;
+        hd.innerHTML=(typeof uiEmoji==='function'?uiEmoji('💡')+' ':'')+'';hd.appendChild(document.createTextNode(t.hint));
         document.getElementById('game-word').appendChild(hd);
     }
     // إطار المستوى: بيقول للأخصائي المطلوب من الطفل، مش جملة مفروضة على الكلمة.
@@ -329,7 +340,10 @@ function renderTrial(){
     }
     document.getElementById('game-score').innerText=currentSession.isScenario?`${currentSession.scenarioName}: ${currentSession.index+1}/${currentSession.trials.length}`:currentSession.isStory?`${currentSession.storyTitle}: ${currentSession.index+1}/${currentSession.trials.length}`:`${currentSession.index+1} من ${currentSession.trials.length}`;
     const lvl=HIERARCHY.find(h=>h.key===currentSession.level);
-    document.getElementById('game-level-badge').innerText=currentSession.isStory?'📖 قصة':currentSession.isScenario?'قصة':(lvl?lvl.icon+' '+lvl.label:(currentSession.level==='semantic'?'🧠 لغة':currentSession.level));
+    {const _b=document.getElementById('game-level-badge');
+     const _ic=currentSession.isStory||currentSession.isScenario?'📖':(lvl?lvl.icon:(currentSession.level==='semantic'?'🧠':''));
+     const _lb=currentSession.isStory?'قصة':currentSession.isScenario?'قصة':(lvl?lvl.label:(currentSession.level==='semantic'?'لغة':currentSession.level));
+     _b.innerHTML=(typeof uiEmoji==='function'&&_ic)?uiEmoji(_ic)+' ':'';_b.appendChild(document.createTextNode(_lb));}
     document.getElementById('game-hint').innerHTML='';
     checkVoiceAndUpdateBtn(t.w);
     if(isClinicModeActive)updateClinicDisplay();
@@ -405,7 +419,7 @@ function handlePrompt(level){
     
     if(level==='independent'){
         currentSession.independent++;playSound('success');consecutiveSuccesses++;consecutiveFailures=0;
-        confetti(CONFETTI_PRESETS[Math.floor(Math.random()*CONFETTI_PRESETS.length)]);
+        // مفيش كونفيتي مع كل محاولة — كان بيتراكم فوق كارت الكلمة ويغطيها.
         if(Math.random()>0.7)showToast('ممتاز! 🌟','success');
         if(autoAdjustEnabled&&consecutiveSuccesses>=3){showAdaptiveSuggestion('up');consecutiveSuccesses=0}
     }else{
@@ -419,25 +433,33 @@ function handlePrompt(level){
     renderTrial();
 }
 
+var _adaptiveOpen=false,_adaptiveLastKey='';
+function clearAdaptivePrompt(){try{var e=document.getElementById('adaptive-prompt');if(e)e.remove()}catch(e){}_adaptiveOpen=false}
 function showAdaptiveSuggestion(dir){
+    if(_adaptiveOpen)return; // رسالة واحدة في المرة
     const levels=['isolation','syllable','word_first','word_mid','word_last','phrase','sentence'];
     const ci=levels.indexOf(currentSession.level);
     let s='',nl='',at='';
     if(dir==='up'&&ci<levels.length-1){nl=levels[ci+1];const ln=HIERARCHY.find(h=>h.key===nl)?.label||nl;s=`🎯 <b>تكيف:</b> ارفع المستوى إلى "${ln}"`;at='رفع'}
     else if(dir==='down'&&ci>0){nl=levels[ci-1];const ln=HIERARCHY.find(h=>h.key===nl)?.label||nl;s=`💡 <b>تكيف:</b> بسّط المستوى إلى "${ln}"`;at='خفض'}
     if(!s)return;
+    var _key=dir+':'+nl+':'+(currentSession.kidId||'')+':'+(currentSession.sound||'')+':'+(currentSession.level||'');
+    if(_key===_adaptiveLastKey)return; // نفس التغيير ما يتكررش
+    _adaptiveLastKey=_key;_adaptiveOpen=true;
     const c=document.getElementById('toast-container'),t=document.createElement('div');
-    t.className='toast info';
+    try{[...c.querySelectorAll('.toast')].forEach(function(x){x.remove()})}catch(e){} // رسالة واحدة في المرة
+    t.className='toast info';t.id='adaptive-prompt';
     t.style.cssText='background:#0F766E;padding:16px;display:block;border-right:4px solid #F59E0B;max-width:340px;pointer-events:auto';
-    t.innerHTML=`${s}<div style="margin-top:10px;display:flex;gap:8px"><button data-onclick="this.parentElement.parentElement.remove();acceptAdaptiveChange('${nl}')" style="background:white;color:#0F766E;border:none;padding:6px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">${at}</button><button data-onclick="this.parentElement.parentElement.remove()" style="background:rgba(255,255,255,0.2);color:white;border:none;padding:6px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">تجاهل</button></div>`;
+    t.innerHTML=`${s}<div style="margin-top:10px;display:flex;gap:8px"><button data-onclick="clearAdaptivePrompt();acceptAdaptiveChange('${nl}')" style="background:white;color:#0F766E;border:none;padding:6px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">${at}</button><button data-onclick="clearAdaptivePrompt()" style="background:rgba(255,255,255,0.2);color:white;border:none;padding:6px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">تجاهل</button></div>`;
     c.appendChild(t);
-    setTimeout(()=>{if(t.parentElement)t.remove()},15000);
+    setTimeout(()=>{if(t.parentElement)t.remove();_adaptiveOpen=false},15000);
 }
-function acceptAdaptiveChange(n){currentSession.level=n;const lvl=HIERARCHY.find(h=>h.key===n);document.getElementById('game-level-badge').innerText=lvl?lvl.icon+' '+lvl.label:n;consecutiveSuccesses=0;consecutiveFailures=0;showToast('✅ تم تعديل المستوى','success')}
+function acceptAdaptiveChange(n){currentSession.level=n;_adaptiveLastKey='';clearAdaptivePrompt();const lvl=HIERARCHY.find(h=>h.key===n);{const _b=document.getElementById('game-level-badge');_b.innerHTML=(typeof uiEmoji==='function'&&lvl)?uiEmoji(lvl.icon)+' ':'';_b.appendChild(document.createTextNode(lvl?lvl.label:n));}consecutiveSuccesses=0;consecutiveFailures=0;showToast('✅ تم تعديل المستوى','success')}
 
 // ============ FINISH SESSION & REPORT ============
 async function finishSession(){
-    if(currentSession.total===0)return navigateTo('home');
+    if(currentSession.total===0){try{clearSessionDraft()}catch(e){}return navigateTo('home');}
+    try{clearSessionDraft()}catch(e){}
     const total=currentSession.total,indep=currentSession.independent,prompted=currentSession.prompted;
     const ip=total>0?Math.round(indep/total*100):0; // نسبة الاستقلال فقط
     const ws=currentSession.trials_log.reduce((sum,x)=>sum+(PROMPT_LEVELS[x.prompt]?.score||0),0);
@@ -515,7 +537,7 @@ async function finishSession(){
     }
     
     // ============ التقرير العلمي الجديد ============
-    const today = new Date().toLocaleDateString('ar-EG-u-nu-latn');
+    const today = formatArDate(new Date());
     const therapistName = currentUser?.user_metadata?.name || userProfile?.name || 'الأخصائي';
     const kidAge = kid?.age ? `${kid.age} سنوات` : 'غير محدد';
     
@@ -547,8 +569,10 @@ async function finishSession(){
         
         // S = اللي اتقال/اتلاحظ، مش استنتاج من نسبة الدقة.
         const goalText = kid && kid.current_goal ? kid.current_goal : 'غير مسجّل';
+        const planMismatch = goalText!=='غير مسجّل' && !(goalText.indexOf('/'+safeSound+'/')!==-1 || goalText.indexOf(safeSound)!==-1);
         document.getElementById('rep-s').innerHTML = `
-            <p style="margin-bottom:8px;"><strong>الهدف المسجّل للطفل:</strong> ${escapeHTML(goalText)}</p>
+            <p style="margin-bottom:8px;"><strong>هدف الجلسة:</strong> ${escapeHTML(targetStr)}</p>
+            <p style="margin-bottom:8px;"><strong>هدف الخطة المسجّل للطفل:</strong> ${escapeHTML(goalText)}${planMismatch?' <span style="color:#B45309">(مختلف عن هدف الجلسة — راجع الخطة قبل الاعتماد)</span>':''}</p>
             <p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ${escapeHTML(notes) || 'لا توجد ملاحظات إضافية.'}</p>
             <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>
         `;
@@ -586,7 +610,7 @@ async function finishSession(){
         `;
         
         // For Textarea fallback
-        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${duration>0?Math.floor(duration/60)+' د '+duration%60+' ث':'غير متاحة'}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- الهدف المسجّل: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total} (مستقل: ${indep} | تلميحات: ${prompted})\n- نسبة النجاح المرجّحة: ${wp}%\n- نسبة الاستقلال: ${ip}%\n- التلميحات: ${promptsText}\n- الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
+        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${duration>0?Math.floor(duration/60)+' د '+duration%60+' ث':'غير متاحة'}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total} (مستقل: ${indep} | تلميحات: ${prompted})\n- نسبة النجاح المرجّحة: ${wp}%\n- نسبة الاستقلال: ${ip}%\n- التلميحات: ${promptsText}\n- الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
         
         document.getElementById('report-textarea').value = soapText;
         
@@ -608,7 +632,7 @@ async function finishSession(){
     if(notesField) notesField.value='';
     
     navigateTo('report');updateUI();
-    if(saved)confetti({particleCount:150,spread:100});
+    // مفيش كونفيتي بعد الجلسة: الشاشة اللي بعدها هي التقرير، والطبقة كانت بتغطيه أثناء المراجعة. الاحتفال بالتلميح الناجح شغال زي ما هو.
 }
 
 function confirmEndSession(){if(currentSession.total===0)return showToast('لم تسجل','info');if(confirm('إنهاء؟'))finishSession()}
@@ -648,7 +672,22 @@ function collectReportContent(){
         reviewed_at:document.getElementById('report-reviewed-at')?.value||new Date().toISOString()
     };
 }
+async function reportSaveGuard(){
+    try{
+        if(!currentUser||!currentUser.id||currentUser.id==='demo-user'){
+            showToast('دي بيانات عرض. سجّل دخول كأخصائي عشان تحفظ أو تعتمد التقرير.','info');
+            return false;
+        }
+        if(typeof sb!=='undefined'&&sb&&sb.auth&&sb.auth.getSession){
+            const r=await sb.auth.getSession();
+            const se=r&&r.data&&r.data.session;
+            if(!se||!se.user){showToast('محتاج تسجيل دخول ساري عشان تحفظ أو تعتمد التقرير.','info');return false}
+        }
+        return true;
+    }catch(e){showToast('مش قادر أتحقق من تسجيل الدخول دلوقتي. جرّب تاني.','error');return false}
+}
 async function saveReportDraft(){
+    if(!(await reportSaveGuard()))return;
     if(!lastReportSessionId)return showToast('لا توجد جلسة مرتبطة بهذا التقرير','error');
     try{
         const {error}=await sb.rpc('save_report_draft',{p_session_id:lastReportSessionId,p_content:collectReportContent()});
@@ -657,6 +696,7 @@ async function saveReportDraft(){
     }catch(e){showToast('تعذر حفظ المسودة: '+(e.message||''),'error')}
 }
 async function finalizeReport(){
+    if(!(await reportSaveGuard()))return;
     if(!lastReportSessionId)return showToast('لا توجد جلسة مرتبطة بهذا التقرير','error');
     const signature=stripTags(document.getElementById('report-signature')?.value||'').trim().slice(0,120);
     if(signature.length<2)return showToast('اكتب اسم التوقيع أولاً','error');
@@ -789,7 +829,7 @@ function renderFluencyHistory(){
     if(!list.length){box.innerHTML='<h4 style="margin:0 0 6px">قياسات محفوظة</h4><p style="font-size:.78rem;color:var(--text-muted);margin:0">مفيش قياس محفوظ لسه. سجّل وسيّب المؤقت شغال، وبعدها اضغط «حفظ».</p>';return}
     box.innerHTML='<h4 style="margin:0 0 6px">قياسات محفوظة (آخر '+list.length+')</h4>'+
         list.slice(0,8).map(r=>{
-            const d=r.at?new Date(r.at).toLocaleDateString('ar-EG-u-nu-latn'):'—';
+            const d=r.at?formatArDate(new Date(r.at)):'—';
             return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.78rem">'+
                 '<span>'+escapeHTML(d)+'</span>'+
                 '<span>لاتدفق '+Number(r.count||0)+' • '+Number(r.seconds||0)+' ث'+
@@ -813,3 +853,97 @@ function finishFluencySession(){
     alert(`📊 تقرير الطلاقة (عدّ وصفي محلي، مش درجة شدة)\n⏱️ المدة: ${speechTimerSeconds} ث\n🔁 اللاتدفقات المسجلة: ${dysfluencyCount}\n🏷️ الأنواع: ${types}\n🗣️ المقاطع المحسوبة: ${syllableCount}\n📈 معدل خام: ${rate}/دقيقة\n📊 نسبة اللاتدفق من المقاطع: ${ss===null?'—':ss+'%'}\n\nالرقم ده وصف للي اتعَدّ في الجلسة، مش SSI ولا درجة معيارية. دوّن كمان أثر التلعثم على المشاركة والتجنّب والمشاعر وسياق الكلام، واستخدم أداة معيارية منفصلة عند الحاجة.`);
     resetDysfluency();resetSpeechTimer();
 }
+
+// ============ استرجاع الجلسة بعد إعادة التحميل ============
+// المشكلة: الأخصائي لو عمل refresh أو التاب قفل، المحاولات المسجّلة تضيع والجلسة ترجع للصفر.
+// الحل: نسخة محلية من الجلسة الشغّالة بتتحفظ مع كل محاولة، وبتترجع تلقائياً لما الصفحة تفتح.
+var SESSION_DRAFT_KEY='rafeeq_active_session_v1';
+var _draftTimer=null;
+
+function _draftOwnerId(){
+    try{return (typeof currentUser!=='undefined'&&currentUser&&currentUser.id)?currentUser.id:'anon'}catch(e){return 'anon'}
+}
+
+function saveSessionDraft(){
+    try{
+        if(typeof currentSession==='undefined'||!currentSession||!currentSession.trials||!currentSession.trials.length)return;
+        if(currentSession.index>=currentSession.trials.length)return; // خلصت — مفيش حاجة نسترجعها
+        var kid=null;
+        try{kid=(typeof kids!=='undefined'&&kids)?kids.find(function(k){return k.id==currentSession.kidId}):null}catch(e){}
+        var payload={
+            v:1,savedAt:Date.now(),owner:_draftOwnerId(),
+            kidName:kid?kid.name:'',
+            session:{
+                startedAt:currentSession.startedAt,actual_duration_sec:currentSession.actual_duration_sec||0,
+                source:currentSession.source||'session',is_estimate:!!currentSession.is_estimate,
+                trials:currentSession.trials,trials_log:currentSession.trials_log||[],
+                index:currentSession.index,total:currentSession.total,independent:currentSession.independent,prompted:currentSession.prompted,
+                kidId:currentSession.kidId,sound:currentSession.sound,level:currentSession.level,protocol:currentSession.protocol,
+                isScenario:!!currentSession.isScenario,isStory:!!currentSession.isStory,isMinimalPairs:!!currentSession.isMinimalPairs,
+                scenarioName:currentSession.scenarioName||'',scenarioAsk:currentSession.scenarioAsk||'',
+                storyTitle:currentSession.storyTitle||'',pairName:currentSession.pairName||'',pairTarget:currentSession.pairTarget||null,
+                dynamic:currentSession.dynamic||null
+            }
+        };
+        localStorage.setItem(SESSION_DRAFT_KEY,JSON.stringify(payload));
+    }catch(e){}
+}
+
+function loadSessionDraft(){
+    try{
+        var raw=localStorage.getItem(SESSION_DRAFT_KEY);if(!raw)return null;
+        var d=JSON.parse(raw);if(!d||d.v!==1||!d.session||!d.session.trials||!d.session.trials.length)return null;
+        if(d.owner!==_draftOwnerId())return null;
+        if(d.session.index>=d.session.trials.length)return null;
+        return d;
+    }catch(e){return null}
+}
+
+function clearSessionDraft(){try{localStorage.removeItem(SESSION_DRAFT_KEY)}catch(e){}}
+
+function tryRestoreSessionDraft(){
+    var d=loadSessionDraft();if(!d)return false;
+    try{
+        currentSession=d.session;
+        if(typeof consecutiveSuccesses!=='undefined')consecutiveSuccesses=0;
+        if(typeof consecutiveFailures!=='undefined')consecutiveFailures=0;
+        navigateTo('session');
+        document.getElementById('session-setup')?.classList.add('hidden');
+        document.getElementById('session-game')?.classList.remove('hidden');
+        showSessionRestoreBanner(d);
+        if(currentSession.isMinimalPairs)renderMinimalPairsTrial();else renderTrial();
+        return true;
+    }catch(e){console.warn('restore failed',e);return false}
+}
+
+function showSessionRestoreBanner(d){
+    // إشعار الاسترجاع بيظهر كرسالة واحدة فوق الشاشة (مش شريط بياكل مساحة من شاشة الجلسة)،
+    // وبيفضل ظاهر 7 ثواني وفيه زر «ابدأ من جديد».
+    try{
+        var c=document.getElementById('toast-container');if(!c)return;
+        [...c.querySelectorAll('.toast')].forEach(function(x){x.remove()});
+        var n=(d.session.total||0),tot=(d.session.trials||[]).length;
+        var el=document.createElement('div');
+        el.className='toast success';el.id='session-restore-banner';el.setAttribute('role','status');
+        el.style.cssText='background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:12px;padding:10px 12px;font-size:.8rem;font-weight:800;line-height:1.6;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:360px;pointer-events:auto;box-shadow:0 10px 30px -18px rgba(16,33,46,.6)';
+        var txt=document.createElement('span');
+        txt.textContent='تم استرجاع جلستك: '+n+' من '+tot+' محاولة محفوظة'+(d.kidName?' — '+d.kidName:'');
+        var btn=document.createElement('button');
+        btn.type='button';btn.textContent='ابدأ من جديد';
+        btn.style.cssText='background:#fff;color:#065F46;border:1px solid #A7F3D0;border-radius:8px;padding:5px 9px;font-family:inherit;font-weight:800;font-size:.74rem;cursor:pointer;white-space:nowrap';
+        btn.addEventListener('click',function(){
+            clearSessionDraft();
+            try{currentSession={trials:[],trials_log:[],index:0,total:0,independent:0,prompted:0}}catch(e){}
+            el.remove();
+            navigateTo('session');
+        });
+        el.appendChild(txt);el.appendChild(btn);
+        c.appendChild(el);
+        if(window.cspBridge)try{window.cspBridge.scan(el)}catch(e){}
+        setTimeout(function(){if(el.parentElement){el.style.opacity='0';setTimeout(function(){el.remove()},300)}},7000);
+    }catch(e){}
+}
+
+// حفظ إضافي عند إخفاء الصفحة أو قفل التاب — مش بس عند تسجيل محاولة.
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSessionDraft()});
+window.addEventListener('pagehide',saveSessionDraft);

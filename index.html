@@ -89,12 +89,12 @@
     </div>
 
     <div id="app-shell" class="hidden" style="flex:1;display:flex;flex-direction:column;height:100%">
-        <div id="demo-banner" class="hidden demo-banner">⚠️ وضع تجريبي — البيانات مش هتتحفظ بعد إعادة التحميل</div>
+        <div id="demo-banner" class="hidden demo-banner">⚠️ وضع تجريبي — البيانات مش بتروح للسيرفر، وجلستك الشغالة محفوظة على الجهاز</div>
         <header class="app-header">
             <div class="brand-mark"><i class="fa-solid fa-microphone-lines"></i> رفيق</div>
             <div class="header-actions">
                 <span id="net-status" aria-label="متصل بالإنترنت">● متصل</span>
-                <button class="brand-switcher" data-onclick="openBrandMenu()" id="brand-switcher" aria-label="اختيار الفرع"><span id="brand-switcher-icon">🤝</span><span id="brand-switcher-name">رفيق الدمج</span><i class="fa-solid fa-chevron-down"></i></button>
+                <button class="brand-switcher" data-onclick="openBrandMenu()" id="brand-switcher" aria-label="اختيار الفرع"><span id="brand-switcher-icon"><i class="fa-solid fa-handshake" style="font-size:13px" aria-hidden="true"></i></span><span id="brand-switcher-name">رفيق الدمج</span><i class="fa-solid fa-chevron-down"></i></button>
                 <button class="icon-btn" data-onclick="toggleDarkMode()" id="dark-mode-btn" aria-label="الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
             </div>
         </header>
@@ -319,7 +319,7 @@
                         <div class="rp-sign-grid">
                             <div class="rp-sign-cell">
                                 <label class="input-label" for="report-reviewed-at">وقت المراجعة</label>
-                                <input type="datetime-local" id="report-reviewed-at" class="form-control">
+                                <input type="text" id="report-reviewed-at" class="form-control" readonly placeholder="وقت المراجعة">
                             </div>
                             <div class="rp-sign-cell">
                                 <label class="input-label" for="report-signature">توقيع الأخصائي المعتمد</label>
@@ -333,6 +333,7 @@
                 <textarea id="report-textarea" class="hidden"></textarea>
                 <textarea id="wa-textarea" class="hidden"></textarea>
 
+                <div id="report-demo-note" class="hidden" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;border-radius:12px;padding:10px 12px;font-size:.8rem;line-height:1.7;margin:10px 0"><strong>دي بيانات عرض.</strong> التقرير اتحفظ في المتصفح بس، والحفظ والاعتماد متاحين للأخصائي المسجّل — سجّل دخول عشان تحفظ مسودة أو تعتمد التقرير.</div>
                 <div class="rp-actions">
                     <button class="btn btn-primary w-full" data-onclick="finalizeReport()"><i class="fa-solid fa-file-signature"></i> اعتماد التقرير</button>
                     <div class="rp-actions-row">
@@ -385,6 +386,7 @@
                     <button class="rp-back" data-onclick="navigateTo('home')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                     <h2 id="history-title" class="page-title">سجل الجلسات</h2>
                 </div>
+                <div id="history-parent-entry"></div>
                 <div id="history-summary" class="dt-summary"></div>
                 <div id="history-list"></div>
             </div>
@@ -394,6 +396,7 @@
                     <button class="rp-back" data-onclick="navigateTo('home')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                     <h2 class="page-title">تقدم الطفل</h2>
                 </div>
+                <div id="progress-parent-entry"></div>
                 <div id="progress-report-content"></div>
             </div>
 
@@ -918,7 +921,7 @@
     
     <div id="record-voice-modal" class="modal-overlay"><div class="modal-content text-center"><div class="flex justify-between items-center mb-4"><h3>🎙️ سجل صوتك</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('record-voice-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="word-display" id="rec-word" style="font-size:2.5rem;color:var(--primary)">بطة</div><div class="rec-status empty" id="rec-status">اضغط "ابدأ"</div><div style="display:grid;gap:0.5rem"><button class="btn btn-primary" id="rec-start-btn" data-onclick="startRec()"><i class="fa-solid fa-microphone"></i> ابدأ</button><button class="btn btn-danger hidden" id="rec-stop-btn" data-onclick="stopRec()"><i class="fa-solid fa-stop"></i> إيقاف</button><button class="btn btn-secondary hidden" id="rec-save-btn" data-onclick="saveRec()"><i class="fa-solid fa-save"></i> حفظ</button><button class="btn btn-outline hidden" id="rec-delete-btn" data-onclick="deleteRec()" style="color:var(--danger)"><i class="fa-solid fa-trash"></i> حذف</button></div><button class="btn btn-ghost mt-3" data-onclick="closeModal('record-voice-modal')">إغلاق</button></div></div>
     
-    <div id="paywall-modal" class="modal-overlay"><div class="modal-content"><div id="referral-paywall-note" class="hidden" style="background:var(--primary-soft);color:var(--primary-dark);padding:8px 10px;border-radius:8px;font-size:0.72rem;font-weight:800;margin-bottom:0.75rem;text-align:center"></div><div class="flex justify-between items-center mb-4"><h3>ترقية</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('paywall-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="plan-card" data-onclick="selectPlan('starter',79,this)"><div class="flex justify-between"><h4 style="margin:0">Starter</h4><div style="font-weight:800">79 ج</div></div></div><div class="plan-card selected" data-onclick="selectPlan('pro',199,this)"><div class="flex justify-between"><h4 style="margin:0">Pro</h4><div style="font-weight:800;color:var(--primary)">199 ج</div></div></div><div class="plan-card" data-onclick="selectPlan('clinic',499,this)"><div class="flex justify-between"><h4 style="margin:0">Clinic</h4><div style="font-weight:800">499 ج</div></div></div><div class="mt-4" style="background:#f8fafc;border-radius:var(--radius-md);padding:1rem"><p style="text-align:center;margin-bottom:0.75rem;font-weight:700">اختر وسيلة الدفع:</p><div style="display:flex;gap:0.5rem"><div style="flex:1;background:#fff;padding:0.75rem;border-radius:10px;text-align:center;border:2px solid #ef4444"><i class="fa-solid fa-mobile-screen-button" style="font-size:1.5rem;color:#ef4444"></i><div style="font-weight:700;font-size:0.85rem">فودافون</div><div style="font-size:0.78rem;direction:ltr;font-weight:700">01080658767</div></div><div style="flex:1;background:#fff;padding:0.75rem;border-radius:10px;text-align:center;border:2px solid #8b5cf6"><i class="fa-solid fa-bolt" style="font-size:1.5rem;color:#8b5cf6"></i><div style="font-weight:700;font-size:0.85rem">InstaPay</div><div style="font-size:0.78rem;direction:ltr;font-weight:700">01080658767</div></div></div></div><input type="file" id="receipt-upload" accept="image/*" class="hidden" data-onclick="event.stopPropagation()" data-onchange="handleReceiptUpload(this)"><button id="btn-pay-now" class="btn btn-primary w-full mt-4" data-onclick="document.getElementById('receipt-upload').click()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع الإيصال</button></div></div>
+    <div id="paywall-modal" class="modal-overlay"><div class="modal-content"><div id="referral-paywall-note" class="hidden" style="background:var(--primary-soft);color:var(--primary-dark);padding:8px 10px;border-radius:8px;font-size:0.72rem;font-weight:800;margin-bottom:0.75rem;text-align:center"></div><div class="flex justify-between items-center mb-4"><h3>ترقية</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('paywall-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="plan-card" data-onclick="selectPlan('starter',79,this)"><div class="flex justify-between"><h4 style="margin:0">Starter</h4><div style="font-weight:800">79 ج</div></div></div><div class="plan-card selected" data-onclick="selectPlan('pro',199,this)"><div class="flex justify-between"><h4 style="margin:0">Pro</h4><div style="font-weight:800;color:var(--primary)">199 ج</div></div></div><div class="plan-card" data-onclick="selectPlan('clinic',499,this)"><div class="flex justify-between"><h4 style="margin:0">Clinic</h4><div style="font-weight:800">499 ج</div></div></div><div class="mt-4" style="background:#f8fafc;border-radius:var(--radius-md);padding:1rem"><p style="text-align:center;margin-bottom:0.75rem;font-weight:700">اختر وسيلة الدفع:</p><div style="display:flex;gap:0.5rem"><div style="flex:1;background:#fff;padding:0.75rem;border-radius:10px;text-align:center;border:2px solid #ef4444"><i class="fa-solid fa-mobile-screen-button" style="font-size:1.5rem;color:#ef4444"></i><div style="font-weight:700;font-size:0.85rem">فودافون</div><div style="font-size:0.78rem;direction:ltr;font-weight:700">01080658767</div></div><div style="flex:1;background:#fff;padding:0.75rem;border-radius:10px;text-align:center;border:2px solid #8b5cf6"><i class="fa-solid fa-bolt" style="font-size:1.5rem;color:#8b5cf6"></i><div style="font-weight:700;font-size:0.85rem">InstaPay</div><div style="font-size:0.78rem;direction:ltr;font-weight:700">01080658767</div></div></div></div><p style="text-align:center;font-size:0.72rem;color:#64748B;line-height:1.75;margin:0.75rem 0 0">بعد التحويل، ارفع صورة الإيصال. الاشتراك بيتفعّل بعد مراجعة الإيصال.</p><input type="file" id="receipt-upload" accept="image/*" class="hidden" data-onclick="event.stopPropagation()" data-onchange="handleReceiptUpload(this)"><button id="btn-pay-now" class="btn btn-primary w-full mt-4" data-onclick="document.getElementById('receipt-upload').click()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع الإيصال</button></div></div>
     
     <div id="admin-login-modal" class="modal-overlay"><div class="modal-content" style="max-width:320px;text-align:center"><div class="flex justify-between items-center" style="margin-bottom:0.25rem"><h3 style="margin:0">دخول الأدمن</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('admin-login-modal')" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div><p style="font-size:0.85rem;color:var(--text-muted);margin:0.5rem 0">اضغط دخول للمتابعة</p><button class="btn btn-primary w-full mt-2" data-onclick="verifyAdmin()">دخول</button></div></div>
     
@@ -962,7 +965,7 @@
     
     <div id="safari-warning-modal" class="modal-overlay"><div class="modal-content" style="text-align:center"><div style="font-size:3rem">🍎</div><h2>تنبيه Safari</h2><p style="margin:1rem 0">استخدم Chrome للتقييم الصوتي.</p><button class="btn btn-primary w-full" data-onclick="closeModal('safari-warning-modal')">فهمت</button></div></div>
     
-    <div id="onboarding-modal" class="modal-overlay"><div class="modal-content"><div style="text-align:center;margin-bottom:1.5rem"><div style="font-size:3rem">👋</div><h2>أهلاً بك</h2></div><div id="onboarding-content"></div><button class="btn btn-primary w-full mt-3" id="onboarding-next" data-onclick="nextOnboarding()">التالي</button><button class="btn btn-ghost w-full mt-1" data-onclick="skipOnboarding()">تخطي</button></div></div>
+    <div id="onboarding-modal" class="modal-overlay"><div class="modal-content"><div style="text-align:center;margin-bottom:1.5rem"><div style="line-height:1"><img class="ui-emoji" src="assets/emoji/1f44b.svg" data-ch="👋" alt="" width="52" height="52" decoding="async"></div><h2>أهلاً بك</h2></div><div id="onboarding-content"></div><button class="btn btn-primary w-full mt-3" id="onboarding-next" data-onclick="nextOnboarding()">التالي</button><button class="btn btn-ghost w-full mt-1" data-onclick="skipOnboarding()">تخطي</button></div></div>
     
     <div id="parent-access-modal" class="modal-overlay"><div class="modal-content" style="text-align:center"><div style="font-size:2.5rem;color:var(--primary)">🔐</div><h2>بوابة الأهل</h2><input type="tel" id="parent-pin-input" class="form-control text-center" placeholder="••••••" maxlength="6" inputmode="numeric" style="font-size:1.5rem;letter-spacing:0.5rem;font-weight:800;margin:1rem 0"><button class="btn btn-primary w-full" data-onclick="verifyParentPin()">دخول</button><button class="btn btn-ghost w-full mt-2" data-onclick="cancelParentAccess()">إلغاء</button></div></div>
     
@@ -986,7 +989,7 @@
     
     <div id="advanced-progress-modal" class="modal-overlay"><div class="modal-content" style="max-width:700px"><div class="flex justify-between items-center mb-4"><h3>📈 تقرير التقدم المتقدم</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('advanced-progress-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="advanced-progress-content"></div></div></div>
     
-    <div id="note-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>📝 مفكرة سريعة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('note-modal')"><i class="fa-solid fa-xmark"></i></button></div><textarea id="quick-note-text" class="form-control" rows="6" placeholder="اكتب ملاحظاتك..."></textarea><button class="btn btn-primary w-full mt-2" data-onclick="saveQuickNote()">حفظ</button><div id="quick-notes-list" style="margin-top:1rem"></div></div></div>
+    <div id="note-modal" class="modal-overlay"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3>📝 مفكرة سريعة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('note-modal')"><i class="fa-solid fa-xmark"></i></button></div><div class="input-group" style="margin-bottom:8px"><label class="input-label">الطفل</label><select id="notes-kid-select" class="form-control" data-onchange="renderQuickNotes()"></select></div><div id="clinical-sync-badge" class="hidden" style="font-size:.74rem;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:6px 10px;margin-bottom:8px"></div><textarea id="quick-note-text" class="form-control" rows="6" placeholder="اكتب ملاحظاتك..."></textarea><button class="btn btn-primary w-full mt-2" data-onclick="saveQuickNote()">حفظ</button><div id="quick-notes-list" style="margin-top:1rem"></div></div></div>
 
     <!-- نافذة كلمة مرور النسخة المشفّرة: حقل مخفي بدل prompt() عشان الكلمة ما تظهرش على الشاشة -->
     <div id="vault-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title"><div class="modal-content" style="max-width:420px"><div class="flex justify-between items-center mb-4"><h3 id="vault-modal-title">🔐 نسخة مشفّرة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeVaultDialog()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div><p id="vault-modal-hint" style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.75rem"></p><div class="input-group"><label class="input-label" for="vault-password">كلمة المرور</label><input type="password" id="vault-password" class="form-control" autocomplete="new-password" maxlength="128"></div><div class="input-group hidden" id="vault-confirm-group"><label class="input-label" for="vault-confirm">تأكيد كلمة المرور</label><input type="password" id="vault-confirm" class="form-control" autocomplete="new-password" maxlength="128"></div><p id="vault-error" role="alert" style="font-size:0.78rem;color:var(--danger);min-height:1.1em;margin:0.4rem 0"></p><div class="flex gap-2 w-full"><button class="btn btn-primary w-full" id="vault-submit-btn" data-onclick="submitVaultDialog()">تشفير</button><button class="btn btn-outline" data-onclick="closeVaultDialog()">إلغاء</button></div></div></div>
@@ -1287,6 +1290,7 @@
 <script src="crypto-vault.js"></script>
 
 <!-- التطبيق الأساسي -->
+<script src="clinical-store.js"></script>
 <script src="app.js"></script>
 
 <!-- الإضافات العشر (بعد app.js وقبل جسر الأحداث) -->

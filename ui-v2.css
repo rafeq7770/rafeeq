@@ -477,7 +477,10 @@ body.dark-mode #auth-screen { background: linear-gradient(170deg, #0B1526 0%, #0
 .sx-bar-track { width: 100%; max-width: 150px; height: 4px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .sx-bar-track i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .25s ease; }
 
-.sx-stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.sx-stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; overflow-y: auto; overflow-x: hidden; }
+/* توسيط آمن: لو المحتوى أطول من المساحة بيتزحلق بدل ما يتراكب على الشريط والأزرار */
+.sx-stage > .sx-stage-top { margin-top: auto; }
+.sx-stage > #game-hint { margin-bottom: auto; }
 .sx-stage-top { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .sx-level { flex: 0 0 auto; font-size: .7rem; font-weight: 800; color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
 #session-game .mascot-container { width: 30px !important; height: 30px !important; margin: 0 !important; flex: 0 0 auto; }
@@ -749,3 +752,17 @@ input[type="date"], input[type="time"], input[type="datetime-local"] { min-width
   .rp-fact { min-width: 0; }
   .page-title { font-size: 1.02rem; }
 }
+
+/* ---------- أرضية قراءة: مفيش نص واجهة أقل من 11px ---------- */
+.horizontal-scroll .scenario-btn span:last-child,
+.nav-item,
+.sx-errors-label,
+#voice-cmd-status,
+.hist-sub,
+.pg-card-head span,
+.rp-sign-cell .input-label,
+#net-status,
+.auth-legal,
+#view-session #session-setup > p,
+.sx-note-caret,
+.section-head .link-btn i { font-size: .7rem !important; }

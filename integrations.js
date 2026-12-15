@@ -256,6 +256,7 @@
     var c = el('progress-report-content');
     if (!c) return;
     if (!kid) { if (typeof navigateTo === 'function') navigateTo('progress'); return; }
+    try { if (typeof renderParentPortalEntry === 'function') renderParentPortalEntry('progress-parent-entry', kid); } catch (e) {}
     var ks = kidSessions(id);
     var html = '<div class="dt-summary">' + kidSummary(kid, ks) + '</div>';
     if (!ks.length) {
@@ -501,7 +502,10 @@
     var dur = Number(s.actual_duration_sec) || 0;
 
     // ✅ S = اللي اتقال واتلاحظ، مش استنتاج من نسبة الدقة.
-    var S = '<p style="margin-bottom:8px;"><strong>الهدف المسجّل للطفل:</strong> ' + escapeHTML((kid && kid.current_goal) ? kid.current_goal : 'غير مسجّل') + '</p>' +
+    var planGoal = (kid && kid.current_goal) ? kid.current_goal : 'غير مسجّل';
+    var planMismatch = planGoal !== 'غير مسجّل' && sound && planGoal.indexOf(sound) === -1;
+    var S = '<p style="margin-bottom:8px;"><strong>هدف الجلسة:</strong> ' + escapeHTML(targetStr) + '</p>' +
+      '<p style="margin-bottom:8px;"><strong>هدف الخطة المسجّل للطفل:</strong> ' + escapeHTML(planGoal) + (planMismatch ? ' <span style="color:#B45309">(مختلف عن هدف الجلسة — راجع الخطة قبل الاعتماد)</span>' : '') + '</p>' +
       '<p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ' + (escapeHTML(notes) || 'لا توجد ملاحظات إضافية.') + '</p>' +
       '<p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>';
     var O = '<table style="width:100%; border-collapse: collapse; margin-top: 5px;">' +
@@ -547,7 +551,7 @@
   function fillReport(r, s) {
     if (!el('rep-kid-name')) return;
     el('rep-kid-name').innerText = r.kid.name || '—';
-    el('rep-date').innerText = s && s.created_at ? fullDate(s.created_at) : new Date().toLocaleDateString('ar-EG-u-nu-latn');
+    el('rep-date').innerText = s && s.created_at ? fullDate(s.created_at) : formatArDate(new Date());
     el('rep-kid-info').innerText = (r.kid.name || '—') + (r.kid.age ? ' (' + r.kid.age + ' سنوات)' : '');
     var u = userObj();
     el('rep-therapist').innerText = (u && u.user_metadata && u.user_metadata.name) || (profileObj() && profileObj().name) || 'الأخصائي';
@@ -562,9 +566,7 @@
     var rev = el('report-reviewed-at');
     if (rev && !rev.value) {
       try {
-        var d = new Date();
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-        rev.value = d.toISOString().slice(0, 16);
+        var _d=new Date();var _M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var _h=_d.getHours();var _ap=_h>=12?'م':'ص';var _h12=_h%12||12;var _mi=('0'+_d.getMinutes()).slice(-2);rev.value=_d.getDate()+' '+_M[_d.getMonth()]+' '+_d.getFullYear()+'، '+_h12+':'+_mi+' '+_ap;
       } catch (e) {}
     }
   }

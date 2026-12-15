@@ -173,6 +173,10 @@ function updateUI(){
 function renderChart(){if(typeof Chart==='undefined')return;const canvas=document.getElementById('progressChart');if(!canvas)return;if(chartInstance)chartInstance.destroy();const last5=sessions.slice(0,5).reverse();chartInstance=new Chart(canvas.getContext('2d'),{type:'line',data:{labels:last5.length?last5.map((_,i)=>`ج${i+1}`):['—'],datasets:[{data:last5.length?last5.map(s=>Math.round(((s.independent_count||s.correct_count||0)/Math.max(1,s.total_attempts))*100)):[0],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.15)',fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}})}
 
 function navigateTo(v){
+    // تنضيف مخلفات الشاشة اللي فاتت: رسايل، برومبت التكيّف، وكونفيتي
+    try{[...document.querySelectorAll('#toast-container .toast')].forEach(function(x){x.remove()})}catch(e){}
+    try{if(typeof clearAdaptivePrompt==='function')clearAdaptivePrompt()}catch(e){}
+    try{if(window.confetti&&typeof confetti.reset==='function')confetti.reset();document.querySelectorAll('canvas').forEach(function(c){if(c&&c.style&&c.style.position==='fixed'&&c.style.pointerEvents==='none'){try{var g=c.getContext('2d');if(g)g.clearRect(0,0,c.width,c.height)}catch(e){}}})}catch(e){}
     restoreTherapistSessions(); // بوابة الأهل لا تترك جلسات الأخصائي مستبدلة
     triggerHaptic();
     if(speechTimerInterval){clearInterval(speechTimerInterval);speechTimerInterval=null;}
@@ -191,6 +195,9 @@ function navigateTo(v){
     if (['daily-plan', 'clinic-reports'].includes(v)) activeTarget = 'home';
     document.querySelector(`.nav-item[data-target="${activeTarget}"]`)?.classList.add('active');
     if(v==='session'){document.getElementById('session-setup')?.classList.remove('hidden');document.getElementById('session-game')?.classList.add('hidden');updateHierarchyStatus()}
+    try{document.querySelectorAll('canvas').forEach(function(c){if(c&&c.style&&c.style.position==='fixed'&&c.style.pointerEvents==='none'){c.style.display=(v==='report')?'none':''}})}catch(e){}
+    try{var _dn=document.getElementById('report-demo-note');if(_dn){var _demo=!(currentUser&&currentUser.id&&currentUser.id!=='demo-user');_dn.classList.toggle('hidden',!_demo)}}catch(e){}
+    if(v==='report'){var _cc=function(){try{if(window.confetti&&typeof confetti.reset==='function')confetti.reset();document.querySelectorAll('canvas').forEach(function(c){if(c&&c.style&&c.style.position==='fixed'&&c.style.pointerEvents==='none'){try{var g=c.getContext('2d');if(g)g.clearRect(0,0,c.width,c.height)}catch(e){}}})}catch(e){}};_cc();setTimeout(_cc,600);setTimeout(_cc,1400);setTimeout(_cc,2600);}
     if(v==='library')renderLibContent();
     if(v==='voice'){ voiceListLimit = 50; renderVoiceList(); } // ✅ reset limit
     if(v==='wordbank')renderCustomWords();
@@ -1147,7 +1154,7 @@ function notifyVoiceUnsupported(){
 function checkBrowser(){}
 const ONBOARDING_STEPS=[{icon:'👦',title:'أضف طفلك',desc:'اضغط إضافة'},{icon:'🎙️',title:'سجل صوتك',desc:'اذهب للأصوات'},{icon:'🎮',title:'ابدأ جلسة',desc:'سجل التلميحات'}];
 function showOnboarding(){onboardingStep=0;renderOnboardingStep();document.getElementById('onboarding-modal')?.classList.add('active')}
-function renderOnboardingStep(){const s=ONBOARDING_STEPS[onboardingStep];const el=document.getElementById('onboarding-content');if(!el)return;el.innerHTML=`<div style="text-align:center;padding:1rem 0"><div style="font-size:4rem">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p><div style="margin-top:1rem;font-size:0.75rem;color:var(--text-muted)">${onboardingStep+1} من ${ONBOARDING_STEPS.length}</div></div>`;const nb=document.getElementById('onboarding-next');if(nb)nb.innerText=onboardingStep===ONBOARDING_STEPS.length-1?'ابدأ':'التالي'}
+function renderOnboardingStep(){const s=ONBOARDING_STEPS[onboardingStep];const el=document.getElementById('onboarding-content');if(!el)return;el.innerHTML=`<div style="text-align:center;padding:1rem 0"><div style="line-height:1">${(typeof uiEmoji==='function')?uiEmoji(s.icon,null,64):s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p><div style="margin-top:1rem;font-size:0.75rem;color:var(--text-muted)">${onboardingStep+1} من ${ONBOARDING_STEPS.length}</div></div>`;const nb=document.getElementById('onboarding-next');if(nb)nb.innerText=onboardingStep===ONBOARDING_STEPS.length-1?'ابدأ':'التالي'}
 function nextOnboarding(){onboardingStep++;if(onboardingStep>=ONBOARDING_STEPS.length){skipOnboarding();return}renderOnboardingStep()}
 function skipOnboarding(){localStorage.setItem('raf_onboarded',Date.now().toString());closeModal('onboarding-modal');checkBrowser()}
 
@@ -1514,15 +1521,87 @@ function renderParentAISRows(box,rows){
 }
 
 // ============ HISTORY & PROGRESS ============
-function openKidHistory(id){const kid=kids.find(k=>k.id===id);if(!kid)return;const ht=document.getElementById('history-title');if(ht)ht.innerHTML=`<i class="fa-solid fa-clock-rotate-left text-primary"></i> سجل ${escapeHTML(kid.name)}`;navigateTo('history');renderHistory(id)}
-function renderHistory(id){const c=document.getElementById('history-list');if(!c)return;let f=id?sessions.filter(s=>s.child_id===id):sessions;if(f.length===0){c.innerHTML='<div class="card text-center" style="padding:2rem"><p>لا يوجد جلسات</p></div>';return}c.innerHTML=f.map((s,i)=>{const d=s.created_at?new Date(s.created_at).toLocaleDateString('ar-EG-u-nu-latn'):'—';const p=Math.round(((s.independent_count||0)/Math.max(1,s.total_attempts))*100);return`<div class="card" style="border-right:4px solid ${p>=80?'var(--secondary)':'var(--accent)'}"><div class="flex justify-between mb-2"><div><strong>${escapeHTML(s.child_name)||'—'} • /${s.target_sound||''}/</strong><br><span style="font-size:0.75rem;color:var(--text-muted)">${d}</span></div><div style="text-align:left"><div style="font-weight:800;color:${p>=80?'var(--secondary)':'var(--accent)'}">${p}%</div></div></div></div>`}).join('')}
-function openProgressReport(id){const kid=kids.find(k=>k.id===id);if(!kid)return;const ks=sessions.filter(s=>s.child_id===id);const c=document.getElementById('progress-report-content');if(!c)return;if(ks.length===0){c.innerHTML=`<div class="card text-center"><h3>${escapeHTML(kid.name)}</h3><p>لا يوجد جلسات</p></div>`;navigateTo('progress');return}const avg=Math.round(ks.reduce((a,b)=>a+((b.independent_count||0)/Math.max(1,b.total_attempts)*100),0)/ks.length);c.innerHTML=`<div class="card text-center"><h2>${escapeHTML(kid.name)}</h2><p>${kid.age||'—'} سنة</p></div><div class="card text-center" style="border:2px solid var(--primary)"><div style="font-size:3rem;font-weight:800;color:var(--primary)">${avg}%</div><p>متوسط الدقة</p><p style="font-size:0.85rem;color:var(--text-muted)">${ks.length} جلسة</p></div><button class="btn btn-outline w-full" data-onclick="exportProgressPDF()"><i class="fa-solid fa-file-pdf text-danger"></i> PDF</button>`;navigateTo('progress')}
+
+// ===== مدخل بوابة الأهل داخل شاشة الطفل نفسها (مش أيقونة مشاركة بس) =====
+function renderParentPortalEntry(hostId,kid){
+    const host=document.getElementById(hostId);if(!host)return;
+    if(!kid){host.innerHTML='';return}
+    host.innerHTML=`<div class="card" style="margin:0 0 12px;border-right:4px solid var(--primary)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:38px;height:38px;border-radius:12px;background:#E0F2FE;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.05rem"><i class="fa-solid fa-user-shield"></i></div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:.95rem;color:var(--ink)">بوابة الأهل — ${escapeHTML(kid.name)}</div>
+          <div style="font-size:.74rem;color:var(--ink-3);font-weight:700;line-height:1.6">ولي الأمر يفتح رابط المتابعة بكود الدخول ويشوف التقدم والجلسات</div>
+        </div>
+      </div>
+      <button class="btn btn-primary w-full" data-onclick="shareParentLink('${kid.id}')" style="min-height:44px"><i class="fa-solid fa-up-right-from-square"></i> افتح رابط بوابة الأهل</button>
+      <button class="btn btn-ghost w-full mt-2" data-onclick="openParentPinFor('${kid.id}')" style="font-size:.78rem;min-height:38px"><i class="fa-solid fa-key"></i> عرض كود الدخول (PIN)</button>
+    </div>`;
+    if(window.cspBridge)try{window.cspBridge.scan(host)}catch(e){}
+}
+function openParentPinFor(id){
+    const kid=(kids||[]).find(k=>k.id===id);if(!kid)return;
+    const box=document.getElementById('parent-pin-value');if(box)box.textContent=kid.parent_pin||'—';
+    openModal('parent-pin-modal');
+}
+
+function openKidHistory(id){const kid=kids.find(k=>k.id===id);if(!kid)return;const ht=document.getElementById('history-title');if(ht)ht.innerHTML=`<i class="fa-solid fa-clock-rotate-left text-primary"></i> سجل ${escapeHTML(kid.name)}`;try{renderParentPortalEntry('history-parent-entry',kid)}catch(e){};navigateTo('history');renderHistory(id)}
+function renderHistory(id){const c=document.getElementById('history-list');if(!c)return;let f=id?sessions.filter(s=>s.child_id===id):sessions;if(f.length===0){c.innerHTML='<div class="card text-center" style="padding:2rem"><p>لا يوجد جلسات</p></div>';return}c.innerHTML=f.map((s,i)=>{const d=s.created_at?formatArDate(new Date(s.created_at)):'—';const p=Math.round(((s.independent_count||0)/Math.max(1,s.total_attempts))*100);return`<div class="card" style="border-right:4px solid ${p>=80?'var(--secondary)':'var(--accent)'}"><div class="flex justify-between mb-2"><div><strong>${escapeHTML(s.child_name)||'—'} • /${s.target_sound||''}/</strong><br><span style="font-size:0.75rem;color:var(--text-muted)">${d}</span></div><div style="text-align:left"><div style="font-weight:800;color:${p>=80?'var(--secondary)':'var(--accent)'}">${p}%</div></div></div></div>`}).join('')}
+function openProgressReport(id){const kid=kids.find(k=>k.id===id);if(!kid)return;const ks=sessions.filter(s=>s.child_id===id);const c=document.getElementById('progress-report-content');if(!c)return;if(ks.length===0){c.innerHTML=`<div class="card text-center"><h3>${escapeHTML(kid.name)}</h3><p>لا يوجد جلسات</p></div>`;try{renderParentPortalEntry('progress-parent-entry',kid)}catch(e){};navigateTo('progress');return}const avg=Math.round(ks.reduce((a,b)=>a+((b.independent_count||0)/Math.max(1,b.total_attempts)*100),0)/ks.length);c.innerHTML=`<div class="card text-center"><h2>${escapeHTML(kid.name)}</h2><p>${kid.age||'—'} سنة</p></div><div class="card text-center" style="border:2px solid var(--primary)"><div style="font-size:3rem;font-weight:800;color:var(--primary)">${avg}%</div><p>متوسط الدقة</p><p style="font-size:0.85rem;color:var(--text-muted)">${ks.length} جلسة</p></div><button class="btn btn-outline w-full" data-onclick="exportProgressPDF()"><i class="fa-solid fa-file-pdf text-danger"></i> PDF</button>`;try{renderParentPortalEntry('progress-parent-entry',kid)}catch(e){};navigateTo('progress')}
 function exportProgressPDF(){if(typeof html2pdf==='undefined')return showToast('المكتبة مش محملة','error');html2pdf().set({margin:10,filename:`Progress_${Date.now()}.pdf`}).from(document.getElementById('progress-report-content')).save()}
 
 // ============ TOOLS ============
-function openSessionPlanner(){openModal('planner-modal');const c=document.getElementById('planner-content');if(!c)return;const saved=JSON.parse(localStorage.getItem('rafeeq_plans')||'[]');c.innerHTML=`<div class="card" style="background:#f0f9ff"><h4>خطة جديدة</h4><div class="input-group mt-2"><label class="input-label">هدف الجلسة</label><input type="text" id="plan-goal" class="form-control" placeholder="مثال: نطق /س/"></div><div class="input-group"><label class="input-label">الأنشطة</label><textarea id="plan-activities" class="form-control" rows="2"></textarea></div><div class="input-group"><label class="input-label">التلميحات</label><select id="plan-hints" class="form-control"><option value="visual">بصري</option><option value="verbal">لفظي</option><option value="tactile">لمسي</option><option value="full">كامل</option></select></div><button class="btn btn-primary w-full" data-onclick="saveSessionPlan()">حفظ الخطة</button></div><h4 style="margin-top:1rem">الخطط المحفوظة</h4><div id="plans-list">${saved.length?saved.map((p,i)=>`<div class="card" style="border-right:4px solid var(--primary);padding:0.75rem"><div style="font-weight:700">${escapeHTML(p.goal)}</div><div style="font-size:0.75rem;color:var(--text-muted)">${escapeHTML(p.activities)||'—'}</div><button class="btn btn-sm btn-outline mt-2" data-onclick="deleteSessionPlan(${i})" style="color:var(--danger)">حذف</button></div>`).join(''):'<p style="text-align:center;color:var(--text-muted);font-size:0.85rem">لا توجد خطط</p>'}</div>`}
-function saveSessionPlan(){const goal=document.getElementById('plan-goal').value.trim();if(!goal)return showToast('أدخل الهدف','error');const activities=document.getElementById('plan-activities').value.trim();const hints=document.getElementById('plan-hints').value;const saved=JSON.parse(localStorage.getItem('rafeeq_plans')||'[]');saved.push({goal,activities,hints,date:new Date().toISOString()});localStorage.setItem('rafeeq_plans',JSON.stringify(saved));showToast('✅ تم الحفظ','success');openSessionPlanner()}
-function deleteSessionPlan(i){const saved=JSON.parse(localStorage.getItem('rafeeq_plans')||'[]');saved.splice(i,1);localStorage.setItem('rafeeq_plans',JSON.stringify(saved));openSessionPlanner()}
+async function openSessionPlanner(){
+    openModal('planner-modal');
+    const c=document.getElementById('planner-content');if(!c)return;
+    fillClinicalKidSelect('plan-kid-select');
+    c.innerHTML=`<div class="card" style="background:#f0f9ff"><h4>خطة جديدة</h4>
+      <div class="input-group mt-2"><label class="input-label">الطفل</label><select id="plan-kid-select" class="form-control"></select></div>
+      <div class="input-group"><label class="input-label">هدف الجلسة</label><input type="text" id="plan-goal" class="form-control" placeholder="مثال: نطق /س/"></div>
+      <div class="input-group"><label class="input-label">الأنشطة</label><textarea id="plan-activities" class="form-control" rows="2"></textarea></div>
+      <div class="input-group"><label class="input-label">التلميحات</label><select id="plan-hints" class="form-control"><option value="visual">بصري</option><option value="verbal">لفظي</option><option value="tactile">لمسي</option><option value="full">كامل</option></select></div>
+      <button class="btn btn-primary w-full" data-onclick="saveSessionPlan()">حفظ الخطة</button></div>
+      <h4 style="margin-top:1rem">الخطط المحفوظة</h4><div id="plans-list"><p style="text-align:center;color:var(--text-muted);font-size:0.85rem">بيتم التحميل…</p></div>`;
+    fillClinicalKidSelect('plan-kid-select');
+    const sel=document.getElementById('plan-kid-select');
+    if(sel)sel.addEventListener('change',renderSessionPlans);
+    await renderSessionPlans();
+}
+async function renderSessionPlans(){
+    const host=document.getElementById('plans-list');if(!host)return;
+    const kidId=document.getElementById('plan-kid-select')?.value||'';
+    let rows=[];
+    if(typeof CS!=='undefined'&&CS.signedIn()){
+        const r=await CS.listPlans(kidId);rows=r.rows||[];
+        if(r.error){host.innerHTML='<p style="text-align:center;color:var(--danger);font-size:.82rem">تعذر تحميل الخطط: '+escapeHTML(r.error)+'</p>';return}
+    }else{
+        if(typeof CS!=='undefined')rows=CS.localItems('plan',kidId);
+        if(!rows.length){try{rows=(JSON.parse(localStorage.getItem('rafeeq_plans')||'[]')).map((p,i)=>({id:'local-'+i,goal:p.goal,activities:p.activities}))}catch(e){rows=[]}}
+    }
+    host.innerHTML = rows.length ? rows.map(p=>`<div class="card" style="border-right:4px solid var(--primary);padding:0.75rem"><div style="font-weight:700">${escapeHTML(p.goal||'')}</div><div style="font-size:0.75rem;color:var(--text-muted)">${escapeHTML(p.activities||'')||'—'}</div><button class="btn btn-sm btn-outline mt-2" data-onclick="deleteSessionPlan('${p.id}')" style="color:var(--danger)">حذف</button></div>`).join('') : '<p style="text-align:center;color:var(--text-muted);font-size:0.85rem">لا توجد خطط</p>';
+}
+async function saveSessionPlan(){
+    const goal=document.getElementById('plan-goal').value.trim();if(!goal)return showToast('أدخل الهدف','error');
+    const activities=document.getElementById('plan-activities').value.trim();
+    const hints=document.getElementById('plan-hints').value;
+    const kidId=document.getElementById('plan-kid-select')?.value||'';
+    if(!kidId)return showToast('اختر الطفل الأول','error');
+    let res={ok:true,local:true};
+    if(typeof CS!=='undefined')res=await CS.addPlan(kidId,goal,activities,hints);
+    if(!res||!res.ok)return showToast('مش قادر أحفظ الخطة — جرّب تاني','error');
+    await renderSessionPlans();
+    showToast(res.local?'⚠️ الخطة محفوظة على الجهاز — هتترفع لما الشبكة ترجع':'✅ تم الحفظ','success');
+    if(res.local&&typeof CS!=='undefined')CS.renderSyncBadge();
+}
+async function deleteSessionPlan(id){
+    if(typeof CS!=='undefined'&&CS.signedIn()&&id&&String(id).indexOf('local-')!==0){
+        const r=await CS.deletePlan(id);
+        if(!r.ok)return showToast('تعذر الحذف من السيرفر','error');
+    }else{
+        try{const saved=JSON.parse(localStorage.getItem('rafeeq_plans')||'[]');const i=Number(String(id).replace('local-',''));if(!isNaN(i)){saved.splice(i,1);localStorage.setItem('rafeeq_plans',JSON.stringify(saved))}}catch(e){}
+    }
+    await renderSessionPlans();
+}
 
 function startRewardSystem(){rewardCount=parseInt(localStorage.getItem('rafeeq_rewards')||'0');document.getElementById('reward-count').innerText=rewardCount;updateRewardVisual();openModal('reward-modal')}
 function addReward(){rewardCount++;localStorage.setItem('rafeeq_rewards',rewardCount);document.getElementById('reward-count').innerText=rewardCount;updateRewardVisual();playSound('success');confetti({particleCount:30})}
@@ -1605,8 +1684,41 @@ async function saveBaseline(){
     closeModal('baseline-modal');updateUI();
 }
 
-function openGeneralizationTracker(){openModal('generalization-modal');const c=document.getElementById('generalization-content');if(!c)return;if(kids.length===0){c.innerHTML='<p>أضف طفل أول</p>';return}const gen=JSON.parse(localStorage.getItem('rafeeq_generalization')||'{}');let html=`<div class="input-group"><label class="input-label">الطفل</label><select id="gen-kid" class="form-control">${kids.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')}</select></div>`;html+=`<div class="card"><h4>سجل التعميم</h4>`;['home','school','clinic'].forEach(env=>{const labels={home:'🏠 في البيت',school:'🏫 في المدرسة',clinic:'🏥 في العيادة'};html+=`<div style="margin-top:0.75rem"><label class="input-label">${labels[env]}</label><select class="form-control" data-onchange="saveGeneralization('${env}',this.value)"><option value="">-- اختر --</option><option value="yes">✅ بيستخدمها</option><option value="sometimes">⚠️ أحياناً</option><option value="no">❌ لسه</option></select></div>`});html+=`</div>`;c.innerHTML=html}
-function saveGeneralization(env,val){const gen=JSON.parse(localStorage.getItem('rafeeq_generalization')||'{}');const kidId=document.getElementById('gen-kid')?.value||'default';if(!gen[kidId])gen[kidId]={};gen[kidId][env]=val;localStorage.setItem('rafeeq_generalization',JSON.stringify(gen));if(val)showToast('✅ تم الحفظ','success')}
+async function openGeneralizationTracker(){
+    openModal('generalization-modal');
+    const c=document.getElementById('generalization-content');if(!c)return;
+    if(!kids||kids.length===0){c.innerHTML='<p>أضف طفل أول</p>';return}
+    c.innerHTML=`<div class="input-group"><label class="input-label">الطفل</label><select id="gen-kid" class="form-control" data-onchange="renderGeneralizationRows()">${kids.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')}</select></div>
+      <div class="card"><h4>سجل التعميم</h4><div id="gen-rows"><p style="font-size:.82rem;color:var(--text-muted)">بيتم التحميل…</p></div>
+      <p style="font-size:.72rem;color:var(--text-muted);margin:8px 0 0">التعميم بيتسجل لكل بيئة على حدة، ولو سجلت نفس البيئة تاني بيتحدّث مش بيتكرر.</p></div>`;
+    await renderGeneralizationRows();
+}
+async function renderGeneralizationRows(){
+    const host=document.getElementById('gen-rows');if(!host)return;
+    const kidId=document.getElementById('gen-kid')?.value||'';
+    let gen={};
+    if(typeof CS!=='undefined'&&CS.signedIn()) gen=await CS.getGeneralization(kidId);
+    else { try{const all=JSON.parse(localStorage.getItem('rafeeq_generalization')||'{}');gen=all[kidId]||{}}catch(e){gen={}} }
+    const labels={home:'🏠 في البيت',school:'🏫 في المدرسة',clinic:'🏥 في العيادة'};
+    host.innerHTML=['home','school','clinic'].map(env=>{
+        const cur=gen[env]||'';
+        const opt=(v,t)=>`<option value="${v}"${cur===v?' selected':''}>${t}</option>`;
+        return `<div style="margin-top:0.75rem"><label class="input-label">${labels[env]}</label>
+          <select class="form-control" data-onchange="saveGeneralization('${env}',this.value)">
+            <option value=""${cur?'':' selected'}>-- اختر --</option>${opt('yes','✅ بيستخدمها')}${opt('sometimes','⚠️ أحياناً')}${opt('no','❌ لسه')}
+          </select></div>`;
+    }).join('');
+}
+async function saveGeneralization(env,val){
+    if(!val)return;
+    const kidId=document.getElementById('gen-kid')?.value||'';
+    if(!kidId)return showToast('اختر الطفل','error');
+    let res={ok:true,local:true};
+    if(typeof CS!=='undefined')res=await CS.setGeneralization(kidId,env,val);
+    if(!res||!res.ok)return showToast('مش قادر أحفظ — جرّب تاني','error');
+    if(res.local){showToast('⚠️ محفوظ على الجهاز — هيترفع لما الشبكة ترجع','info');if(typeof CS!=='undefined')CS.renderSyncBadge()}
+    else showToast('✅ تم الحفظ','success');
+}
 
 function openAdvancedProgressReport(){openModal('advanced-progress-modal');const c=document.getElementById('advanced-progress-content');if(!c)return;if(kids.length===0){c.innerHTML='<p>أضف طفل أول</p>';return}c.innerHTML=`<div class="input-group"><label class="input-label">الطفل</label><select id="adv-kid" class="form-control" data-onchange="renderAdvancedReport()">${kids.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')}</select></div><div id="adv-report-body"></div>`;renderAdvancedReport()}
 function renderAdvancedReport(){
@@ -1627,26 +1739,74 @@ function renderAdvancedReport(){
     body.innerHTML=`<div class="card text-center"><div style="font-size:3rem;font-weight:800;color:var(--primary)">${avg}%</div><p>متوسط مؤشر التدريب (جلسات تدريب فقط)</p></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-bottom:1rem"><div class="card text-center" style="margin:0;padding:0.75rem"><div style="font-size:1.5rem;font-weight:800;color:var(--secondary)">${best}%</div><div style="font-size:0.7rem">أعلى</div></div><div class="card text-center" style="margin:0;padding:0.75rem"><div style="font-size:1.5rem;font-weight:800;color:var(--accent)">${worst}%</div><div style="font-size:0.7rem">أدنى</div></div><div class="card text-center" style="margin:0;padding:0.75rem"><div style="font-size:1.5rem;font-weight:800;color:${improvement>=0?'var(--secondary)':'var(--danger)'}">${improvement>=0?'+':''}${improvement}%</div><div style="font-size:0.7rem">أول → آخر جلسة</div></div></div><div class="card"><h4>عدد الجلسات: ${ks.length}${excluded?` <span style="font-size:0.75rem;color:var(--text-muted);font-weight:400">· مستبعد: ${excluded} تقدير/تقييم أولي</span>`:''}</h4><p style="margin:0;font-size:0.75rem;color:var(--text-muted)">التحسن محسوب بين أول وآخر جلسة بعد الترتيب الزمني.</p></div><div class="card" style="background:#FEF9C3;border-right:4px solid var(--accent);font-size:0.8rem;color:#78350F">مؤشر تدريبي داخل الجلسات فقط. لا يُغني عن فحص التعميم (خارج العيادة) والثبات (بعد توقف التدريب) ولا عن عيّنة كلام متصل.</div><button class="btn btn-primary w-full" data-onclick="exportAdvancedPDF()"><i class="fa-solid fa-file-pdf"></i> تصدير PDF</button>`}
 function exportAdvancedPDF(){if(typeof html2pdf==='undefined')return;html2pdf().set({margin:10,filename:`Adv_Report_${Date.now()}.pdf`}).from(document.getElementById('advanced-progress-content')).save()}
 
-function openNoteTaker(){openModal('note-modal');renderQuickNotes()}
-function renderQuickNotes(){
-    let notes=[];try{notes=JSON.parse(localStorage.getItem('rafeeq_notes')||'[]')}catch(e){}
+function openNoteTaker(){openModal('note-modal');fillClinicalKidSelect('notes-kid-select');renderQuickNotes()}
+
+// اختيار الطفل في شاشات الملاحظات والخطط — child_id إجباري على السيرفر.
+function fillClinicalKidSelect(selectId,preferred){
+    const sel=document.getElementById(selectId);if(!sel)return null;
+    const list=(typeof kids!=='undefined'&&kids)?kids:[];
+    const prev=preferred||sel.value;
+    sel.innerHTML=list.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')||'<option value="">مفيش أطفال</option>';
+    if(prev&&list.some(k=>String(k.id)===String(prev)))sel.value=prev;
+    else if(list.length)sel.value=list[0].id;
+    return sel.value;
+}
+
+async function renderQuickNotes(){
     const list=document.getElementById('quick-notes-list');if(!list)return;
+    const kidId=document.getElementById('notes-kid-select')?.value||'';
+    list.innerHTML='<p style="font-size:0.8rem;color:var(--text-muted);text-align:center">بيتم التحميل…</p>';
+    let rows=[];
+    if(typeof CS!=='undefined'&&CS.signedIn()){
+        const r=await CS.listNotes(kidId);
+        rows=r.rows||[];
+        if(r.error){list.innerHTML='<p style="font-size:0.8rem;color:var(--danger);text-align:center">تعذر تحميل الملاحظات من السيرفر: '+escapeHTML(r.error)+'</p>';return}
+    }else{
+        // وضع العرض / مش متسجل: اللي محفوظ على الجهاز للطفل ده
+        if(typeof CS!=='undefined')rows=CS.localItems('note',kidId);
+        if(!rows.length){try{rows=(JSON.parse(localStorage.getItem('rafeeq_notes')||'[]')).map((n,i)=>({id:'local-'+i,body:n.text,created_at:n.date}))}catch(e){rows=[]}}
+    }
     list.textContent='';
-    if(!Array.isArray(notes)||notes.length===0){list.innerHTML='<p style="font-size:0.8rem;color:var(--text-muted);text-align:center">لا توجد ملاحظات</p>';return}
-    notes.slice(0,200).forEach((n,i)=>{
+    if(!rows.length){list.innerHTML='<p style="font-size:0.8rem;color:var(--text-muted);text-align:center">لا توجد ملاحظات</p>';return}
+    rows.forEach((n)=>{
       const row=document.createElement('div');
       row.style.cssText='padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:6px';
-      const txt=document.createElement('div');txt.style.fontSize='0.85rem';txt.textContent=String(n?.text||'').slice(0,500);
+      const txt=document.createElement('div');txt.style.fontSize='0.85rem';txt.textContent=String(n.body||'').slice(0,500);
       const dt=document.createElement('div');dt.style.cssText='font-size:0.7rem;color:var(--text-muted);margin-top:4px';
-      const d=new Date(n?.date);dt.textContent=isNaN(d.getTime())?'—':d.toLocaleString('ar-EG');
+      const d=new Date(n.created_at);dt.textContent=isNaN(d.getTime())?'—':formatArDateTime(d);
       const btn=document.createElement('button');btn.type='button';btn.className='btn btn-sm btn-ghost';
       btn.style.cssText='color:var(--danger);padding:2px 8px';btn.textContent='حذف';
-      btn.addEventListener('click',()=>deleteQuickNote(i));
+      btn.addEventListener('click',()=>deleteQuickNote(n.id));
       row.append(txt,dt,btn);list.appendChild(row);
     });
 }
-function saveQuickNote(){const t=stripTags(document.getElementById('quick-note-text').value).slice(0,500);if(!t)return;let notes=[];try{notes=JSON.parse(localStorage.getItem('rafeeq_notes')||'[]')}catch(e){}if(!Array.isArray(notes))notes=[];notes.unshift({text:t,date:new Date().toISOString()});localStorage.setItem('rafeeq_notes',JSON.stringify(notes.slice(0,200)));document.getElementById('quick-note-text').value='';renderQuickNotes();showToast('✅ تم الحفظ','success')}
-function deleteQuickNote(i){const notes=JSON.parse(localStorage.getItem('rafeeq_notes')||'[]');notes.splice(i,1);localStorage.setItem('rafeeq_notes',JSON.stringify(notes));renderQuickNotes()}
+
+async function saveQuickNote(){
+    const box=document.getElementById('quick-note-text');
+    const t=stripTags(box.value).slice(0,500);
+    if(!t)return;
+    const kidId=document.getElementById('notes-kid-select')?.value||'';
+    if(!kidId)return showToast('اختر الطفل الأول','error');
+    let res={ok:true,local:true};
+    if(typeof CS!=='undefined')res=await CS.addNote(kidId,t);
+    if(!res||!res.ok)return showToast('مش قادر أحفظ الملاحظة — جرّب تاني','error');
+    box.value='';
+    await renderQuickNotes();
+    if(res.local){
+        showToast('⚠️ الملاحظة محفوظة على الجهاز — هتترفع لما الشبكة ترجع','info');
+        if(typeof CS!=='undefined')CS.renderSyncBadge();
+    }else showToast('✅ الملاحظة محفوظة على السيرفر','success');
+}
+
+async function deleteQuickNote(id){
+    if(typeof CS!=='undefined'&&CS.signedIn()&&id&&String(id).indexOf('local-')!==0){
+        const r=await CS.deleteNote(id);
+        if(!r.ok)return showToast('تعذر الحذف من السيرفر','error');
+    }else{
+        try{const notes=JSON.parse(localStorage.getItem('rafeeq_notes')||'[]');const i=Number(String(id).replace('local-',''));if(!isNaN(i)){notes.splice(i,1);localStorage.setItem('rafeeq_notes',JSON.stringify(notes))}}catch(e){}
+    }
+    await renderQuickNotes();
+}
 
 function openRandomizer(){openModal('randomizer-modal');document.getElementById('randomizer-display').innerText='🎲'}
 function spinRandomizer(){const el=document.getElementById('randomizer-display');const items=['🍎','🐶','🚗','⭐','🏠','🌳','🐟','🎈','📚','☀️','🌙','🎨','🐱','🎵','🍕','🎯','⚽','🌈','🦋','🧸'];let count=0;const iv=setInterval(()=>{el.innerText=items[Math.floor(Math.random()*items.length)];count++;if(count>15){clearInterval(iv);playSound('success');confetti({particleCount:30})}},80)}
@@ -1800,7 +1960,7 @@ async function exportAISReport(){
     <div style="background:#fffbeb;border-right:3px solid #f59e0b;padding:9px;margin-bottom:14px;font-size:0.85rem">${escapeHTML(v.trend)}</div>
     <div style="font-size:0.8rem;line-height:1.9;margin-bottom:14px"><b>السياقات:</b> ${escapeHTML(sets)}<br><b>مصادر الملاحظة:</b> ${escapeHTML(infos)}</div>
     <h3 style="font-size:1rem;margin:0 0 6px">السجل الزمني</h3>${hist}
-    <p style="font-size:0.75rem;color:#64748b;border-top:1px solid #e2e8f0;margin-top:16px;padding-top:10px">مؤشر وصفي تتبّعي — مش تشخيص، مش درجة طاعة، ومفيش مقارنة بين الأطفال. أي انخفاض يُقرأ كإشارة لمراجعة البيئة والدعم.<br>رفيق — ${new Date().toLocaleDateString('ar-EG-u-nu-latn')}</p>`;
+    <p style="font-size:0.75rem;color:#64748b;border-top:1px solid #e2e8f0;margin-top:16px;padding-top:10px">مؤشر وصفي تتبّعي — مش تشخيص، مش درجة طاعة، ومفيش مقارنة بين الأطفال. أي انخفاض يُقرأ كإشارة لمراجعة البيئة والدعم.<br>رفيق — ${formatArDate(new Date())}</p>`;
     document.body.appendChild(div);
     try{
         if(typeof html2pdf==='undefined')throw new Error('مكتبة PDF غير محملة');
@@ -1867,6 +2027,7 @@ function enterDemoMode(){
     document.getElementById('app-shell').classList.remove('hidden');
     document.getElementById('demo-banner').classList.remove('hidden');
     updateUI();showToast('مرحباً! (وضع العرض التقديمي)','success');
+    try{if(typeof tryRestoreSessionDraft==='function')tryRestoreSessionDraft()}catch(e){}
     if(window.location.hash.indexOf('#parent-')===0){
         setTimeout(function(){showParentPortal(window.location.hash.replace('#parent-',''))},400);
     }
@@ -1881,6 +2042,7 @@ async function initApp(){
     const{data:profile}=await sb.from('therapists').select('*').eq('id',currentUser.id).maybeSingle();
     userProfile = profile || {subscription_status:'trial',role:'therapist',trial_start:new Date().toISOString(),trial_end:new Date(Date.now()+14*24*60*60*1000).toISOString()};
     await loadSessions();await loadKids();updateUI();syncPendingSessions();
+    try{if(typeof tryRestoreSessionDraft==='function')tryRestoreSessionDraft()}catch(e){}
 }
 
 async function loadKids(){

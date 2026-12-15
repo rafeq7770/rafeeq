@@ -134,7 +134,7 @@
     // التحية
     var g = el('user-greeting');
     var nm = displayName();
-    if (g) g.innerHTML = esc(greetingWord()) + (nm ? '، ' + esc(nm) : '') + ' <span class="wave">👋</span>';
+    if (g) g.innerHTML = esc(greetingWord()) + (nm ? '، ' + esc(nm) : '') + ' ' + (typeof uiEmoji === 'function' ? uiEmoji('👋','wave',20) : '');
 
     var items = planItems();
     var pending = items.filter(function (i) { return i.status === 'pending'; });
@@ -461,6 +461,7 @@
     var c = el('progress-report-content');
     if (!c) return;
     if (!kid) { if (typeof navigateTo === 'function') navigateTo('progress'); return; }
+    try { if (typeof renderParentPortalEntry === 'function') renderParentPortalEntry('progress-parent-entry', kid); } catch (e) {}
     var ks = sessionsList().filter(function (s) { return s.child_id === id; });
 
     var html = '<div class="dt-summary">' + kidSummary(kid, ks) + '</div>';

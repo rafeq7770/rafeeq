@@ -296,7 +296,7 @@ function startNewKidFlow() {
   const parentPin = generatePin();
   pendingNewKid = { name, age: ageRaw, diag, goal, dialect, parentToken, parentPin };
   document.getElementById('consent-kid-name').innerText = name;
-  document.getElementById('consent-date').innerText = new Date().toLocaleDateString('ar-EG-u-nu-latn');
+  document.getElementById('consent-date').innerText = formatArDate(new Date());
   document.getElementById('consent-checkbox').checked = false;
   document.getElementById('consent-btn').disabled = true;
   openModal('consent-modal');

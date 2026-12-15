@@ -563,7 +563,7 @@ const SCALES = {
 };
 
 // ============ HELPERS ============
-function showToast(msg,type='info'){const c=document.getElementById('toast-container');if(!c)return;c.setAttribute('aria-live','polite');const t=document.createElement('div');t.className=`toast ${type}`;t.setAttribute('role','status');const icons={success:'fa-circle-check',error:'fa-circle-exclamation',info:'fa-circle-info'};t.innerHTML=`<i class="fa-solid ${icons[type]||icons.info}"></i> <span></span>`;const span=t.querySelector('span');if(span)span.textContent=String(msg==null?'':msg).slice(0,300);c.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300)},3200)}
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');if(!c)return;c.setAttribute('aria-live','polite');/* رسالة واحدة في المرة */try{var _ap=document.getElementById('adaptive-prompt');if(_ap&&type!=='error'){return} /* برومبت التكيّف مفتوح — مانكدّسش رسالة تانية فوقه */if(_ap)_ap.remove();[...c.querySelectorAll('.toast')].forEach(function(x){x.remove()})}catch(e){};const t=document.createElement('div');t.className=`toast ${type}`;t.setAttribute('role','status');const icons={success:'fa-circle-check',error:'fa-circle-exclamation',info:'fa-circle-info'};t.innerHTML=`<i class="fa-solid ${icons[type]||icons.info}"></i> <span></span>`;const span=t.querySelector('span');if(span){const _s=String(msg==null?'':msg).slice(0,300);let _ok=false;try{const _re=/((?:\p{Extended_Pictographic}|\uFE0F|\u200D)+)/gu;let _last=0,_m;while((_m=_re.exec(_s))){if(_m.index>_last)span.appendChild(document.createTextNode(_s.slice(_last,_m.index)));const _chunk=_m[0];const _img=(typeof uiEmoji==='function')?uiEmoji(_chunk,null,16):_chunk;if(_img&&_img!==_chunk){const _w=document.createElement('span');_w.style.cssText='display:inline-block;vertical-align:-3px;margin:0 2px';_w.innerHTML=_img;span.appendChild(_w)}else span.appendChild(document.createTextNode(_chunk));_last=_m.index+_m[0].length}if(_last<_s.length)span.appendChild(document.createTextNode(_s.slice(_last)));_ok=true}catch(e){_ok=false}if(!_ok)span.textContent=_s}c.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300)},3200)}
 // ✅ كل كتابات session_logs تمر عبر RPC واحد، فالخادم هو من يحسب الدرجات ويتحقق من الصلاحية
 async function submitSessionRecord(d){
     const data=d||{};
@@ -633,9 +633,100 @@ document.addEventListener('keydown',function(e){
 // كود الأهل سرّي — لا يظهر في إشعار عابر قد يراه غير ولي الأمر.
 function showParentPin(pin){const el=document.getElementById('parent-pin-value');if(el)el.textContent=String(pin||'');openModal('parent-pin-modal')}
 function playSound(type){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);if(type==='success'){osc.type='sine';osc.frequency.setValueAtTime(800,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(1200,ctx.currentTime+0.1)}else{osc.type='triangle';osc.frequency.setValueAtTime(300,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(150,ctx.currentTime+0.2)}gain.gain.setValueAtTime(0.5,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3);osc.start();osc.stop(ctx.currentTime+0.3)}catch(e){}}
-function getTwemojiUrl(emoji){if(!emoji)return'';const codepoints=[...emoji].map(c=>c.codePointAt(0).toString(16)).join('-');return`https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/svg/${codepoints.replace(/-fe0f/g,'')}.svg`}
+function twemojiCode(emoji){return [...emoji].map(c=>c.codePointAt(0).toString(16)).filter(c=>c!=='fe0f').join('-')}
+// الأيقونة بقت من حزمة محلية (assets/emoji) — نفس الشكل على أي جهاز، وشغالة أوفلاين.
+function getTwemojiUrl(emoji){if(!emoji)return'';return`assets/emoji/${twemojiCode(emoji)}.svg`}
+function getTwemojiCdn(emoji){if(!emoji)return'';return`https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/svg/${twemojiCode(emoji)}.svg`}
 function getKidAvatar(name){return`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name||'child')}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffdfbf,ffd5dc`}
-function getWordImageUrl(word,emoji){const e=emoji||'🔤';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><rect width="100%" height="100%" fill="#F0FDFA"/><text x="50%" y="56%" font-size="120" text-anchor="middle" dominant-baseline="middle">'+e+'</text></svg>';const local='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);const photo=(typeof wordPhotoFor==='function')?wordPhotoFor(word):null;if(photo)return{local:photo,fallback:local,photo:true};return{local:local,fallback:local}}
+// أيقونة واجهة من نفس الحزمة المحلية (بدل ما الإيموجي يطلع مربع فاضي على أجهزة من غير خط إيموجي)
+
+// ===== تنسيق عربي ثابت للتواريخ (بدون الاعتماد على إعدادات المتصفح) =====
+function formatArDate(d){
+    var x=d||new Date();
+    var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    return x.getDate()+' '+M[x.getMonth()]+' '+x.getFullYear();
+}
+function formatArDateTime(d){
+    var x=d||new Date();var h=x.getHours();var ap=h>=12?'م':'ص';var h12=h%12||12;
+    return formatArDate(x)+'، '+h12+':'+('0'+x.getMinutes()).slice(-2)+' '+ap;
+}
+// ===== تحويل أي إيموجي مكتوب كنص في الـHTML لأيقونة محلية (بدل المربع الفاضي) =====
+function sweepStaticEmoji(root){
+    try{
+        if(!document.body)return;
+        var skip={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,CODE:1,PRE:1,SELECT:1};
+        var protect='[contenteditable],[contenteditable="true"],#rep-s,#rep-o,#rep-a,#rep-p,#report-textarea,#wa-textarea,#clinical-notes,#history-list,#custom-words-list,#kids-list,#session-notes,.rp-doc,#report-content-to-pdf,#chat-list,#toast-container,[data-user-content]';
+        var re=/((?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)+)/u;
+        var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+        var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+        nodes.forEach(function(n){
+            var p=n.parentElement;
+            if(!p||skip[p.tagName])return;
+            if(p.closest&&(p.closest('.ui-emoji-text')||p.closest(protect)))return;
+            var s=n.nodeValue;if(!s)return;
+            re.lastIndex=0;if(!re.test(s))return;
+            var fs=16;try{fs=parseFloat(getComputedStyle(p).fontSize)||16}catch(e){}
+            var px=Math.max(14,Math.min(56,Math.round(fs*0.92)));
+            var frag=document.createDocumentFragment();var last=0;var m;var r2=new RegExp(re.source,'gu');
+            while((m=r2.exec(s))){
+                if(m.index>last)frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+                var chunk=m[0];var img=(typeof uiEmoji==='function')?uiEmoji(chunk,null,px):chunk;
+                if(img&&img!==chunk){var w=document.createElement('span');w.className='ui-emoji-inline';w.style.cssText='display:inline-block;vertical-align:-0.15em;margin:0 2px';w.innerHTML=img;frag.appendChild(w)}
+                else frag.appendChild(document.createTextNode(chunk));
+                last=m.index+m[0].length;
+            }
+            if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));
+            if(n.parentNode)n.parentNode.replaceChild(frag,n);
+        });
+    }catch(e){}
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){sweepStaticEmoji();sweepArabicDigits()},60)})}
+else{setTimeout(function(){sweepStaticEmoji();sweepArabicDigits()},60)}
+// مراقبة خفيفة: أي محتوى جديد يتعمله sweep للأرقام (مع تأخير بسيط)
+(function(){
+    if(typeof MutationObserver!=='function')return;
+    var t=null;
+    var obs=new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){try{sweepArabicDigits()}catch(e){}},140)});
+    function start(){try{obs.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
+
+// ===== أرقام عربية-هندية في الواجهة العربية =====
+// كل الأرقام اللاتينية اللي بتظهر في نص الواجهة بتتحوّل ٠١٢٣٤٥٦٧٨٩، مع حماية
+// المدخلات والمحتوى اللي بيكتبه المستخدم والأكواد والروابط (PIN، توكن، إيميل، رقم تليفون).
+var AR_DIGITS=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toArabicDigits(str){
+    return String(str==null?'':str).replace(/[0-9]/g,function(d){return AR_DIGITS[+d]});
+}
+function sweepArabicDigits(root){
+    try{
+        if(!document.body)return;
+        var skip={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,CODE:1,PRE:1,SELECT:1};
+        var protect='[contenteditable],[contenteditable="true"],[dir="ltr"],.ltr,[data-latin],'+
+            '#parent-pin-value,#parent-pin-input,#rep-s,#rep-o,#rep-a,#rep-p,#report-textarea,'+
+            '#wa-textarea,#clinical-notes,#history-list,#custom-words-list,#kids-list,'+
+            '#session-notes,.rp-doc,#report-content-to-pdf,#chat-list,[data-user-content],'+
+            '.word-display,#game-word,#session-restore-banner';
+        var ids=/pin|token|link|url|email|phone|iban|card|code|otp|vault|receipt/i;
+        var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+        var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+        nodes.forEach(function(n){
+            var p=n.parentElement;
+            if(!p||skip[p.tagName])return;
+            if(p.closest&&p.closest(protect))return;
+            if(p.id&&ids.test(p.id))return;
+            if(p.className&&typeof p.className==='string'&&ids.test(p.className))return;
+            var s=n.nodeValue;if(!s||!/[0-9]/.test(s))return;
+            n.nodeValue=toArabicDigits(s);
+        });
+    }catch(e){}
+}
+
+function uiEmoji(ch,cls,px){const u=getTwemojiUrl(ch);if(!u)return ch;const sz=px||18;return '<img class="ui-emoji'+(cls?' '+cls:'')+'" src="'+u+'" data-ch="'+ch.replace(/"/g,'&quot;')+'" alt="" width="'+sz+'" height="'+sz+'" loading="lazy" decoding="async">'}
+// شبكة أمان: لو أي أيقونة محلية ناقصة، نجرّب الـCDN مرة واحدة وبعدها نحط الحرف نفسه بدل مربع الصورة المكسورة.
+document.addEventListener('error',function(e){var el=e.target;if(!el||el.tagName!=='IMG')return;var ch=el.getAttribute&&el.getAttribute('data-ch');if(!ch)return;var s=document.createElement('span');s.className=(el.className||'')+' ui-emoji-text';s.textContent=ch;if(el.width)s.style.fontSize=el.width+'px';el.replaceWith(s)},true);
+function getWordImageUrl(word,emoji){const e=emoji||'🔤';const fontSvg='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><rect width="100%" height="100%" fill="#F0FDFA"/><text x="50%" y="56%" font-size="120" text-anchor="middle" dominant-baseline="middle">'+e+'</text></svg>');const tw=getTwemojiUrl(e);const photo=(typeof wordPhotoFor==='function')?wordPhotoFor(word):null;if(photo)return{local:photo,fallback:tw||fontSvg,photo:true};if(tw)return{local:tw,fallback:fontSvg,emoji:true};return{local:fontSvg,fallback:fontSvg}}
 function generatePin(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+(a[0]%900000))}
 function generateToken(){const a=new Uint8Array(16);crypto.getRandomValues(a);return 'p_'+Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
 function shuffleArray(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}

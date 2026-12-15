@@ -6,3 +6,10 @@
 /* الصورة في كارت الجلسة تملأ الكارت (الـemoji بيفضل متوسّط بحشو زي الأول) */
 .word-image-container img.word-photo-fill,
 #session-game .word-image-container img.word-photo-fill{padding:0;object-fit:cover;background:#fff}
+
+/* كارت الإيموجي بقى SVG محلي: يتوسّط بحشو ثابت ومفيش اعتماد على خط الجهاز */
+.word-image-container img.word-emoji-fill,
+#session-game .word-image-container img.word-emoji-fill{padding:12%;object-fit:contain;background:#F8FAFC}
+
+/* أيقونات الواجهة من الحزمة المحلية */
+.ui-emoji{width:1.1em;height:1.1em;display:inline-block;vertical-align:-0.18em}

@@ -81,7 +81,10 @@
     var b = get(current);
     var icon = document.getElementById('brand-switcher-icon');
     var name = document.getElementById('brand-switcher-name');
-    if (icon) icon.textContent = b.icon;
+    if (icon) {
+      // أيقونة خط (Font Awesome محلي) بدل إيموجي: الإيموجي على 20px كان بيبان كلطخة صفراء
+      icon.innerHTML = '<i class="fa-solid fa-handshake" style="font-size:13px" aria-hidden="true"></i>';
+    }
     if (name) name.textContent = b.name;
     var list = document.getElementById('brand-list');
     if (list) {
