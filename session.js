@@ -457,6 +457,64 @@ function showAdaptiveSuggestion(dir){
 function acceptAdaptiveChange(n){currentSession.level=n;_adaptiveLastKey='';clearAdaptivePrompt();const lvl=HIERARCHY.find(h=>h.key===n);{const _b=document.getElementById('game-level-badge');_b.innerHTML=(typeof uiEmoji==='function'&&lvl)?uiEmoji(lvl.icon)+' ':'';_b.appendChild(document.createTextNode(lvl?lvl.label:n));}consecutiveSuccesses=0;consecutiveFailures=0;showToast('✅ تم تعديل المستوى','success')}
 
 // ============ FINISH SESSION & REPORT ============
+
+// ===== مساعد كتابة التقرير: مسودة الأهداف والأرقام من بيانات الجلسة نفسها =====
+// بدون أي API خارجي وبدون أي استنتاج سريري: كل رقم هنا مأخوذ من الجلسة المسجّلة.
+function _arNum(n){ try{ return (typeof toArabicDigits==='function')?toArabicDigits(String(n==null?'':n)):String(n) }catch(e){ return String(n) } }
+
+function _arMinutes(sec){
+    sec = Number(sec)||0;
+    if(sec<=0) return 'المدة مش مسجّلة';
+    var m = Math.floor(sec/60), r = Math.round(sec%60);
+    if(m<=0) return _arNum(r)+' ثانية';
+    if(r===0) return _arNum(m)+' دقيقة';
+    return _arNum(m)+' دقيقة و'+_arNum(r)+' ثانية';
+}
+
+function _promptWords(dist){
+    var labels={independent:'من غير مساعدة',visual:'بصري',verbal:'لفظي',tactile:'لمسي',full:'كامل',wrong:'خطأ'};
+    var out=[];
+    ['independent','visual','verbal','tactile','full','wrong'].forEach(function(k){
+        if(dist && dist[k]) out.push(labels[k]+' '+_arNum(dist[k]));
+    });
+    return out;
+}
+
+// المسودة النصية لقسم O — قابلة للتحرير، وبتتحط فوق جدول الأرقام.
+function objectiveDraftAr(o){
+    o = o || {};
+    var target = o.targetLabel || o.target || 'غير محدد';
+    var total = Number(o.total)||0, indep = Number(o.indep)||0, prompted = Number(o.prompted)||0;
+    var parts = [];
+    parts.push('استهدفت الجلسة ' + target + (o.kidName ? ' مع ' + o.kidName : '') + '.');
+    if(total>0){
+        var s1 = 'اتسجلت ' + _arNum(total) + ' محاولة: ' + _arNum(indep) + ' من غير مساعدة';
+        if(prompted>0) s1 += '، و' + _arNum(prompted) + ' احتاجت تلميح';
+        parts.push(s1 + '.');
+    } else {
+        parts.push('مفيش محاولات مسجّلة في الجلسة دي.');
+    }
+    var pw = _promptWords(o.dist);
+    if(pw.length) parts.push('توزيع التلميحات: ' + pw.join('، ') + '.');
+    var errs = (o.errorText && !/لا توجد|لا يوجد/.test(o.errorText)) ? o.errorText : '';
+    if(errs) parts.push('أنواع الأخطاء المسجّلة: ' + errs + '.');
+    parts.push('مدة الجلسة: ' + _arMinutes(o.durationSec) + '.');
+    if(o.dateLabel) parts.push('تاريخ الجلسة: ' + _arNum(o.dateLabel) + '.');
+    return parts.join(' ');
+}
+
+// جملة واحدة لبوابة الأهل — بلغة عادية بدون أي مصطلح سريري.
+function parentSentenceAr(o){
+    o = o || {};
+    var target = o.targetLabel || o.target || '';
+    var total = Number(o.total)||0, indep = Number(o.indep)||0, prompted = Number(o.prompted)||0;
+    if(!total) return 'لسه مفيش جلسة مسجّلة لطفلك.';
+    var s = 'آخر جلسة كانت على ' + target + ': ' + _arNum(total) + ' محاولة، ' + _arNum(indep) + ' صح لوحده';
+    if(prompted>0) s += ' و' + _arNum(prompted) + ' احتاج فيها مساعدة';
+    s += '، وخدت ' + _arMinutes(o.durationSec) + '.';
+    return s;
+}
+
 async function finishSession(){
     if(currentSession.total===0){try{clearSessionDraft()}catch(e){}return navigateTo('home');}
     try{clearSessionDraft()}catch(e){}
@@ -577,7 +635,15 @@ async function finishSession(){
             <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>
         `;
         
+        // مسودة تلقائية من أرقام الجلسة — الأخصائي يراجعها ويكمّلها
+        var _dist={};currentSession.trials_log.forEach(function(x){_dist[x.prompt]=(_dist[x.prompt]||0)+1});
+        var _lvl=HIERARCHY.find(function(h){return h.key===safeLevel});
+        var _draft=objectiveDraftAr({targetLabel:targetStr,kidName:kn,total:total,indep:indep,prompted:prompted,dist:_dist,errorText:errText,durationSec:duration,dateLabel:today});
         document.getElementById('rep-o').innerHTML = `
+            <div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:10px 12px;margin-bottom:10px">
+                <div style="font-size:.74rem;font-weight:800;color:#0F766E;margin-bottom:4px">مسودة تلقائية من أرقام الجلسة — راجعها وكمّلها</div>
+                <p style="margin:0;font-size:.86rem;line-height:1.9;color:#0F172A">${escapeHTML(_draft)}</p>
+            </div>
             <table style="width:100%; border-collapse: collapse; margin-top: 5px;">
                 <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0; width: 40%;"><strong>الهدف:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${targetStr}</td></tr>
                 <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>إجمالي المحاولات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${total}</td></tr>

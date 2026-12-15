@@ -508,7 +508,17 @@
       '<p style="margin-bottom:8px;"><strong>هدف الخطة المسجّل للطفل:</strong> ' + escapeHTML(planGoal) + (planMismatch ? ' <span style="color:#B45309">(مختلف عن هدف الجلسة — راجع الخطة قبل الاعتماد)</span>' : '') + '</p>' +
       '<p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ' + (escapeHTML(notes) || 'لا توجد ملاحظات إضافية.') + '</p>' +
       '<p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>';
-    var O = '<table style="width:100%; border-collapse: collapse; margin-top: 5px;">' +
+    // مسودة الأهداف والأرقام: بتتولّد من بيانات الجلسة نفسها (بدون أي API)، والأخصائي يعدّلها
+    var _draftDist = {};
+    (s.trials || []).forEach(function (t) { _draftDist[t.prompt] = (_draftDist[t.prompt] || 0) + 1; });
+    var _draft = (typeof objectiveDraftAr === 'function') ? objectiveDraftAr({
+      targetLabel: targetStr, kidName: (kid && kid.name) || '', total: total, indep: ind, prompted: prompted,
+      dist: _draftDist, errorText: errText, durationSec: dur, dateLabel: (s.created_at ? fullDate(s.created_at) : formatArDate(new Date()))
+    }) : '';
+    var O = (_draft ? '<div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:10px 12px;margin-bottom:10px">' +
+      '<div style="font-size:.74rem;font-weight:800;color:#0F766E;margin-bottom:4px">مسودة تلقائية من أرقام الجلسة — راجعها وكمّلها</div>' +
+      '<p style="margin:0;font-size:.86rem;line-height:1.9;color:#0F172A">' + escapeHTML(_draft) + '</p></div>' : '') +
+      '<table style="width:100%; border-collapse: collapse; margin-top: 5px;">' +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0; width: 40%;"><strong>الهدف:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(targetStr) + '</td></tr>' +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>إجمالي المحاولات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + total + '</td></tr>' +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات المستقلة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + ind + ' (استقلال ' + ip + '%)</td></tr>' +
