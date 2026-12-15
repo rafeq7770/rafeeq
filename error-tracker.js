@@ -70,8 +70,33 @@
             obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
         } catch (e) { setTimeout(done, 1500); }
     }
+    // الجلسة شغالة؟ مفيش أي بانر فوق شاشة الجلسة أو كارت الكلمة.
+    function sessionRunning() {
+        try {
+            // لازم تكون شاشة الجلسة نفسها ظاهرة — العنصر الداخلي بيفضل من غير hidden بعد الخروج
+            var v = document.getElementById('view-session');
+            if (!v || v.classList.contains('hidden')) return false;
+            var g = document.getElementById('session-game');
+            if (g && !g.classList.contains('hidden')) return true;
+            if (typeof currentSession !== 'undefined' && currentSession && currentSession.trials && currentSession.trials.length &&
+                currentSession.index < currentSession.trials.length) return true;
+        } catch (e) {}
+        return false;
+    }
+    // مراقب واحد: البانر بيختفي أول ما جلسة تبدأ، وبيرجع بعد ما تخلص.
+    var watchTimer = null;
+    function startBannerWatch() {
+        if (watchTimer) return;
+        watchTimer = setInterval(function () {
+            if (status() !== 'unset') { clearInterval(watchTimer); watchTimer = null; closeBanner(); return; }
+            if (anyModalOpen()) return;
+            if (sessionRunning()) { if (document.getElementById('sentry-consent-banner')) closeBanner(); return; }
+            if (!document.getElementById('sentry-consent-banner')) showBanner(false);
+        }, 2000);
+    }
     function showBanner(force) {
         if (!force && status() !== 'unset') return;
+        if (!force && sessionRunning()) { startBannerWatch(); return; }
         if (!force && anyModalOpen()) {
             waitForModalsThen(function () { if (status() === 'unset') showBanner(false); });
             return;
@@ -81,14 +106,14 @@
         b.id = 'sentry-consent-banner';
         b.setAttribute('role', 'dialog');
         b.setAttribute('aria-label', 'موافقة على تتبع الأخطاء');
-        b.style.cssText = 'position:fixed;bottom:12px;left:12px;right:12px;z-index:40;max-width:560px;margin:auto;background:#fff;border:1px solid var(--border,#E2E8F0);border-right:4px solid #0F766E;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(15,23,42,.18);font-family:inherit;font-size:.82rem;line-height:1.7;color:#1E293B';
+        b.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;z-index:40;max-width:520px;margin:auto;background:#fff;border:1px solid var(--border,#E2E8F0);border-right:3px solid #0F766E;border-radius:10px;padding:7px 10px;box-shadow:0 8px 22px rgba(15,23,42,.14);font-family:inherit;font-size:.72rem;line-height:1.5;color:#1E293B;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
         const current = status() === 'granted' ? 'مفعّل حالياً.' : status() === 'denied' ? 'متوقف حالياً.' : 'لا يُرسل أي شيء قبل موافقتك.';
         b.innerHTML =
-            '<div style="font-weight:800;margin-bottom:4px">🐞 تتبع الأخطاء التقنية — اختياري</div>' +
-            '<div>' + current + ' نرسل تقارير أخطاء مجهولة إلى Sentry (معالج بيانات في المنطقة الأوروبية) لتحسين رفيق. لا تُرسل أسماء الأطفال ولا التشخيصات ولا التسجيلات الصوتية. <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:#0F766E;text-decoration:underline">سياسة الخصوصية</a></div>' +
-            '<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">' +
-            '<button id="sentry-consent-accept" class="btn btn-sm btn-primary" type="button">موافق</button>' +
-            '<button id="sentry-consent-deny" class="btn btn-sm btn-outline" type="button">لا، شكراً</button>' +
+            '<div style="font-weight:800;white-space:nowrap">🐞 تتبع الأخطاء</div>' +
+            '<div style="flex:1;min-width:150px">تقارير أخطاء مجهولة (Sentry) لتحسين رفيق — بدون أسماء أطفال أو تشخيصات. <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:#0F766E;text-decoration:underline">التفاصيل</a></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:nowrap">' +
+            '<button id="sentry-consent-accept" class="btn btn-sm btn-primary" type="button" style="padding:4px 10px;font-size:.72rem">موافق</button>' +
+            '<button id="sentry-consent-deny" class="btn btn-sm btn-outline" type="button" style="padding:4px 10px;font-size:.72rem">لا</button>' +
             '</div>';
         document.body.appendChild(b);
         b.querySelector('#sentry-consent-accept').addEventListener('click', grant);
@@ -265,7 +290,7 @@
     function boot() {
         updateConsentLabel();
         if (status() === 'granted') start();
-        if (status() === 'unset' && (ENVIRONMENT !== 'development' || ENABLED_IN_DEV || FORCE_GATE)) showBanner(false);
+        if (status() === 'unset' && (ENVIRONMENT !== 'development' || ENABLED_IN_DEV || FORCE_GATE)) { showBanner(false); startBannerWatch(); }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
