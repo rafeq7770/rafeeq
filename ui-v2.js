@@ -76,6 +76,14 @@
     var box = el('kids-list-container');
     if (!box) return;
     var list = kidsList().slice();
+    if (!list.length && typeof window.kidsLoadError === 'string' && window.kidsLoadError) {
+      // التحميل فشل — مش معناها إن مفيش أطفال. لازم الأخصائي يعرف يفرّق.
+      box.innerHTML = '<div class="card" style="border-right:4px solid var(--danger);background:#fef2f2;padding:1rem;text-align:right">' +
+        '<div style="font-weight:800;color:#991b1b;margin-bottom:6px"><i class="fa-solid fa-triangle-exclamation"></i> تعذر تحميل قائمة الأطفال</div>' +
+        '<p style="font-size:.82rem;color:#7f1d1d;margin:0 0 10px;line-height:1.8">النت قطع أو السيرفر ما ردّش. ملفات الأطفال على السيرفر ما اتمسحتش — متعملش ملفات جديدة، جرّب تاني الأول.</p>' +
+        '<button class="btn btn-primary btn-sm" data-onclick="retryLoadKids()"><i class="fa-solid fa-rotate-right"></i> حاول تاني</button></div>';
+      return;
+    }
     if (!list.length) {
       box.innerHTML = '<div class="empty-state"><i class="fa-solid fa-child-reaching"></i>' +
         '<p>لسه مفيش أطفال. أضف أول طفل عشان تبدأ جلسة.</p>' +
@@ -355,6 +363,14 @@
     var box = el('kids-list-container');
     if (!box) return;
     var list = kidsArr().slice();
+    if (!list.length && typeof window.kidsLoadError === 'string' && window.kidsLoadError) {
+      // التحميل فشل — مش معناها إن مفيش أطفال. لازم الأخصائي يعرف يفرّق.
+      box.innerHTML = '<div class="card" style="border-right:4px solid var(--danger);background:#fef2f2;padding:1rem;text-align:right">' +
+        '<div style="font-weight:800;color:#991b1b;margin-bottom:6px"><i class="fa-solid fa-triangle-exclamation"></i> تعذر تحميل قائمة الأطفال</div>' +
+        '<p style="font-size:.82rem;color:#7f1d1d;margin:0 0 10px;line-height:1.8">النت قطع أو السيرفر ما ردّش. ملفات الأطفال على السيرفر ما اتمسحتش — متعملش ملفات جديدة، جرّب تاني الأول.</p>' +
+        '<button class="btn btn-primary btn-sm" data-onclick="retryLoadKids()"><i class="fa-solid fa-rotate-right"></i> حاول تاني</button></div>';
+      return;
+    }
     if (!list.length) {
       box.innerHTML = '<div class="empty-state"><i class="fa-solid fa-child-reaching"></i>' +
         '<p>لسه مفيش أطفال. أضف أول طفل عشان تبدأ جلسة.</p>' +
@@ -527,8 +543,20 @@
       var b = el('demo-banner');
       var chrome = (h ? h.offsetHeight : 56) + (n ? n.offsetHeight : 62) + 16;
       if (b && !b.classList.contains('hidden')) chrome += b.offsetHeight;
-      var avail = Math.max(430, window.innerHeight - chrome);
+      // visualViewport أدق من innerHeight على الموبايل (شريط العنوان بياكل مساحة)
+      var vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+      var avail = Math.max(380, Math.round(vh - chrome));
       document.documentElement.style.setProperty('--sx-shell', avail + 'px');
+      // تمريرة تانية: نقصّ على ارتفاع الشريط السفلي الحقيقي عشان آخر عنصر (ملاحظات سريرية)
+      // ما يتغطاش بيه — ده اللي كان بيحصل بفرق ١٥px على ٣٦٠×٦٤٠ و٣٩٠×٨٤٤.
+      try {
+        var g = el('session-game');
+        if (g && n) {
+          var top = g.getBoundingClientRect().top;
+          var limit = Math.round(n.getBoundingClientRect().top - top - 6);
+          if (limit > 200 && limit < avail) document.documentElement.style.setProperty('--sx-shell', limit + 'px');
+        }
+      } catch (e) {}
     } catch (e) { /* مش مشكلة لو فشل */ }
   }
   window.fitSessionShell = fitSessionShell;
@@ -596,5 +624,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('resize', function () { try { fitSessionShell(); } catch (e) {} });
+  try { if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { try { fitSessionShell(); } catch (e) {} }); } catch (e) {}
   window.addEventListener('orientationchange', function () { try { fitSessionShell(); } catch (e) {} });
 })();

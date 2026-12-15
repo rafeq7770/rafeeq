@@ -934,6 +934,13 @@ function finishFluencySession(){
 // المشكلة: الأخصائي لو عمل refresh أو التاب قفل، المحاولات المسجّلة تضيع والجلسة ترجع للصفر.
 // الحل: نسخة محلية من الجلسة الشغّالة بتتحفظ مع كل محاولة، وبتترجع تلقائياً لما الصفحة تفتح.
 var SESSION_DRAFT_KEY='rafeeq_active_session_v1';
+// مسودة لكل طفل على مفتاحه — جلسة لطفل تاني مش بتمسح مسودة الطفل الأول
+function _draftKey(kidId){return SESSION_DRAFT_KEY+':'+(kidId||'anon')}
+function _draftKeys(){
+    var out=[];
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(SESSION_DRAFT_KEY+':')===0)out.push(k)}}catch(e){}
+    return out;
+}
 var _draftTimer=null;
 
 function _draftOwnerId(){
@@ -961,13 +968,12 @@ function saveSessionDraft(){
                 dynamic:currentSession.dynamic||null
             }
         };
-        localStorage.setItem(SESSION_DRAFT_KEY,JSON.stringify(payload));
+        localStorage.setItem(_draftKey(currentSession.kidId),JSON.stringify(payload));
     }catch(e){}
 }
 
-function loadSessionDraft(){
+function _parseDraft(raw){
     try{
-        var raw=localStorage.getItem(SESSION_DRAFT_KEY);if(!raw)return null;
         var d=JSON.parse(raw);if(!d||d.v!==1||!d.session||!d.session.trials||!d.session.trials.length)return null;
         if(d.owner!==_draftOwnerId())return null;
         if(d.session.index>=d.session.trials.length)return null;
@@ -975,7 +981,28 @@ function loadSessionDraft(){
     }catch(e){return null}
 }
 
-function clearSessionDraft(){try{localStorage.removeItem(SESSION_DRAFT_KEY)}catch(e){}}
+// مسودة طفل معيّن
+function loadSessionDraft(kidId){
+    try{
+        if(kidId!=null){return _parseDraft(localStorage.getItem(_draftKey(kidId)))}
+        // من غير طفل محدد: أحدث مسودة محفوظة لأي طفل
+        var best=null;
+        _draftKeys().forEach(function(k){
+            var d=_parseDraft(localStorage.getItem(k));
+            if(d && (!best || (d.savedAt||0)>=(best.savedAt||0))) best=d;
+        });
+        return best;
+    }catch(e){return null}
+}
+
+function clearSessionDraft(kidId){
+    try{
+        if(kidId!=null) return localStorage.removeItem(_draftKey(kidId));
+        var kid=(typeof currentSession!=='undefined'&&currentSession)?currentSession.kidId:null;
+        if(kid!=null) return localStorage.removeItem(_draftKey(kid));
+        _draftKeys().forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+    }catch(e){}
+}
 
 function tryRestoreSessionDraft(){
     var d=loadSessionDraft();if(!d)return false;
@@ -1008,8 +1035,8 @@ function showSessionRestoreBanner(d){
         btn.type='button';btn.textContent='ابدأ من جديد';
         btn.style.cssText='background:#fff;color:#065F46;border:1px solid #A7F3D0;border-radius:8px;padding:5px 9px;font-family:inherit;font-weight:800;font-size:.74rem;cursor:pointer;white-space:nowrap';
         btn.addEventListener('click',function(){
-            clearSessionDraft();
-            try{currentSession={trials:[],trials_log:[],index:0,total:0,independent:0,prompted:0}}catch(e){}
+            try{clearSessionDraft(d.session.kidId)}catch(e){try{clearSessionDraft()}catch(_){}}
+            try{currentSession={trials:[],trials_log:[],index:0,total:0,independent:0}}catch(e){}
             el.remove();
             navigateTo('session');
         });

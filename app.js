@@ -300,7 +300,13 @@ function renderMasteryTab(c){if(kids.length===0){c.innerHTML=emptyCardHTML('fa-s
 function openPhonemeDetail(l){const p=PHONEME_ATLAS[l];if(!p)return;document.getElementById('phoneme-detail-content').innerHTML=`<div class="phoneme-header"><div class="phoneme-big">${l}</div><div class="phoneme-name">${p.n}</div></div><div class="card"><div class="info-row"><span class="label">العمر</span><span class="value">${p.aMin}-${p.aMax}</span></div><p style="font-size:.7rem;color:var(--text-muted);margin:6px 0 0">${escapeHTML((typeof PHONEME_AGE_SOURCE!=='undefined')?PHONEME_AGE_SOURCE:'')}</p></div><div class="card"><h4>أول</h4><div class="word-chips">${p.w1.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div><div class="card"><h4>وسط</h4><div class="word-chips">${p.w2.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div><div class="card"><h4>آخر</h4><div class="word-chips">${p.w3.map(w=>`<span class="word-chip" data-onclick="playOrRecord('${w}')">${w}</span>`).join('')}</div></div>`;navigateTo('phoneme')}
 async function playOrRecord(w){if(!w) return; const p=await playVoice(w);if(!p)openRecordModal(w)}
 
-function renderKidsList(){const h=kids.map(k=>`<div class="kid-item"><div class="kid-avatar" data-onclick="selectKidForSession('${k.id}')"><img src="${getKidAvatar(k.name)}" loading="lazy"></div><div style="flex:1" data-onclick="selectKidForSession('${k.id}')"><div style="font-size:1.05rem;font-weight:700">${escapeHTML(k.name)}</div><div style="font-size:0.8rem;color:var(--text-muted)">${k.age||0} سنوات • ${escapeHTML(k.diagnosis)||'بدون تشخيص'}</div><div style="font-size:0.75rem;color:var(--primary);font-weight:700;background:#e0f2fe;display:inline-block;padding:2px 8px;border-radius:10px">دقة: ${k.avgAccuracy||0}%</div></div><div style="display:flex;flex-direction:column;gap:4px"><button data-onclick="event.stopPropagation();openKidHistory('${k.id}')" title="السجل" style="background:#f0fdf4;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--secondary)"><i class="fa-solid fa-clock-rotate-left"></i></button><button data-onclick="event.stopPropagation();openProgressReport('${k.id}')" title="التقدم" style="background:#fef3c7;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--accent)"><i class="fa-solid fa-chart-line"></i></button><button data-onclick="event.stopPropagation();shareParentLink('${k.id}')" title="مشاركة" style="background:#f0f9ff;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--primary)"><i class="fa-solid fa-share-nodes"></i></button></div></div>`).join('');document.getElementById('kids-list-container').innerHTML=h||'<div class="text-center p-4">لا يوجد أطفال</div>'}
+function renderKidsList(){
+  if(kidsLoadError && (!kids||!kids.length)){
+    const box=document.getElementById('kids-list-container');
+    if(box) box.innerHTML='<div class="card" style="border-right:4px solid var(--danger);background:#fef2f2;padding:1rem"><div style="font-weight:800;color:#991b1b;margin-bottom:6px"><i class="fa-solid fa-triangle-exclamation"></i> تعذر تحميل قائمة الأطفال</div><p style="font-size:.82rem;color:#7f1d1d;margin:0 0 10px;line-height:1.8">النت قطع أو السيرفر ما ردّش. الملفات المحفوظة على السيرفر ما اتمسحتش — متعملش ملفات جديدة، جرّب تاني الأول.</p><button class="btn btn-primary btn-sm" data-onclick="retryLoadKids()"><i class="fa-solid fa-rotate-right"></i> حاول تاني</button></div>';
+    return;
+  }
+  const h=kids.map(k=>`<div class="kid-item"><div class="kid-avatar" data-onclick="selectKidForSession('${k.id}')"><img src="${getKidAvatar(k.name)}" loading="lazy"></div><div style="flex:1" data-onclick="selectKidForSession('${k.id}')"><div style="font-size:1.05rem;font-weight:700">${escapeHTML(k.name)}</div><div style="font-size:0.8rem;color:var(--text-muted)">${k.age||0} سنوات • ${escapeHTML(k.diagnosis)||'بدون تشخيص'}</div><div style="font-size:0.75rem;color:var(--primary);font-weight:700;background:#e0f2fe;display:inline-block;padding:2px 8px;border-radius:10px">دقة: ${k.avgAccuracy||0}%</div></div><div style="display:flex;flex-direction:column;gap:4px"><button data-onclick="event.stopPropagation();openKidHistory('${k.id}')" title="السجل" style="background:#f0fdf4;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--secondary)"><i class="fa-solid fa-clock-rotate-left"></i></button><button data-onclick="event.stopPropagation();openProgressReport('${k.id}')" title="التقدم" style="background:#fef3c7;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--accent)"><i class="fa-solid fa-chart-line"></i></button><button data-onclick="event.stopPropagation();shareParentLink('${k.id}')" title="مشاركة" style="background:#f0f9ff;border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--primary)"><i class="fa-solid fa-share-nodes"></i></button></div></div>`).join('');document.getElementById('kids-list-container').innerHTML=h||'<div class="text-center p-4">لا يوجد أطفال</div>'}
 
 async function saveNewKid(){
     // ✅ note: تم استبدال هذه الدالة بـ startNewKidFlow في clinical-features.js
@@ -2080,10 +2086,17 @@ async function initApp(){
     try{if(typeof tryRestoreSessionDraft==='function')tryRestoreSessionDraft()}catch(e){}
 }
 
+var kidsLoadError=null; // window-visible: ui-v2.js بيقرأه
 async function loadKids(){
     if(!currentUser || !currentUser.id || currentUser.id === 'demo-user') return; 
     const {data, error} = await sb.from('children').select('*').eq('therapist_id', currentUser.id).order('created_at', {ascending:false});
-    if(error) {console.error("🔴 خطأ تحميل الأطفال:", error.message);return;}
+    if(error) {
+        console.error("🔴 خطأ تحميل الأطفال:", error.message);
+        kidsLoadError = error.message || 'تعذر التحميل';
+        try{ if(typeof renderKidsList==='function' && document.getElementById('kids-list-container')) renderKidsList(); }catch(e){}
+        return;
+    }
+    kidsLoadError = null;
     kids = data || [];
     for(let k of kids){
         const ks = sessions.filter(s => s.child_id === k.id && !['assessment','baseline','language_assessment'].includes(s.protocol));
@@ -2092,12 +2105,40 @@ async function loadKids(){
     }
 }
 
+async function retryLoadKids(){
+    kidsLoadError=null;
+    const box=document.getElementById('kids-list-container');
+    if(box) box.innerHTML='<div class="text-center p-4"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.4rem;color:var(--primary)"></i></div>';
+    await loadSessions();
+    await loadKids();
+    try{ if(typeof renderKidsList==='function') renderKidsList(); }catch(e){}
+    try{ if(typeof updateUI==='function') updateUI(); }catch(e){}
+}
+let sessionsLoadIncomplete=false;
 async function loadSessions(){
     if(!currentUser || !currentUser.id || currentUser.id === 'demo-user') return;
-    const {data, error} = await sb.from('session_logs').select('*').eq('therapist_id', currentUser.id).order('created_at', {ascending:false}).limit(500);
-    if(error) {console.error("🔴 خطأ تحميل الجلسات:", error.message);return;}
+    // مفيش سقف صامت: بنجيب كل الجلسات على صفحات بدل ما ناخد آخر ٥٠٠ ونسكت
+    const PAGE=1000, MAX_PAGES=60;
+    let all=[], from=0, pages=0;
+    sessionsLoadIncomplete=false;
+    while(pages<MAX_PAGES){
+        const {data, error} = await sb.from('session_logs').select('*').eq('therapist_id', currentUser.id).order('created_at', {ascending:false}).range(from, from+PAGE-1);
+        if(error){
+            console.error("🔴 خطأ تحميل الجلسات:", error.message);
+            if(!all.length) return;           // مفيش أي حاجة محمّلة — الحالة اللي فوق هتتعامل
+            sessionsLoadIncomplete=true;      // جزء اتحمّل والباقي فشل
+            break;
+        }
+        const chunk=data||[];
+        all=all.concat(chunk);
+        pages++;
+        if(chunk.length<PAGE) break;
+        from+=PAGE;
+        if(pages===MAX_PAGES) sessionsLoadIncomplete=true;
+    }
+    if(sessionsLoadIncomplete) console.warn('تحميل الجلسات ما كملش — الأرقام محسوبة على', all.length, 'جلسة');
     // التقديرات اليدوية (baseline/assessment) لا تدخل التحليلات
-    sessions = (data || []).filter(s=>s.is_estimate!==true);
+    sessions = all.filter(s=>s.is_estimate!==true);
 }
 
 function bootApp(){
