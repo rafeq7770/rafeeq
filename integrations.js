@@ -379,6 +379,27 @@
     var gen = genFor(c.id);
     var last3 = sess.slice(0, 3);
 
+    // جملة واحدة بلغة عادية لولي الأمر، من أرقام آخر جلسة — بدون أي مصطلح سريري.
+    var parentSentence = '';
+    try {
+      if (typeof parentSentenceAr === 'function') {
+        var _l = sess[0];
+        if (_l) {
+          var _tgt = (_l.target_sound ? '/' + _l.target_sound + '/' : 'هدف الجلسة') +
+            (levelLabel(_l.target_position) ? ' في ' + levelLabel(_l.target_position) : '');
+          parentSentence = parentSentenceAr({
+            targetLabel: _tgt, total: _l.total_attempts, indep: _l.independent_count,
+            prompted: _l.prompted_count, durationSec: _l.actual_duration_sec || 0
+          });
+        } else {
+          parentSentence = 'لسه مفيش جلسة مسجّلة لطفلك.';
+        }
+      }
+    } catch (e) {}
+    var parentSentenceHtml = parentSentence ? ('<div class="parent-section" style="background:#F0FDFA;border-right:4px solid var(--primary)">' +
+      '<h4 style="margin:0 0 0.5rem;color:var(--primary)"><i class="fa-solid fa-circle-info"></i> آخر جلسة ببساطة</h4>' +
+      '<p id="parent-last-session-sentence" style="margin:0;font-size:0.9rem;line-height:1.9">' + esc(parentSentence) + '</p></div>') : '';
+
     var sessionsHtml = last3.length ? last3.map(function (x) {
       var p = score(x);
       var d = x.created_at ? fullDate(x.created_at) : '—';
@@ -416,6 +437,7 @@
         '<div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-weight:700">/' + esc(snd) + '/ · ' + esc(levelLabel(lvl)) + '</span><span>' + esc(m.status) + '</span></div>' +
         '<div class="mastery-bar"><div class="mastery-fill" style="width:' + Math.max(0, Math.min(100, Number(m.pct) || 0)) + '%"></div></div>' +
         '<p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">' + (m.mastered ? '✅ متقن — الخطوة الجاية تثبيت وتعميم' : 'محتاج تدريب') + '</p></div>' +
+      parentSentenceHtml +
       nextHtml +
       '<div class="parent-section" style="background:#fef9c3;border-right:4px solid var(--accent)"><h4 style="margin:0 0 0.75rem;color:#854d0e"><i class="fa-solid fa-book"></i> الواجب المنزلي</h4>' +
         '<p style="margin:0 0 0.5rem;font-size:0.85rem">تدرب مع طفلك يومياً:</p>' +
