@@ -50,10 +50,13 @@
   }
   function isRecoveryURL() {
     try {
+      // العلامة اللي اتلقطت قبل ما مكتبة Supabase تمسح الـhash
+      try { if (sessionStorage.getItem('rafeeq_recovery_pending') === '1') return true; } catch (e) {}
       var q = new URLSearchParams(window.location.search);
       return q.get('recovery') === '1' || q.get('type') === 'recovery' || /type=recovery/.test(window.location.hash);
     } catch (e) { return false; }
   }
+  function clearRecoveryFlag() { try { sessionStorage.removeItem('rafeeq_recovery_pending'); } catch (e) {} }
   function redirectURL() {
     var u = new URL(window.location.href);
     u.hash = '';
@@ -119,6 +122,7 @@
     close('forgot-password-modal');
     if (!recoveryActive) return;
     recoveryActive = false;
+    clearRecoveryFlag();
     cleanURL();
     var api = client();
     if (api && api.auth && api.auth.signOut) { try { api.auth.signOut(); } catch (e) {} }
@@ -146,6 +150,7 @@
       close('new-password-modal');
       setStatus('new-password-status', '');
       recoveryActive = false;
+      clearRecoveryFlag();
       cleanURL();
       toast('✅ تم حفظ كلمة المرور الجديدة', 'success');
       if (window.initApp && currentUser) { try { await window.initApp(); } catch (e) {} }
@@ -173,16 +178,21 @@
       cleanURL();
       if (session && session.user) {
         try { currentUser = session.user; } catch (e) {}
+        // شاشة كلمة المرور الجديدة لازم تكون أول حاجة — نقفل شاشة الترحيب لو فتحت
+        try { document.getElementById('onboarding-modal')?.classList.remove('active'); } catch (e) {}
+        try { document.getElementById('disclaimer-modal')?.classList.remove('active'); } catch (e) {}
         openNewPassword(true);
         toast('اكتب كلمة مرور جديدة لإكمال الاستعادة', 'info');
       } else {
         recoveryActive = false;
+        clearRecoveryFlag();
         showLogin();
         toast('انتهت صلاحية رابط الاستعادة أو أنه غير صالح. اطلب رابطاً جديداً.', 'error');
       }
     } catch (e) {
       cleanURL();
       recoveryActive = false;
+      clearRecoveryFlag();
       showLogin();
       toast('تعذر إتمام الاستعادة. اطلب رابطاً جديداً.', 'error');
     }
@@ -245,6 +255,7 @@
     openChangePassword: openChangePassword,
     submitChangePassword: submitChangePassword,
     isRecoveryURL: isRecoveryURL,
+    recoveryActive: function () { return recoveryActive; },
     handleRecovery: handleRecovery,
     redirectURL: redirectURL,
     config: { cooldownMs: COOLDOWN_MS }

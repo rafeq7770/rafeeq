@@ -1167,7 +1167,13 @@ function notifyVoiceUnsupported(){
 // kept for backward compatibility: لم يعد يفتح تحذير عند الفتح
 function checkBrowser(){}
 const ONBOARDING_STEPS=[{icon:'👦',title:'أضف طفلك',desc:'اضغط إضافة'},{icon:'🎙️',title:'سجل صوتك',desc:'اذهب للأصوات'},{icon:'🎮',title:'ابدأ جلسة',desc:'سجل التلميحات'}];
-function showOnboarding(){onboardingStep=0;renderOnboardingStep();document.getElementById('onboarding-modal')?.classList.add('active')}
+// جاي من رابط استعادة كلمة مرور؟ شاشة كلمة المرور الأول، مش شاشة الترحيب
+function recoveryFlowActive(){
+    try{ if(window.RAFEEQ_PASSWORD_RESET && typeof window.RAFEEQ_PASSWORD_RESET.recoveryActive==='function' && window.RAFEEQ_PASSWORD_RESET.recoveryActive()) return true; }catch(e){}
+    try{ if(sessionStorage.getItem('rafeeq_recovery_pending')==='1') return true; }catch(e){}
+    return false;
+}
+function showOnboarding(){if(recoveryFlowActive())return;onboardingStep=0;renderOnboardingStep();document.getElementById('onboarding-modal')?.classList.add('active')}
 function renderOnboardingStep(){const s=ONBOARDING_STEPS[onboardingStep];const el=document.getElementById('onboarding-content');if(!el)return;el.innerHTML=`<div style="text-align:center;padding:1rem 0"><div style="line-height:1">${(typeof uiEmoji==='function')?uiEmoji(s.icon,null,64):s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p><div style="margin-top:1rem;font-size:0.75rem;color:var(--text-muted)">${onboardingStep+1} من ${ONBOARDING_STEPS.length}</div></div>`;const nb=document.getElementById('onboarding-next');if(nb)nb.innerText=onboardingStep===ONBOARDING_STEPS.length-1?'ابدأ':'التالي'}
 function nextOnboarding(){onboardingStep++;if(onboardingStep>=ONBOARDING_STEPS.length){skipOnboarding();return}renderOnboardingStep()}
 function skipOnboarding(){localStorage.setItem('raf_onboarded',Date.now().toString());closeModal('onboarding-modal');checkBrowser()}

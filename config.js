@@ -13,6 +13,14 @@ if (window.confetti && typeof window.confetti.create === 'function') {
     };
     window.confetti.create = function () { return _confettiDraw; };
 }
+// رابط استعادة كلمة المرور لازم يتلقط قبل createClient — المكتبة بتستهلك الـhash
+// وتمسحه من العنوان، فبعد كده مفيش أثر يقول إن الشخص جاي من رابط استعادة.
+try{
+    var _hrefNow=window.location.href||'';
+    if(/type=recovery/.test(_hrefNow)||/[?&]recovery=1/.test(_hrefNow)){
+        sessionStorage.setItem('rafeeq_recovery_pending','1');
+    }
+}catch(e){}
 const SUPABASE_URL='https://egfghaburpehmuhyepjd.supabase.co';
 const SUPABASE_KEY='sb_publishable_S1myIjMgZ3KLeoINoUBASg_JqJBkh6Y';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
