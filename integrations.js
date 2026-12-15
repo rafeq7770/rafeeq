@@ -531,11 +531,10 @@
       '<p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ' + (escapeHTML(notes) || 'لا توجد ملاحظات إضافية.') + '</p>' +
       '<p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>';
     // مسودة الأهداف والأرقام: بتتولّد من بيانات الجلسة نفسها (بدون أي API)، والأخصائي يعدّلها
-    var _draftDist = {};
-    (s.trials || []).forEach(function (t) { _draftDist[t.prompt] = (_draftDist[t.prompt] || 0) + 1; });
+    var _draftDist = (typeof dist === 'object' && dist) ? dist : {};
     var _draft = (typeof objectiveDraftAr === 'function') ? objectiveDraftAr({
       targetLabel: targetStr, kidName: (kid && kid.name) || '', total: total, indep: ind, prompted: prompted,
-      dist: _draftDist, errorText: errText, durationSec: dur, dateLabel: (s.created_at ? fullDate(s.created_at) : formatArDate(new Date()))
+      dist: _draftDist, errorText: errText, errorBreakdown: eb, durationSec: dur, dateLabel: (s.created_at ? fullDate(s.created_at) : formatArDate(new Date()))
     }) : '';
     var O = (_draft ? '<div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:10px 12px;margin-bottom:10px">' +
       '<div style="font-size:.74rem;font-weight:800;color:#0F766E;margin-bottom:4px">مسودة تلقائية من أرقام الجلسة — راجعها وكمّلها</div>' +

@@ -495,8 +495,17 @@ function objectiveDraftAr(o){
         parts.push('مفيش محاولات مسجّلة في الجلسة دي.');
     }
     var pw = _promptWords(o.dist);
-    if(pw.length) parts.push('توزيع التلميحات: ' + pw.join('، ') + '.');
-    var errs = (o.errorText && !/لا توجد|لا يوجد/.test(o.errorText)) ? o.errorText : '';
+    if(pw.length > 1) parts.push('توزيع التلميحات: ' + pw.join('، ') + '.');
+    var errs = '';
+    if (o.errorBreakdown && typeof o.errorBreakdown === 'object') {
+        var _el = [];
+        if (o.errorBreakdown.substitution > 0) _el.push('إبدال ' + _arNum(o.errorBreakdown.substitution));
+        if (o.errorBreakdown.omission > 0) _el.push('حذف ' + _arNum(o.errorBreakdown.omission));
+        if (o.errorBreakdown.distortion > 0) _el.push('تشويه ' + _arNum(o.errorBreakdown.distortion));
+        errs = _el.join('، ');
+    } else if (o.errorText && !/لا توجد|لا يوجد/.test(o.errorText)) {
+        errs = o.errorText;
+    }
     if(errs) parts.push('أنواع الأخطاء المسجّلة: ' + errs + '.');
     parts.push('مدة الجلسة: ' + _arMinutes(o.durationSec) + '.');
     if(o.dateLabel) parts.push('تاريخ الجلسة: ' + _arNum(o.dateLabel) + '.');
