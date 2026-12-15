@@ -816,13 +816,14 @@ function showSpeechResult(spoken,score,target){
     m.id='speech-result-modal';m.className='modal-overlay active';m.style.zIndex='200';
     m.innerHTML=`<div class="modal-content" style="text-align:center;max-width:400px">
         <div style="font-size:2.2rem">🎤</div>
-        <h3 style="margin:6px 0">تقدير آلي غير معتمد</h3>
+        <h3 style="margin:6px 0">مطابقة نص تقريبية</h3>
+        <div style="font-size:.78rem;font-weight:800;color:#92400E;margin-bottom:4px">مش تقييم لنطق الطفل</div>
         <div style="background:#FEF9C3;padding:12px;border-radius:12px;margin:10px 0;text-align:right;font-size:0.85rem;line-height:1.7">
             <div>النص المسموع: <strong>${escTxt(spoken)||'—'}</strong></div>
             <div>الكلمة المستهدفة: <strong>${escTxt(target)}</strong></div>
-            <div>تطابق نصي تقريبي: ${Number.isFinite(score)?score:'—'}% (ليس درجة نطق)</div>
+            <div>نسبة تطابق النص: ${Number.isFinite(score)?toArabicDigits(score):'—'}% — <strong>مش درجة نطق ومش بتتحفظ في التقرير</strong></div>
         </div>
-        <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 12px">التعرف الصوتي غير معاير للهجة أو الضوضاء. اسمع الطفل بنفسك ثم سجّل مستوى التلميح الذي تراه صحيحاً. لا يُحتسب هذا التقدير آلياً في الإتقان.</p>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 12px">ده مجرد مطابقة بين نص اتعرف عليه آلياً والكلمة المستهدفة. التعرف مش معاير للهجة ولا للضوضاء، ومش بيقيس مخارج الحروف. اسمع الطفل بنفسك وحدد التلميح اللي تشوفه صح — والقرار قرارك.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-secondary" data-onclick="confirmAsrPrompt('independent')">سجّل: مستقل</button>
             <button class="btn btn-outline" data-onclick="confirmAsrPrompt('visual')">بصري</button>

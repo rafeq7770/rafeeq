@@ -214,7 +214,7 @@
                     <!-- استمع / حلل -->
                     <div class="sx-actions">
                         <button class="btn btn-outline" id="listen-btn" data-onclick="speakCurrentWord()"><i class="fa-solid fa-volume-high"></i> استمع</button>
-                        <button class="btn btn-primary" data-onclick="startVoiceAnalysis()"><i class="fa-solid fa-microphone"></i> حلل</button>
+                        <button class="btn btn-primary" data-onclick="startVoiceAnalysis()" title="مطابقة نص تقريبية بين اللي اتعرّف عليه والكلمة المستهدفة — مش تقييم نطق"><i class="fa-solid fa-microphone"></i> طابق النص</button>
                     </div>
 
                     <!-- سطح التلميحات: 6 أزرار كبيرة، تدرّج واحد من الأقل تدخلاً للأكثر -->
@@ -459,7 +459,7 @@
                 <button class="btn btn-ghost btn-sm mb-2" data-onclick="navigateTo('library')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
                 <div class="card" style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-right:4px solid #dc2626">
                     <h3 style="color:#991b1b"><i class="fa-solid fa-magnifying-glass-chart"></i> تحليل أنماط الأخطاء</h3>
-                    <p style="font-size:0.85rem;margin:0.5rem 0 0">تحليل تلقائي لأخطاء الطفل عبر الجلسات</p>
+                    <p style="font-size:0.85rem;margin:0.5rem 0 0">إحصاء لأنواع الأخطاء اللي سجّلها الأخصائي بنفسه في الجلسات — مش تحليل آلي للكلام ولا استنتاج من الصوت.</p>
                 </div>
                 <div id="patterns-content"></div>
             </div>

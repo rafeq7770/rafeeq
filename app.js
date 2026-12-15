@@ -1176,6 +1176,8 @@ const PARENT_LOCK_MS = 15 * 60 * 1000;
 
 function parentLockRemaining(token){
     const a=parentPinAttempts[token];if(!a)return 0;
+    // قفل جاي من السيرفر (retry_after_sec) — الأولوية له
+    if(a.lockedUntil){const l=a.lockedUntil-Date.now();if(l<=0){delete parentPinAttempts[token];return 0}return l}
     const left=PARENT_LOCK_MS-(Date.now()-a.since);
     if(left<=0){delete parentPinAttempts[token];return 0}
     return a.count>=PARENT_MAX_ATTEMPTS?left:0;
@@ -1408,22 +1410,45 @@ async function parentPortalFetch(token,pin){
     return data||{status:'not_found'};
 }
 async function handleParentResult(token,r){
+    r = r || {status:'not_found'};
     if(r.status==='ok'){
         closeModal('parent-access-modal');
         await loadParentContent(r.child,r.sessions||[]);
-    }else if(r.status==='pin_required'){
+        return;
+    }
+    if(r.status==='pin_required'){
+        pendingParentToken=token;
+        const inp=document.getElementById('parent-pin-input'); if(inp) inp.value='';
+        document.getElementById('parent-access-modal').classList.add('active');
+        return;
+    }
+    if(r.status==='bad_pin'){
         pendingParentToken=token;
         document.getElementById('parent-access-modal').classList.add('active');
-    }else if(r.status==='bad_pin'){
-        pendingParentToken=token;
-        showToast('PIN غير صحيح','error');
-    }else if(r.status==='locked'){
-        closeModal('parent-access-modal');
-        renderParentMessage('تم إيقاف المحاولات مؤقتاً بسبب كثرة الأخطاء. حاول بعد 15 دقيقة.');
-    }else{
-        renderParentMessage('الرابط غير صحيح');
+        const left=Number(r.attempts_left);
+        if(Number.isFinite(left)&&left>0){
+            showToast(`الكود مش صح — فاضل ${toArabicDigits(left)} ${left===1?'محاولة':'محاولات'} قبل ما نقفل البوابة ١٥ دقيقة`,'error');
+        }else if(Number.isFinite(left)&&left<=0){
+            showToast('الكود مش صح — البوابة اتقفلت ١٥ دقيقة','error');
+        }else{
+            showToast('الكود مش صح — جرّب تاني','error');
+        }
+        return;
     }
+    if(r.status==='locked'){
+        closeModal('parent-access-modal');
+        const secs=Number(r.retry_after_sec);
+        const mins=Number.isFinite(secs)&&secs>0?Math.max(1,Math.ceil(secs/60)):15;
+        // القفل على السيرفر؛ بنحتفظ بيه محلياً كمان عشان الشاشة تقول الوقت الصح لو حاول تاني بسرعة
+        parentPinAttempts[token]={count:PARENT_MAX_ATTEMPTS,since:Date.now(),lockedUntil:Date.now()+mins*60000};
+        renderParentMessage(`البوابة مقفولة مؤقتاً بعد ${toArabicDigits(PARENT_MAX_ATTEMPTS)} محاولات غلط. جرّب تاني بعد ${toArabicDigits(mins)} دقيقة، أو اطلب من الأخصائي كود جديد.`);
+        return;
+    }
+    // not_found وأي حالة غير معروفة
+    closeModal('parent-access-modal');
+    renderParentMessage('الرابط ده مش صالح. اتأكد إنك فتحت آخر رابط وصلك من الأخصائي.');
 }
+
 async function showParentPortal(token){
     try{
         const locked=parentLockRemaining(token);
@@ -1442,10 +1467,10 @@ async function verifyParentPin(){
     const input=document.getElementById('parent-pin-input');
     const pin=stripTags(input.value).slice(0,10);
     const token=pendingParentToken;
-    if(!pin||!token)return;
+    if(!token)return;
+    if(!/^\d{6}$/.test(pin))return showToast('الكود ٦ أرقام','error');
     const locked=parentLockRemaining(token);
-    if(locked)return showToast(`محاولات كثيرة — حاول بعد ${Math.ceil(locked/60000)} دقيقة`,'error');
-    if(!/^\d{6}$/.test(pin))return showToast('الكود المكوّن من 6 أرقام','error');
+    if(locked)return showToast(`البوابة مقفولة — جرّب بعد ${toArabicDigits(Math.max(1,Math.ceil(locked/60000)))} دقيقة`,'error');
     activeParentToken=token;activeParentPin=pin;
     try{
         const r=await parentPortalFetch(token,pin);
@@ -1453,16 +1478,11 @@ async function verifyParentPin(){
         if(r.status==='ok'){
             delete parentPinAttempts[token];
             parentPinCache[token]=pin;
-        }else if(r.status==='bad_pin'){
-            const a=parentPinAttempts[token]||{count:0,since:Date.now()};
-            a.count++;parentPinAttempts[token]=a;
-            const left=PARENT_MAX_ATTEMPTS-a.count;
-            if(left>0)showToast(`PIN غير صحيح — متبقي ${left} محاولات`,'error');
         }
         await handleParentResult(token,r);
     }catch(e){
         console.error(e);
-        showToast('تعذر التحقق، حاول مرة أخرى','error');
+        showToast('تعذر الاتصال — اتأكد من النت وجرّب تاني','error');
     }
 }
 async function loadParentContent(c,sessArg){
