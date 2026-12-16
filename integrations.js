@@ -598,7 +598,7 @@
       s.trials.forEach(function (t) { var w = t && (t.word || t.w); if (w) _seen[w] = 1; });
       _act = Object.keys(_seen).length;
     }
-    el('rep-tasks').innerText = _act > 0 ? toArabicDigits(_act) : '—';
+    setActivitiesCard(_act);
     el('rep-s').innerHTML = r.S;
     el('rep-o').innerHTML = r.O;
     el('rep-a').innerHTML = r.A;

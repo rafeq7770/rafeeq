@@ -43,6 +43,7 @@
     function closeBanner() {
         const b = document.getElementById('sentry-consent-banner');
         if (b) b.parentNode.removeChild(b);
+        try { document.body.classList.remove('consent-strip-on'); } catch (e) {}
     }
 
     function anyModalOpen() {
@@ -116,6 +117,23 @@
             '<button id="sentry-consent-deny" class="btn btn-sm btn-outline" type="button" style="padding:4px 10px;font-size:.72rem">لا</button>' +
             '</div>';
         document.body.appendChild(b);
+        // مساحة محجوزة: المحتوى فوق الشريط ما يتغطاش، والشريط فوق التاب بار مش فوقه.
+        // التاب بار بيظهر بعد الدخول: الشريط بيتظبط فوقه ويتابعه (الشريط ثابت الموضع).
+        function placeStrip() {
+            var bb = document.getElementById('sentry-consent-banner');
+            if (!bb) { clearInterval(stripTimer); return; }
+            var n = document.querySelector('.bottom-nav');
+            var h = 0;
+            try { if (n && getComputedStyle(n).display !== 'none') h = n.getBoundingClientRect().height; } catch (e) {}
+            bb.style.bottom = (h + 6) + 'px';
+            document.documentElement.style.setProperty('--consent-h', (bb.getBoundingClientRect().height + 10) + 'px');
+        }
+        var stripTimer = setInterval(placeStrip, 800);
+        placeStrip();
+        try {
+            document.documentElement.style.setProperty('--consent-h', (b.getBoundingClientRect().height + 10) + 'px');
+            document.body.classList.add('consent-strip-on');
+        } catch (e) {}
         b.querySelector('#sentry-consent-accept').addEventListener('click', grant);
         b.querySelector('#sentry-consent-deny').addEventListener('click', revoke);
     }

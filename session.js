@@ -633,7 +633,7 @@ async function finishSession(){
         document.getElementById('rep-therapist').innerText = therapistName;
         // كارت المدة = المدة بس (عدد المحاولات مكانه جدول O)
         document.getElementById('rep-duration').innerText = durationAr(duration);
-        document.getElementById('rep-tasks').innerText = _activitiesCount>0 ? toArabicDigits(_activitiesCount) : '—'; // عدد الكلمات/الأنشطة المختلفة اللي اتسجّلت فعلاً في الجلسة
+        setActivitiesCard(_activitiesCount); // عدد الكلمات/الأنشطة المختلفة اللي اتسجّلت فعلاً في الجلسة
         
         // S = اللي اتقال/اتلاحظ، مش استنتاج من نسبة الدقة.
         const goalText = kid && kid.current_goal ? kid.current_goal : 'غير مسجّل';

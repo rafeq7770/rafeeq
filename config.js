@@ -731,6 +731,14 @@ function yearsAr(n){return arCount(n,['سنة واحدة','سنتان','سنوا
 function sessionsAr(n){return arCount(n,['جلسة واحدة','جلستان','جلسات','جلسة'])}
 function secondsAr(n){return arCount(n,['ثانية واحدة','ثانيتان','ثوانٍ','ثانية'])}
 function minutesAr(n){return arCount(n,['دقيقة واحدة','دقيقتان','دقائق','دقيقة'])}
+// كارت «عدد الأنشطة»: يظهر بس لو أكتر من نشاط واحد (رقم ١ جنب ١٠ محاولات بيعمل سؤال غلط).
+function setActivitiesCard(n){
+    var b=document.getElementById('rep-tasks');if(!b)return;
+    var card=b.closest('.rp-fact')||b.parentElement;
+    n=Number(n)||0;
+    b.innerText=n>1?toArabicDigits(n):'—';
+    if(card)card.style.display=n>1?'':'none';
+}
 // مدة بالعربي بترتيب طبيعي: «دقيقتان و٨ ثوانٍ» أو «٤٥ ثانية». صفر/ناقص = غير متاحة.
 function durationAr(sec){
     sec=Math.round(Number(sec)||0);

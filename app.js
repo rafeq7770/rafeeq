@@ -1179,7 +1179,8 @@ function acceptDisclaimer(){
         },250);
         return;
     }
-    if(!localStorage.getItem('raf_onboarded'))setTimeout(function(){if(!localStorage.getItem('raf_onboarded'))showOnboarding()},300);
+    // الترحيب جوه التطبيق بس — مش فوق شاشة الدخول (كان بيغطي زر الدخول التجريبي).
+    if(!localStorage.getItem('raf_onboarded'))setTimeout(function(){var sh=document.getElementById('app-shell');if(!localStorage.getItem('raf_onboarded')&&sh&&!sh.classList.contains('hidden'))showOnboarding()},300);
 }
 function isSafariNonChrome(){try{const ua=navigator.userAgent;return /^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(ua)}catch(e){return false}}
 // تحذير المتصفح بقى يظهر بس لحظة استخدام ميزة صوتية والمتصفح مش داعمها
@@ -2121,7 +2122,7 @@ function enterDemoMode(){
     document.getElementById('auth-screen').classList.remove('active');
     document.getElementById('app-shell').classList.remove('hidden');
     document.getElementById('demo-banner').classList.remove('hidden');
-    updateUI();showToast('مرحباً! (وضع العرض التقديمي)','success');
+    updateUI();
     try{if(typeof tryRestoreSessionDraft==='function')tryRestoreSessionDraft()}catch(e){}
     if(window.location.hash.indexOf('#parent-')===0){
         setTimeout(function(){showParentPortal(window.location.hash.replace('#parent-',''))},400);
