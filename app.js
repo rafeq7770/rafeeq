@@ -2237,7 +2237,7 @@ function resumeAfterTrial(){
     }catch(e){}
 }
 function enterDemoMode(){
-    currentUser={id:'demo-user',email:'demo@rafeeq.app',user_metadata:{name:'د. سارة (مديرة المركز)'}};
+    currentUser={id:'demo-user',email:'demo@rafeeq.app',user_metadata:{name:'د. سارة'}};
     userProfile={subscription_status:'active',role:'clinic_admin',trial_start:new Date().toISOString(),trial_end:new Date(Date.now()+14*24*60*60*1000).toISOString()};
     kids = [
         {id:'k1', name:'يوسف', age:4, diagnosis:'تأخر لغوي', current_goal:'صوت /س/', parent_token:'demo-1', parent_pin:'123456'},
