@@ -58,9 +58,10 @@
 
   function noteText() {
     if (!state.partner) return '';
-    var pr = pricing(199);
+    var base = (typeof PLAN_PRICES !== 'undefined' && PLAN_PRICES.pro) ? PLAN_PRICES.pro : 250;
+    var pr = pricing(base);
     return '🎁 كود ' + state.partner.code + ' — خصم ' + state.partner.discount_pct +
-           '% (' + state.partner.name + ') • Pro بعد الخصم: ' + pr.net + ' ج';
+           '% (' + state.partner.name + ') • رفيق بعد الخصم: ' + pr.net + ' ج';
   }
 
   function elem(tag, style, text) {
