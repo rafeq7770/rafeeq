@@ -94,7 +94,7 @@
       var acc = Math.round(Number(k.avgAccuracy) || 0);
       var sess = Number(k.totalSessions) || 0;
       var accTag = acc ? '<span class="tag">دقة ' + num(acc + '%') + '</span>' : '<span class="tag muted">لسه من غير جلسات</span>';
-      var sessTag = sess ? '<span class="tag muted">' + num(sess) + ' جلسة</span>' : '';
+      var sessTag = sess ? '<span class="tag muted">' + num(sessionsAr(sess)) + '</span>' : '';
       return '<div class="kid-card">' +
         '<div data-onclick="selectKidForSession(\'' + esc(k.id) + '\')">' + avatarHTML(k.name) + '</div>' +
         '<div class="kid-body" data-onclick="selectKidForSession(\'' + esc(k.id) + '\')">' +
@@ -178,7 +178,7 @@
         if (startBtn) { startBtn.textContent = 'ابدأ'; startBtn.classList.remove('hidden'); }
       } else if (items.length) {
         title.textContent = 'خطة النهاردة خلصت';
-        text.innerHTML = num(done.length) + ' من ' + num(items.length) + ' جلسة';
+        text.innerHTML = num(done.length) + ' من ' + num(items.length) + ' ' + sessionsAr(items.length).replace(/^[\d٠-٩]+\s*/,'');
         if (timeChip) timeChip.style.visibility = 'hidden';
         if (startBtn) startBtn.textContent = 'جلسة جديدة';
       } else {
@@ -399,7 +399,7 @@
         '<div class="kid-stats">' +
           '<span class="kid-num">دقة ' + num(acc + '%') + '</span>' +
           '<div class="kid-bar"><i style="width:' + Math.max(2, Math.min(100, acc)) + '%"></i></div>' +
-          '<span class="kid-num">' + num(sess) + ' جلسة</span>' +
+          '<span class="kid-num">' + num(sessionsAr(sess)) + '</span>' +
         '</div>' +
         '<div class="kid-actions">' +
           '<button data-onclick="event.stopPropagation();openKidHistory(\'' + esc(k.id) + '\')" aria-label="سجل ' + esc(k.name) + '"><i class="fa-solid fa-clock-rotate-left"></i> السجل</button>' +

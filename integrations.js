@@ -195,7 +195,7 @@
     var lv = levelLabel(s.target_position || s.position);
     if (lv) target.push(esc(lv));
     var bits = [];
-    if (s.total_attempts) bits.push('<span class="num">' + esc(s.total_attempts) + '</span> محاولة');
+    if (s.total_attempts) bits.push('<span class="num">' + attemptsAr(s.total_attempts) + '</span>');
     if (s.prompted_count || s.prompted_count === 0) bits.push('<span class="num">' + esc(s.prompted_count) + '</span> بتلميح');
     if (s.actual_duration_sec) bits.push('<span class="num">' + Math.max(1, Math.round(s.actual_duration_sec / 60)) + '</span> د');
     var d = s.created_at ? new Date(s.created_at) : null;
@@ -221,7 +221,7 @@
     return '<div class="dt-top">' + avatar(kid.name, 46) +
         '<div class="dt-who">' +
           '<div class="dt-name">' + esc(kid.name) + '</div>' +
-          '<div class="dt-meta"><span class="num">' + esc(kid.age || 0) + '</span> سنوات · ' + esc(kid.diagnosis || 'بدون تشخيص') + '</div>' +
+          '<div class="dt-meta"><span class="num">' + yearsAr(kid.age || 0) + '</span> · ' + esc(kid.diagnosis || 'بدون تشخيص') + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="dt-stats">' +
@@ -428,11 +428,11 @@
 
     el('parent-content').innerHTML =
       '<div class="parent-section text-center"><h2 style="margin:0 0 0.5rem">' + esc(c.name) + '</h2>' +
-        '<p style="margin:0;font-size:0.85rem"><span class="num">' + esc(c.age || '—') + '</span> سنة</p></div>' +
+        '<p style="margin:0;font-size:0.85rem"><span class="num">' + (c.age ? yearsAr(c.age) : '—') + '</span></p></div>' +
       '<div class="parent-section text-center" style="border:2px solid var(--primary)">' +
         '<div style="font-size:2.8rem;font-weight:800;color:var(--primary)"><span class="num">' + esc(avg) + '%</span></div>' +
         '<p style="margin:0">متوسط الدقة في الجلسات</p>' +
-        '<p style="font-size:0.75rem;color:var(--text-muted);margin:0"><span class="num">' + esc(sess.length) + '</span> جلسة</p></div>' +
+        '<p style="font-size:0.75rem;color:var(--text-muted);margin:0"><span class="num">' + sessionsAr(sess.length) + '</span></p></div>' +
       '<div class="parent-section"><h4 style="margin:0 0 0.75rem;color:var(--primary)"><i class="fa-solid fa-trophy"></i> الهدف والإتقان</h4>' +
         '<div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-weight:700">/' + esc(snd) + '/ · ' + esc(levelLabel(lvl)) + '</span><span>' + esc(m.status) + '</span></div>' +
         '<div class="mastery-bar"><div class="mastery-fill" style="width:' + Math.max(0, Math.min(100, Number(m.pct) || 0)) + '%"></div></div>' +
@@ -557,7 +557,7 @@
       : '';
     var masteryLine = m ? m.status : (nonMastery
       ? 'مش مستوى إتقان: السيناريو/القصة/التمييز تدريب تعميم ولغة. الإتقان بيتحسب على مستويات الصوت (حرف ← مقطع ← كلمة ← عبارة ← جملة).'
-      : 'تُحسب عبر جلستين في يومين مختلفين بنسبة ≥80%، وكل جلسة ≥' + minT + ' محاولة');
+      : 'تُحسب عبر جلستين في يومين مختلفين بنسبة ≥80%، وكل جلسة ≥' + minT + ' محاولات');
     var A = '<p style="margin-bottom:8px;"><strong>حالة الإتقان:</strong> ' + escapeHTML(masteryLine) + '</p>' +
       shortNote +
       '<p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> نسبة النجاح المرجّحة ' + wp + '%، ونسبة الاستقلال ' + ip + '%. ' + (wp >= 80 ? 'أداء قوي في هذه الجلسة.' : 'يحتاج إلى تعديل التلميحات أو تبسيط المستوى.') + '</p>' +
@@ -572,12 +572,12 @@
       '<p style="margin-bottom:0;"><strong>التوصيات:</strong> ' + (ip < 50 ? 'مراجعة خطة العلاج مع الفريق.' : 'الاستمرار في الخطة الحالية.') + '</p>';
 
     var soapText = '📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ' + (kid.name || '—') + '\n📅 التاريخ: ' + (s.created_at ? fullDate(s.created_at) : '—') +
-      '\n⏱️ المدة: ' + (dur > 0 ? Math.floor(dur / 60) + ' د ' + (dur % 60) + ' ث' : 'غير متاحة') +
+      '\n⏱️ المدة: ' + durationAr(dur) +
       '\n\n🟢 S:\n- ' + (notes || 'لا يوجد') + '\n\n🔵 O:\n- الهدف: ' + targetStr + '\n- المحاولات: ' + total + ' (مستقل: ' + ind + ' | تلميحات: ' + prompted + ')' +
       '\n- نسبة النجاح المرجّحة: ' + wp + '%\n- نسبة الاستقلال: ' + ip + '%\n- التلميحات: ' + promptsText + '\n- الأخطاء: ' + errText +
       '\n\n🟡 A:\n- الإتقان: ' + (m ? m.status : '—') + (total < minT ? '\n- ملاحظة: الجلسة أقل من ' + minT + ' محاولات، فمش هتتحسب في الإتقان.' : '') +
       '\n\n🔴 P:\n- الإجراء: ' + ((m && m.mastered) ? 'الانتقال' : 'الاستمرار') + '\n- التعميم: موقف واحد بره العيادة\n- الواجب: ' + hw.text;
-    var wa = '👋 تقرير ' + (kid.name || '') + ':\n🎯 ' + targetStr + '\n📊 ' + total + ' محاولة\n✅ نسبة النجاح: ' + wp + '%\n💡 تلميحات: ' + prompted + '\n📝 ' + (notes || 'لا توجد ملاحظات');
+    var wa = '👋 تقرير ' + (kid.name || '') + ':\n🎯 ' + targetStr + '\n📊 ' + attemptsAr(total) + '\n✅ نسبة النجاح: ' + wp + '%\n💡 تلميحات: ' + prompted + '\n📝 ' + (notes || 'لا توجد ملاحظات');
 
     return { kid: kid, S: S, O: O, A: A, P: P, soap: soapText, wa: wa, dur: dur, total: total, wp: wp, ip: ip, mastery: m, sound: sound, level: level, nextLevel: nxt };
   }
@@ -586,13 +586,19 @@
     if (!el('rep-kid-name')) return;
     el('rep-kid-name').innerText = r.kid.name || '—';
     el('rep-date').innerText = s && s.created_at ? fullDate(s.created_at) : formatArDate(new Date());
-    el('rep-kid-info').innerText = (r.kid.name || '—') + (r.kid.age ? ' (' + r.kid.age + ' سنوات)' : '');
+    el('rep-kid-info').innerText = (r.kid.name || '—') + (r.kid.age ? ' (' + yearsAr(r.kid.age) + ')' : '');
     var u = userObj();
     el('rep-therapist').innerText = (u && u.user_metadata && u.user_metadata.name) || (profileObj() && profileObj().name) || 'الأخصائي';
     // كارت المدة = المدة بس. عدد المحاولات مكانه جدول O، مش هنا.
-    el('rep-duration').innerText = r.dur > 0 ? Math.floor(r.dur / 60) + ' د ' + (r.dur % 60) + ' ث' : 'غير متاحة';
+    el('rep-duration').innerText = durationAr(r.dur);
     // مفيش عندنا عدد أنشطة مسجّل في صف الجلسة — منخترعش رقم.
-    el('rep-tasks').innerText = (s && (s.activities_count || s.activities)) ? String(s.activities_count || s.activities) : '—';
+    var _act = s && (s.activities_count || 0);
+    if (!_act && s && Array.isArray(s.trials)) {
+      var _seen = {};
+      s.trials.forEach(function (t) { var w = t && (t.word || t.w); if (w) _seen[w] = 1; });
+      _act = Object.keys(_seen).length;
+    }
+    el('rep-tasks').innerText = _act > 0 ? toArabicDigits(_act) : '—';
     el('rep-s').innerHTML = r.S;
     el('rep-o').innerHTML = r.O;
     el('rep-a').innerHTML = r.A;
@@ -1090,7 +1096,7 @@
     }
     var labels = { substitution: 'إبدال', omission: 'حذف', distortion: 'تشويه' };
     var colors = { substitution: '#EF4444', omission: '#F59E0B', distortion: '#8B5CF6' };
-    var html = '<div class="card"><h4 style="margin:0 0 .75rem">📊 ملخص ' + esc(kid.name) + ' (' + st.sessions.length + ' جلسة)</h4>';
+    var html = '<div class="card"><h4 style="margin:0 0 .75rem">📊 ملخص ' + esc(kid.name) + ' (' + sessionsAr(st.sessions.length) + ')</h4>';
     Object.keys(st.counts).forEach(function (k) {
       if (!st.counts[k]) return;
       var pct = Math.round(st.counts[k] / st.total * 100);

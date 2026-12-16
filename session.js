@@ -466,9 +466,7 @@ function _arMinutes(sec){
     sec = Number(sec)||0;
     if(sec<=0) return 'المدة مش مسجّلة';
     var m = Math.floor(sec/60), r = Math.round(sec%60);
-    if(m<=0) return _arNum(r)+' ثانية';
-    if(r===0) return _arNum(m)+' دقيقة';
-    return _arNum(m)+' دقيقة و'+_arNum(r)+' ثانية';
+    return durationAr(sec);
 }
 
 function _promptWords(dist){
@@ -488,8 +486,8 @@ function objectiveDraftAr(o){
     var parts = [];
     parts.push('استهدفت الجلسة ' + target + (o.kidName ? ' مع ' + o.kidName : '') + '.');
     if(total>0){
-        var s1 = 'اتسجلت ' + _arNum(total) + ' محاولة: ' + _arNum(indep) + ' من غير مساعدة';
-        if(prompted>0) s1 += '، و' + _arNum(prompted) + ' احتاجت تلميح';
+        var s1 = 'اتسجلت ' + attemptsAr(total) + ': ' + _arNum(indep) + ' من غير مساعدة';
+        if(prompted>0) s1 += '، و' + _arNum(prompted) + ' منها احتاجت تلميحاً';
         parts.push(s1 + '.');
     } else {
         parts.push('مفيش محاولات مسجّلة في الجلسة دي.');
@@ -518,8 +516,8 @@ function parentSentenceAr(o){
     var target = o.targetLabel || o.target || '';
     var total = Number(o.total)||0, indep = Number(o.indep)||0, prompted = Number(o.prompted)||0;
     if(!total) return 'لسه مفيش جلسة مسجّلة لطفلك.';
-    var s = 'آخر جلسة كانت على ' + target + ': ' + _arNum(total) + ' محاولة، ' + _arNum(indep) + ' صح لوحده';
-    if(prompted>0) s += ' و' + _arNum(prompted) + ' احتاج فيها مساعدة';
+    var s = 'آخر جلسة كانت على ' + target + ': ' + attemptsAr(total) + '، ' + _arNum(indep) + ' منها صح لوحده';
+    if(prompted>0) s += ' و' + _arNum(prompted) + ' احتاجت مساعدة';
     s += (Number(o.durationSec) > 0) ? ('، وخدت ' + _arMinutes(o.durationSec) + '.') : '، والمدة مش مسجّلة.';
     return s;
 }
@@ -565,10 +563,12 @@ async function finishSession(){
     
     // إرسال الداتا — الخادم يحسب الدرجات ولا نثق في حسابات المتصفح
     const trials=currentSession.trials_log.map((x,i)=>({
-        index:i+1,word:String(x.w||''),prompt:x.prompt,errorType:x.errorType||null,
+        index:i+1,word:String(x.word||x.w||''),prompt:x.prompt,errorType:x.errorType||null,
         selected:x.selected||null,position:safeLevel
     }));
+    const _activitiesCount=new Set(currentSession.trials_log.map(x=>String(x.word||x.w||'')).filter(Boolean)).size;
     const sessionData={
+        activities_count:_activitiesCount,
         therapist_id:currentUser.id,child_id:currentSession.kidId,child_name:kn,
         target_sound:safeSound,target_position:safeLevel,position:safeLevel,
         total_attempts:total,correct_count:indep,independent_count:indep,prompted_count:prompted,
@@ -606,7 +606,7 @@ async function finishSession(){
     // ============ التقرير العلمي الجديد ============
     const today = formatArDate(new Date());
     const therapistName = currentUser?.user_metadata?.name || userProfile?.name || 'الأخصائي';
-    const kidAge = kid?.age ? `${kid.age} سنوات` : 'غير محدد';
+    const kidAge = kid?.age ? yearsAr(kid.age) : 'غير محدد';
     
     // صياغة التلميحات
     let promptsArr = [];
@@ -632,8 +632,8 @@ async function finishSession(){
         document.getElementById('rep-kid-info').innerText = `${kn} (${kidAge})`;
         document.getElementById('rep-therapist').innerText = therapistName;
         // كارت المدة = المدة بس (عدد المحاولات مكانه جدول O)
-        document.getElementById('rep-duration').innerText = duration>0?`${Math.floor(duration/60)} د ${duration%60} ث`:'غير متاحة';
-        document.getElementById('rep-tasks').innerText = '—'; // مفيش عدد أنشطة مسجّل — منخترعش رقم
+        document.getElementById('rep-duration').innerText = durationAr(duration);
+        document.getElementById('rep-tasks').innerText = _activitiesCount>0 ? toArabicDigits(_activitiesCount) : '—'; // عدد الكلمات/الأنشطة المختلفة اللي اتسجّلت فعلاً في الجلسة
         
         // S = اللي اتقال/اتلاحظ، مش استنتاج من نسبة الدقة.
         const goalText = kid && kid.current_goal ? kid.current_goal : 'غير مسجّل';
@@ -667,7 +667,7 @@ async function finishSession(){
         
         const minT=(typeof MASTERY_RULE!=='undefined')?MASTERY_RULE.minTrials:10;
         const shortSession = total < minT
-            ? `<p style="margin-bottom:8px;color:#92400E"><strong>ملاحظة:</strong> الجلسة ${total} محاولة بس، والحد الأدنى لدليل الإتقان ${minT} محاولات. الجلسة مسجّلة، بس <strong>مش هتتحسب في الإتقان</strong> — محتاجة جلسة تانية.</p>`
+            ? `<p style="margin-bottom:8px;color:#92400E"><strong>ملاحظة:</strong> الجلسة فيها ${attemptsAr(total)} بس، والحد الأدنى لدليل الإتقان ${attemptsAr(minT)}. الجلسة مسجّلة، بس <strong>مش هتتحسب في الإتقان</strong> — محتاجة جلسة تانية.</p>`
             : '';
         document.getElementById('rep-a').innerHTML = `
             <p style="margin-bottom:8px;"><strong>حالة الإتقان:</strong> ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين بنسبة ≥80%، وكل جلسة ≥'+(typeof MASTERY_RULE!=='undefined'?MASTERY_RULE.minTrials:10)+' محاولة'}</p>
@@ -686,11 +686,11 @@ async function finishSession(){
         `;
         
         // For Textarea fallback
-        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${duration>0?Math.floor(duration/60)+' د '+duration%60+' ث':'غير متاحة'}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total} (مستقل: ${indep} | تلميحات: ${prompted})\n- نسبة النجاح المرجّحة: ${wp}%\n- نسبة الاستقلال: ${ip}%\n- التلميحات: ${promptsText}\n- الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
+        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${durationAr(duration)}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total} (مستقل: ${indep} | تلميحات: ${prompted})\n- نسبة النجاح المرجّحة: ${wp}%\n- نسبة الاستقلال: ${ip}%\n- التلميحات: ${promptsText}\n- الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
         
         document.getElementById('report-textarea').value = soapText;
         
-        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${total} محاولة\n✅ نسبة النجاح: ${wp}%\n💡 تلميحات: ${prompted}\n📝 ${notes || 'لا توجد ملاحظات'}`;
+        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${attemptsAr(total)}\n✅ نسبة النجاح: ${wp}%\n💡 تلميحات: ${prompted}\n📝 ${notes || 'لا توجد ملاحظات'}`;
         document.getElementById('wa-textarea').value = wa;
     }
     

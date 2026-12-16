@@ -338,8 +338,23 @@ async function saveNewKid(){
     updateUI();closeModal('add-kid-modal');showParentPin(parentPin);
     ['kid-name','kid-age','kid-diagnosis','kid-goal'].forEach(id=>document.getElementById(id).value='');
 }
-function populateSelects(){const el = document.getElementById('session-kid-select'); if(el) el.innerHTML=kids.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')||'<option value="">لا يوجد</option>'}
-function selectKidForSession(id){const el = document.getElementById('session-kid-select'); if(el) el.value=id; navigateTo('session')}
+// الصوت الافتراضي = صوت هدف الطفل المختار (مش أول حرف في القائمة).
+function applyKidGoalSound(force){
+    try{
+        var ks=document.getElementById('session-kid-select'),ss=document.getElementById('session-sound-select');
+        if(!ks||!ss||!ks.value)return;
+        if(!force&&ss.options.length&&ss.value!==ss.options[0].value)return; // الأخصائي أو خطة اليوم اختاروا صوت — منغيّرهوش
+        var kid=(kids||[]).find(function(k){return String(k.id)===String(ks.value)});
+        var m=kid&&/\/([^\/\s]{1,2})\//.exec(kid.current_goal||'');
+        if(!m)return;
+        if(![].some.call(ss.options,function(o){return o.value===m[1]}))return;
+        ss.value=m[1];
+        if(typeof updateHierarchyStatus==='function')updateHierarchyStatus();
+    }catch(e){}
+}
+(function(){var ks=document.getElementById('session-kid-select');if(ks)ks.addEventListener('change',function(ev){if(ev.isTrusted)applyKidGoalSound(true)})})();
+function populateSelects(){const el = document.getElementById('session-kid-select'); if(el) el.innerHTML=kids.map(k=>`<option value="${k.id}">${escapeHTML(k.name)}</option>`).join('')||'<option value="">لا يوجد</option>'; applyKidGoalSound()}
+function selectKidForSession(id){const el = document.getElementById('session-kid-select'); if(el) el.value=id; applyKidGoalSound(true); navigateTo('session')}
 async function shareParentLink(id){
     if(!isProUser()){showToast('بوابة الأهل متاحة فقط في الباقة الاحترافية','info');openModal('paywall-modal');return}
     const kid=kids.find(k=>k.id===id);if(!kid)return;
@@ -1535,8 +1550,8 @@ async function loadParentContent(c,sessArg){
     const sessionsHtml=last3.length?last3.map(x=>{const d=x.created_at?fmtDay(x.created_at):'—';const p=Math.round(((x.independent_count||0)/Math.max(1,x.total_attempts))*100);return`<div style="padding:10px;background:#fff;border-radius:10px;margin-bottom:8px;border-right:3px solid ${p>=80?'var(--secondary)':'var(--accent)'}"><div style="display:flex;justify-content:space-between"><div><strong style="font-size:0.85rem">/${escapeHTML(x.target_sound)||'—'}/</strong><div style="font-size:0.7rem;color:var(--text-muted)">${d}</div></div><div style="font-weight:800;color:${p>=80?'var(--secondary)':'var(--accent)'}">${p}%</div></div></div>`}).join(''):'<p style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:1rem">لا توجد جلسات بعد</p>';
     const homeworkTarget=c.current_goal||'صوت /س/';
     document.getElementById('parent-content').innerHTML=`
-        <div class="parent-section text-center"><h2 style="margin:0 0 0.5rem">${escapeHTML(c.name)}</h2><p style="margin:0;font-size:0.85rem">${c.age||'—'} سنة</p></div>
-        <div class="parent-section text-center" style="border:2px solid var(--primary)"><div style="font-size:2.8rem;font-weight:800;color:var(--primary)">${avg}%</div><p style="margin:0">متوسط الدقة</p><p style="font-size:0.75rem;color:var(--text-muted);margin:0">${sess.length} جلسة</p></div>
+        <div class="parent-section text-center"><h2 style="margin:0 0 0.5rem">${escapeHTML(c.name)}</h2><p style="margin:0;font-size:0.85rem">${c.age?yearsAr(c.age):'—'}</p></div>
+        <div class="parent-section text-center" style="border:2px solid var(--primary)"><div style="font-size:2.8rem;font-weight:800;color:var(--primary)">${avg}%</div><p style="margin:0">متوسط الدقة</p><p style="font-size:0.75rem;color:var(--text-muted);margin:0">${sessionsAr(sess.length)}</p></div>
         <div class="parent-section" style="background:#F0FDFA;border-right:4px solid var(--primary)"><h4 style="margin:0 0 0.5rem;color:var(--primary)"><i class="fa-solid fa-circle-info"></i> آخر جلسة ببساطة</h4><p id="parent-last-session-sentence" style="margin:0;font-size:0.9rem;line-height:1.9">${(function(){try{var l=sess[0];if(!l)return 'لسه مفيش جلسة مسجّلة لطفلك.';var tgt=(l.target_sound?('/'+l.target_sound+'/'):'هدف الجلسة')+(typeof levelLabel==='function'&&levelLabel(l.target_position)?(' في '+levelLabel(l.target_position)):'');return parentSentenceAr({targetLabel:tgt,total:l.total_attempts,indep:l.independent_count,prompted:l.prompted_count,durationSec:l.actual_duration_sec||0})}catch(e){return 'لسه مفيش جلسة مسجّلة لطفلك.'}})()}</p></div>
         <div class="parent-section"><h4 style="margin:0 0 0.75rem;color:var(--primary)"><i class="fa-solid fa-trophy"></i> الإتقان</h4><div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-weight:700">${escapeHTML(homeworkTarget)}</span><span>${mastery.status}</span></div><div class="mastery-bar"><div class="mastery-fill" style="width:${mastery.pct}%"></div></div><p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">${mastery.mastered?'✅ متقن':'محتاج تدريب'}</p></div>
         <div class="parent-section" style="background:#fef9c3;border-right:4px solid var(--accent)"><h4 style="margin:0 0 0.75rem;color:#854d0e"><i class="fa-solid fa-book"></i> الواجب المنزلي</h4><p style="margin:0 0 0.5rem;font-size:0.85rem">تدرب مع طفلك يومياً على:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="background:#fff;padding:6px 12px;border-radius:20px;font-weight:700;font-size:0.85rem">${homeworkTarget}</span><span style="background:#fff;padding:6px 12px;border-radius:20px;font-weight:700;font-size:0.85rem">5 دقائق × 3 مرات</span></div><p style="margin:0.75rem 0 0;font-size:0.75rem;color:var(--text-muted)">💡 شجع طفلك على النطق الصحيح بابتسامة</p></div>
@@ -2074,17 +2089,23 @@ function enterDemoMode(){
     currentUser={id:'demo-user',email:'demo@rafeeq.app',user_metadata:{name:'د. سارة (مديرة المركز)'}};
     userProfile={subscription_status:'active',role:'clinic_admin',trial_start:new Date().toISOString(),trial_end:new Date(Date.now()+14*24*60*60*1000).toISOString()};
     kids = [
-        {id:'k1', name:'يوسف', age:4, diagnosis:'تأخر لغوي', current_goal:'صوت /س/', parent_token:'demo-1', parent_pin:'123456', avgAccuracy:75, totalSessions:12},
-        {id:'k2', name:'مريم', age:5, diagnosis:'لدغة سين', current_goal:'صوت /ر/', parent_token:'demo-2', parent_pin:'123456', avgAccuracy:60, totalSessions:8},
-        {id:'k3', name:'عمر', age:3, diagnosis:'تأخر نطق', current_goal:'صوت /ب/', parent_token:'demo-3', parent_pin:'123456', avgAccuracy:85, totalSessions:15}
+        {id:'k1', name:'يوسف', age:4, diagnosis:'تأخر لغوي', current_goal:'صوت /س/', parent_token:'demo-1', parent_pin:'123456'},
+        {id:'k2', name:'مريم', age:5, diagnosis:'لدغة سين', current_goal:'صوت /ر/', parent_token:'demo-2', parent_pin:'123456'},
+        {id:'k3', name:'عمر', age:3, diagnosis:'تأخر نطق', current_goal:'صوت /ب/', parent_token:'demo-3', parent_pin:'123456'}
     ];
     sessions = [
-        {id: 's1', child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:16, prompted_count:4, accuracy_percentage:80, created_at: new Date(Date.now()-1*24*60*60*1000).toISOString()},
-        {id: 's2', child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:12, prompted_count:8, accuracy_percentage:60, created_at: new Date(Date.now()-2*24*60*60*1000).toISOString()},
-        {id: 's3', child_id:'k3', child_name:'عمر', target_sound:'ب', target_position:'word_first', total_attempts:20, independent_count:18, prompted_count:2, accuracy_percentage:90, created_at: new Date(Date.now()-3*24*60*60*1000).toISOString()},
-        {id: 's4', child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:17, prompted_count:3, accuracy_percentage:85, created_at: new Date(Date.now()-4*24*60*60*1000).toISOString()},
-        {id: 's5', child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:15, prompted_count:5, accuracy_percentage:75, created_at: new Date(Date.now()-5*24*60*60*1000).toISOString()}
+        {id: 's1', activities_count:20, child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:16, prompted_count:4, accuracy_percentage:80, created_at: new Date(Date.now()-1*24*60*60*1000).toISOString()},
+        {id: 's2', activities_count:20, child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:12, prompted_count:8, accuracy_percentage:60, created_at: new Date(Date.now()-2*24*60*60*1000).toISOString()},
+        {id: 's3', activities_count:20, child_id:'k3', child_name:'عمر', target_sound:'ب', target_position:'word_first', total_attempts:20, independent_count:18, prompted_count:2, accuracy_percentage:90, created_at: new Date(Date.now()-3*24*60*60*1000).toISOString()},
+        {id: 's4', activities_count:20, child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:17, prompted_count:3, accuracy_percentage:85, created_at: new Date(Date.now()-4*24*60*60*1000).toISOString()},
+        {id: 's5', activities_count:20, child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:15, prompted_count:5, accuracy_percentage:75, created_at: new Date(Date.now()-5*24*60*60*1000).toISOString()}
     ];
+    // أرقام الأطفال بتتحسب من جلسات العرض نفسها — مفيش رقم مكتوب باليد يخالف اللي في الشاشات التانية.
+    kids.forEach(function(k){
+        var ks=sessions.filter(function(x){return x.child_id===k.id});
+        k.totalSessions=ks.length;
+        k.avgAccuracy=ks.length?Math.round(ks.reduce(function(a,x){return a+(x.accuracy_percentage||0)},0)/ks.length):0;
+    });
     currentDailyPlan = {
         id: 'demo',
         plan_date: new Date().toISOString().split('T')[0],

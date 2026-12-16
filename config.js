@@ -719,6 +719,27 @@ function attemptsAr(n){
     if(x>=3&&x<=10)return toArabicDigits(x)+' محاولات';
     return toArabicDigits(x)+' محاولة';
 }
+// عدّاد عربي سليم: ١ مفرد، ٢ مثنى، ٣–١٠ جمع، ١١+ مفرد منصوب. forms = [مفرد، مثنى، جمع، تمييز]
+function arCount(n,forms){
+    var x=Math.abs(Math.round(Number(n)||0));
+    if(x===1)return forms[0];
+    if(x===2)return forms[1];
+    if(x>=3&&x<=10)return toArabicDigits(x)+' '+forms[2];
+    return toArabicDigits(x)+' '+forms[3];
+}
+function yearsAr(n){return arCount(n,['سنة واحدة','سنتان','سنوات','سنة'])}
+function sessionsAr(n){return arCount(n,['جلسة واحدة','جلستان','جلسات','جلسة'])}
+function secondsAr(n){return arCount(n,['ثانية واحدة','ثانيتان','ثوانٍ','ثانية'])}
+function minutesAr(n){return arCount(n,['دقيقة واحدة','دقيقتان','دقائق','دقيقة'])}
+// مدة بالعربي بترتيب طبيعي: «دقيقتان و٨ ثوانٍ» أو «٤٥ ثانية». صفر/ناقص = غير متاحة.
+function durationAr(sec){
+    sec=Math.round(Number(sec)||0);
+    if(sec<=0)return 'غير متاحة';
+    var m=Math.floor(sec/60),r=sec%60;
+    if(m<=0)return secondsAr(r);
+    if(r===0)return minutesAr(m);
+    return minutesAr(m)+' و'+secondsAr(r);
+}
 // تحويل الأرقام جوه HTML من غير ما يلمس أي CSS أو أرقام في style/class
 function arabicDigitsInHtml(html){
     try{
