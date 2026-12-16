@@ -98,6 +98,11 @@
     function showBanner(force) {
         if (!force && status() !== 'unset') return;
         if (!force && sessionRunning()) { startBannerWatch(); return; }
+        if (!force) {
+            // مش فوق شاشة الدخول: بعد ما الزائر يدخل التطبيق
+            var _sh = document.getElementById('app-shell');
+            if (!_sh || _sh.classList.contains('hidden')) { startBannerWatch(); return; }
+        }
         if (!force && anyModalOpen()) {
             waitForModalsThen(function () { if (status() === 'unset') showBanner(false); });
             return;
@@ -126,7 +131,7 @@
             var h = 0;
             try { if (n && getComputedStyle(n).display !== 'none') h = n.getBoundingClientRect().height; } catch (e) {}
             bb.style.bottom = (h + 6) + 'px';
-            document.documentElement.style.setProperty('--consent-h', (bb.getBoundingClientRect().height + 10) + 'px');
+            document.documentElement.style.setProperty('--consent-total', Math.round(h + 6 + bb.getBoundingClientRect().height + 6) + 'px');
         }
         var stripTimer = setInterval(placeStrip, 800);
         placeStrip();

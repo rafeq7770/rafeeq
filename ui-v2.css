@@ -770,5 +770,6 @@ input[type="date"], input[type="time"], input[type="datetime-local"] { min-width
 .sx-note-caret,
 .section-head .link-btn i { font-size: .7rem !important; }
 
-/* شريط موافقة التتبع: فوق التاب بار، والمحتوى بيسيب له مساحة */
-body.consent-strip-on #main-content { padding-bottom: calc(110px + var(--consent-h, 0px)) !important; }
+/* شريط موافقة التتبع: فوق التاب بار، ومساحة التمرير بتنتهي فوقه — فمفيش محتوى بيتغطى */
+body.consent-strip-on #app-shell { padding-bottom: var(--consent-total, 0px); box-sizing: border-box; }
+body.consent-strip-on #main-content { padding-bottom: 16px !important; }
