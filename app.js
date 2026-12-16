@@ -2094,6 +2094,8 @@ async function handleAuth(){
 function trialOfferOpen(){
     try{
         if(document.getElementById('trial-offer'))return;
+        // العرض هو أول حاجة يشوفها — من غير ما تكون شاشة «أضف طفلك» واقفة وراه
+        try{ if(typeof skipOnboarding==='function') skipOnboarding(); }catch(e){}
         var d=document.createElement('div');
         d.id='trial-offer';
         d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px';
