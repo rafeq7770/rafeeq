@@ -97,6 +97,30 @@ function getSessionTrials(s){
 // الرقم الوحيد المعروض لأي جلسة = نسبة الصح المستقل (من غير مساعدة ÷ كل المحاولات).
 // مفيش خلطة موزونة: أوزان التلميحات (100/75/50/25) ما وراهاش معيار منشور، فاتشالت من العرض والحساب.
 // weighted_score اللي بيرجع من السيرفر (لحد ما يتعدّل) مش بيتقري هنا.
+// ✅ فحص شكل الإيميل قبل إنشاء أي حساب جديد. مش بيمنع الدخول لحساب موجود.
+//    القاعدة: الامتداد الأخير (بعد آخر نقطة) لازم يكون حروف بس. عشان كده
+//    'asc.12@gmail.com.1992' مرفوض — فيه نقطة زيادة بعد الامتداد.
+//    وsubdomains مقبولة: name@mail.example.co.uk
+function emailShapeError(email){
+    var v=String(email==null?'':email).trim();
+    if(!v)return 'اكتب الإيميل الأول';
+    if(/\s/.test(v))return 'الإيميل مش فيه مسافات — اكتبه كله ورا بعضه';
+    var parts=v.split('@');
+    if(parts.length!==2)return 'الإيميل لازم يكون فيه @ واحدة بس، زي name@gmail.com';
+    var local=parts[0],dom=parts[1];
+    if(!local)return 'الإيميل ناقص الاسم اللي قبل @ — زي name@gmail.com';
+    if(/^\.|\.$|\.\./.test(local))return 'قبل @ فيه نقطة زيادة — زي name@gmail.com';
+    if(!dom)return 'الإيميل ناقصه الجزء اللي بعد @ — زي gmail.com';
+    if(/^\.|\.$|\.\./.test(dom))return 'بعد @ فيه نقطة زيادة — زي gmail.com';
+    var labels=dom.split('.');
+    if(labels.length<2)return 'بعد @ لازم يكون فيه نقطة وامتداد، زي gmail.com';
+    var tld=labels[labels.length-1];
+    if(!/^[A-Za-z]{2,24}$/.test(tld))return 'بعد النقطة الأخيرة لازم يكون امتداد الموقع بحروف بس (زي com أو net). الأرقام أو نقطة زيادة بعد الامتداد بتخلي الإيميل مش صحيح';
+    for(var i=0;i<labels.length;i++){
+        if(!/^[A-Za-z0-9-]{1,63}$/.test(labels[i]))return 'فيه جزء في الدومين مش صح — الدومين بيبقى حروف وأرقام وشرطة بس';
+    }
+    return '';
+}
 function getSessionScore(s){
     return getIndependentPct(s);
 }

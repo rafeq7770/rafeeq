@@ -42,7 +42,8 @@ async function completeSignup(){
   const msg = document.getElementById('msg');
   
   if(!name){ msg.innerHTML = '<div class="error">اكتب اسمك</div>'; return; }
-  if(!email || !email.includes('@')){ msg.innerHTML = '<div class="error">إيميل غير صحيح</div>'; return; }
+  var _emErr = (typeof emailShapeError === 'function') ? emailShapeError(email) : (!email || email.indexOf('@') < 0 ? 'إيميل غير صحيح' : '');
+  if(_emErr){ msg.innerHTML = '<div class="error">' + _emErr + '</div>'; return; }
   if(!password || password.length < 8 || !/\d/.test(password)){ 
     msg.innerHTML = '<div class="error">كلمة المرور 8 أحرف على الأقل + رقم واحد</div>'; return;
   }

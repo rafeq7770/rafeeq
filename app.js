@@ -2064,7 +2064,8 @@ async function exportAISReport(){
 function switchAuthMode(m){authMode=m;const tl=document.getElementById('tab-login'),ts=document.getElementById('tab-signup'),btn=document.getElementById('btn-auth'),ng=document.getElementById('name-group'),hint=document.getElementById('auth-hint');if(m==='login'){if(tl){tl.style.background='#fff';tl.style.color='var(--primary)';}if(ts){ts.style.background='transparent';ts.style.color='var(--text-muted)';}if(btn)btn.innerHTML='<i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول';if(ng)ng.style.display='none';if(hint)hint.innerHTML='معندكش حساب؟ اضغط "حساب جديد"'}else{if(ts){ts.style.background='#fff';ts.style.color='var(--primary)';}if(tl){tl.style.background='transparent';tl.style.color='var(--text-muted)';}if(btn)btn.innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء حساب';if(ng)ng.style.display='block';if(hint)hint.innerHTML='✨ <b>14 يوم مجاني</b>'}}
 async function handleAuth(){
     const email=document.getElementById('auth-email').value.trim(),pass=document.getElementById('auth-password').value.trim(),name=document.getElementById('auth-name').value.trim();
-    if(!email||!email.includes('@'))return showToast('إيميل غير صحيح','error');
+    if(authMode==='signup'){var _emErr=(typeof emailShapeError==='function')?emailShapeError(email):'';if(_emErr)return showToast(_emErr,'error');}
+    else if(!email||!email.includes('@'))return showToast('إيميل غير صحيح','error');
     if(!pass||pass.length<8)return showToast('كلمة المرور 8 أحرف على الأقل','error');
     if(!/\d/.test(pass))return showToast('لازم رقم واحد على الأقل','error');
     const btn=document.getElementById('btn-auth'),old=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>...';btn.disabled=true;
