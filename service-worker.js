@@ -5,7 +5,7 @@
 // - Supabase وأي طلب غير GET: بدون كاش أبداً (بيانات الأطفال)
 // ⚠️ غيّر رقم VERSION مع كل نشر جديد
 // ═══════════════════════════════════════════════════════════════
-const VERSION = 'v47-strip2';
+const VERSION = 'v48-nodemo-strip';
 const APP_CACHE = `rafeeq-app-${VERSION}`;
 const CDN_CACHE = `rafeeq-cdn-${VERSION}`;
 

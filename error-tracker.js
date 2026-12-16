@@ -90,12 +90,18 @@
         if (watchTimer) return;
         watchTimer = setInterval(function () {
             if (status() !== 'unset') { clearInterval(watchTimer); watchTimer = null; closeBanner(); return; }
+            if (isDemoUser()) { closeBanner(); return; }
             if (anyModalOpen()) return;
             if (sessionRunning()) { if (document.getElementById('sentry-consent-banner')) closeBanner(); return; }
             if (!document.getElementById('sentry-consent-banner')) showBanner(false);
         }, 2000);
     }
+    // وضع العرض: بيانات متألفة على جهاز الزائر — مفيش حاجة تتتبّع ولا تحتاج موافقة، فمفيش شريط أبداً.
+    function isDemoUser() {
+        try { return typeof currentUser !== 'undefined' && !!currentUser && currentUser.id === 'demo-user'; } catch (e) { return false; }
+    }
     function showBanner(force) {
+        if (isDemoUser()) { closeBanner(); startBannerWatch(); return; }
         if (!force && status() !== 'unset') return;
         if (!force && sessionRunning()) { startBannerWatch(); return; }
         if (!force) {
