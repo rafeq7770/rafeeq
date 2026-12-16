@@ -237,7 +237,7 @@ function ensureViewFallback(v){
                 letters.map(l=>'<div class="atlas-letter" data-onclick="openPhonemeDetail(\''+l+'\')"><div class="big-letter">'+l+'</div><div class="letter-name">'+escapeHTML(PHONEME_ATLAS[l].n)+'</div><div class="letter-age">'+PHONEME_ATLAS[l].aMin+'-'+PHONEME_ATLAS[l].aMax+'</div></div>').join('')+'</div></div>';
         }
     }
-    if(v==='report') ensureReportState();
+    if(v==='report'){ ensureReportState(); try{ if(typeof trialReportCTA==='function') trialReportCTA(); }catch(e){} }
 }
 
 function ensureReportState(){
@@ -2077,7 +2077,7 @@ async function handleAuth(){
             if(data.user){
                 await sb.from('therapists').upsert({id:data.user.id,email:email,name:dn,subscription_status:'trial',trial_start:new Date().toISOString(),trial_end:new Date(Date.now()+14*24*60*60*1000).toISOString()});
                 // ✅ تثبيت الإسناد وقت التسجيل (مش وقت الدفع) — RPC على السيرفر
-                if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);showToast('🎉 أهلاً بك!','success');await initApp()}
+                if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);showToast('🎉 أهلاً بك!','success');await initApp();setTimeout(function(){try{trialOfferOpen()}catch(e){}},700)}
                 else{showToast('✅ راجع إيميلك','success');setTimeout(()=>{btn.innerHTML=old;btn.disabled=false;switchAuthMode('login')},4000);return}
             }
         }else{
@@ -2086,6 +2086,80 @@ async function handleAuth(){
             if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);await initApp();showToast('✅ أهلاً بعودتك!','success')}
         }
     }catch(err){showToast('❌ '+humanError(err),'error')}finally{btn.innerHTML=old;btn.disabled=false}
+}
+
+/* ===== أول جلسة بعد التسجيل: عرض جلسة قبل أي ملف طفل =====
+   وضع العرض بيمشي على نفس مسار demo-user، والمسار ده ما بيكتبش على السيرفر
+   (record_session وsave_report_draft وfinalize_report كلهم بيقفوا عنده). */
+function trialOfferOpen(){
+    try{
+        if(document.getElementById('trial-offer'))return;
+        var d=document.createElement('div');
+        d.id='trial-offer';
+        d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px';
+        d.innerHTML='<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;direction:rtl;text-align:right">'+
+          '<div style="font-size:1.1rem;font-weight:800;margin-bottom:8px">جرّب جلسة دلوقتي</div>'+
+          '<p style="font-size:.86rem;color:#475569;line-height:1.9;margin:0 0 6px">دي جلسة عرض ببيانات تجريبية — مش بياناتك، ومش بتتحفظ على السيرفر.</p>'+
+          '<p style="font-size:.8rem;color:#64748B;line-height:1.9;margin:0 0 14px">هتشوف جلسة كاملة وتقرير جاهز في آخرها. بعدها، لو حبيت، تضيف طفلك وتشتغل على بياناتك.</p>'+
+          '<button class="btn btn-primary w-full" data-onclick="trialOfferAccept()">جرّب جلسة دلوقتي</button>'+
+          '<button class="btn btn-outline w-full" style="margin-top:8px" data-onclick="trialOfferSkip()">أضف طفلي الأول</button>'+
+        '</div>';
+        document.body.appendChild(d);
+    }catch(e){}
+}
+window.trialOfferAccept=function(){
+    try{sessionStorage.setItem('rafeeq_trial_from_signup','1')}catch(e){}
+    var d=document.getElementById('trial-offer');if(d)d.remove();
+    try{enterDemoMode()}catch(e){}
+    setTimeout(function(){try{navigateTo('session')}catch(e){}},500);
+};
+window.trialOfferSkip=function(){
+    var d=document.getElementById('trial-offer');if(d)d.remove();
+    try{openModal('add-kid-modal')}catch(e){}
+};
+function trialModeOn(){try{return sessionStorage.getItem('rafeeq_trial_from_signup')==='1'&&typeof currentUser!=='undefined'&&currentUser&&currentUser.id==='demo-user'}catch(e){return false}}
+function trialBanner(){
+    if(!trialModeOn())return;
+    try{
+        var b=document.getElementById('demo-banner');
+        if(b){
+            b.innerHTML='⚠️ وضع العرض — جلسة ببيانات تجريبية، مفيش حاجة بتتحفظ على السيرفر. <button class="link-btn" data-onclick="trialBackToAccount()">ارجع لحسابي</button>';
+            b.classList.remove('hidden');
+        }
+    }catch(e){}
+}
+window.trialBackToAccount=function(){
+    try{sessionStorage.removeItem('rafeeq_trial_from_signup')}catch(e){}
+    location.reload();
+};
+function trialReportCTA(){
+    if(!trialModeOn())return;
+    try{
+        var view=document.getElementById('view-report');if(!view)return;
+        if(document.getElementById('trial-cta'))return;
+        var card=document.createElement('div');
+        card.id='trial-cta';
+        card.style.cssText='background:#ECFDF5;border:1px solid #6EE7B7;border-radius:12px;padding:12px;margin:12px 0';
+        card.innerHTML='<div style="font-weight:800;color:#065F46;margin-bottom:6px">عايز تحفظ شغل حقيقي؟ أضف طفلك.</div>'+
+          '<p style="font-size:.82rem;color:#065F46;line-height:1.8;margin:0 0 8px">الجلسة اللي شفتها كانت عرض ببيانات تجريبية. عشان تحفظ جلسات وتقارير حقيقية، محتاج ملف طفل وموافقة ولي الأمر.</p>'+
+          '<button class="btn btn-primary btn-sm" data-onclick="trialGoAddChild()">أضف طفلك</button>';
+        var anchor=view.querySelector('.rp-actions');
+        if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor);else view.appendChild(card);
+    }catch(e){}
+}
+window.trialGoAddChild=function(){
+    try{sessionStorage.setItem('rafeeq_after_trial','addkid');sessionStorage.removeItem('rafeeq_trial_from_signup')}catch(e){}
+    location.reload();
+};
+function resumeAfterTrial(){
+    try{
+        if(sessionStorage.getItem('rafeeq_after_trial')==='addkid'&&typeof currentUser!=='undefined'&&currentUser&&currentUser.id!=='demo-user'){
+            sessionStorage.removeItem('rafeeq_after_trial');
+            setTimeout(function(){try{openModal('add-kid-modal')}catch(e){}},700);
+        }
+        trialBanner();
+        trialReportCTA();
+    }catch(e){}
 }
 function enterDemoMode(){
     currentUser={id:'demo-user',email:'demo@rafeeq.app',user_metadata:{name:'د. سارة (مديرة المركز)'}};
@@ -2211,7 +2285,7 @@ function bootApp(){
         showParentPortal(window.location.hash.replace('#parent-',''));
         return;
     }
-    sb.auth.getSession().then(({data:{session}})=>{if(session){currentUser=session.user;initApp()}}).catch(e=>showBootError(e));
+    sb.auth.getSession().then(({data:{session}})=>{if(session){currentUser=session.user;initApp();setTimeout(function(){try{resumeAfterTrial()}catch(e){}},2500)}}).catch(e=>showBootError(e));
     if('serviceWorker'in navigator){
         navigator.serviceWorker.register('service-worker.js')
             .then(function(reg){
