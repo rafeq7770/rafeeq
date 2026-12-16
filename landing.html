@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رفيق — نظام سريري متكامل لأخصائيي التخاطب | جلسة كاملة وتقرير جاهز</title>
-<meta name="description" content="رفيق: نظام سريري لأخصائيي التخاطب. 28 صوت، 434 كلمة، 24 مجموعة Minimal Pair (69 زوجاً)، تقرير SOAP بعد الجلسة مباشرة. جرّب 14 يوم مجاناً بدون بطاقة بنكية.">
+<meta name="description" content="رفيق: نظام سريري لأخصائيي التخاطب. 28 صوت، 351 كلمة أساسية + 83 يومية، 24 مجموعة Minimal Pair (69 زوجاً)، تقرير SOAP بعد الجلسة مباشرة. جرّب 14 يوم مجاناً بدون بطاقة بنكية.">
 <meta name="keywords" content="تخاطب, أخصائي تخاطب, تطبيق تخاطب, رفيق, SOAP, Van Riper, Minimal Pairs, جلسات تخاطب">
 <meta name="author" content="رفيق">
 <meta property="og:title" content="رفيق — ورَق أقل، طفل أكثر">
@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="جلسة كاملة + تقرير SOAP بعد الجلسة مباشرة. جرّب 14 يوم مجاناً.">
 <meta name="twitter:image" content="https://rafeeq.app/og-image.png">
 <link rel="canonical" href="https://rafeeq.app/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F766E'/><text x='50' y='50' font-size='55' text-anchor='middle' dominant-baseline='central'>💬</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F766E'/><path d='M28 24h44a9 9 0 0 1 9 9v24a9 9 0 0 1-9 9H52L38 76V66H28a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="vendor/fonts.css">
 
 <script type="application/ld+json">
@@ -61,10 +61,23 @@ section{padding:80px 0}
 .nav.scrolled{box-shadow:var(--shadow-sm)}
 .nav-inner{display:flex;justify-content:space-between;align-items:center}
 .logo{display:flex;align-items:center;gap:10px;font-family:'Tajawal',sans-serif;font-weight:800;font-size:1.4rem;color:var(--primary)}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-0.125em}
+.logo-icon svg{width:20px;height:20px}
+.trust-icon svg{width:26px;height:26px}
+.problem-icon svg{width:34px;height:34px}
+.feature-icon svg{width:26px;height:26px}
+.phone-emoji svg{width:64px;height:64px}
+.phone-btn svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:4px}
+.phone-prompt i svg{width:13px;height:13px;vertical-align:-2px}
+.footer-bottom svg{width:12px;height:12px;vertical-align:-2px;color:#EF4444}
+.feature-icon{color:var(--primary)}
+.problem-icon{color:var(--primary)}
 .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem}
 .nav-links{display:flex;gap:28px;align-items:center}
 .nav-links a{font-size:0.95rem;font-weight:600;color:var(--text-secondary);transition:color 0.2s}
 .nav-links a:hover{color:var(--primary)}
+.nav-links a.btn-primary,.nav-links a.nav-cta{color:#fff}
+.nav-links a.nav-cta:hover{color:#fff}
 @media(max-width:768px){.nav-links a:not(.nav-cta){display:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;border:none;font-family:inherit;transition:all 0.2s;text-decoration:none;white-space:nowrap}
 .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 6px 20px rgba(15,118,110,0.3)}
@@ -228,10 +241,30 @@ footer ul a:hover{color:#fff}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M2.5 2.5l19 19"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.8 2.4c-.8.4-1.2 1-1.2 1.9v.3"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3z"/><path d="M3 12.5 12 17l9-4.5"/><path d="M3 17 12 21.5 21 17"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.2a2.8 2.8 0 0 1 2.8-2.8H20"/><path d="M6.8 2.5H20v19H6.8A2.8 2.8 0 0 1 4 18.7V5.3a2.8 2.8 0 0 1 2.8-2.8z"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 18.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h5l2.2 3h7.8a2 2 0 0 1 2 2v10z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20.5v-1.9a3.6 3.6 0 0 0-3.6-3.6H6.6A3.6 3.6 0 0 0 3 18.6v1.9"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20.5v-1.9a3.6 3.6 0 0 0-2.7-3.5"/><path d="M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/></symbol>
+<symbol id="i-gamepad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10.5" rx="5"/><path d="M7 10.2v3.6M5.2 12h3.6"/><circle cx="15.8" cy="11" r="0.9" fill="currentColor" stroke="none"/><circle cx="18.3" cy="13.4" r="0.9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 15.2a2.6 2.6 0 0 1-2.6 2.6H8.3L3.5 21.5V6.3A2.6 2.6 0 0 1 6.1 3.7h11.8a2.6 2.6 0 0 1 2.6 2.6v8.9z"/><path d="M7.5 9h9M7.5 12.5h6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6 3.9 12.5a5.2 5.2 0 0 1 7.4-7.4l.7.7.7-.7a5.2 5.2 0 0 1 7.4 7.4L12 20.6z" fill="currentColor"/></symbol>
+<symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c3-4.4 7.8-6.4 12.2-4.5 1.5.7 2.8 1.7 3.8 3l3-2.4v7.8l-3-2.4a9.8 9.8 0 0 1-3.8 3C10.3 18.4 5.5 16.4 2.5 12z"/><circle cx="7.6" cy="11" r="0.9" fill="currentColor" stroke="none"/></symbol>
+</svg>
 
 <nav class="nav" id="nav">
   <div class="container nav-inner">
-    <a href="#" class="logo"><span class="logo-icon">💬</span> رفيق</a>
+    <a href="#" class="logo"><span class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span> رفيق</a>
     <div class="nav-links">
       <a href="#features">المميزات</a>
       <a href="#how">إزاي بيشتغل</a>
@@ -247,7 +280,7 @@ footer ul a:hover{color:#fff}
     <div>
       <div class="badge"><span class="badge-dot"></span> النسخة التجريبية متاحة — 14 يوم مجاناً</div>
       <h1>خلّص جلسة.. وامسك <span>تقرير قابل للمراجعة</span> بعدها مباشرة</h1>
-      <p>رفيق — النظام السريري المتكامل لأخصائيي التخاطب. 28 صوت، 434 كلمة، 24 مجموعة Minimal Pair (69 زوجاً)، ومراحل تدريب مستوحاة من نهج Van Riper. كله في تطبيق واحد.</p>
+      <p>رفيق — النظام السريري المتكامل لأخصائيي التخاطب. 28 صوت، 351 كلمة أساسية + 83 يومية، 24 مجموعة Minimal Pair (69 زوجاً)، ومراحل تدريب مستوحاة من نهج Van Riper. كله في تطبيق واحد.</p>
       <div class="hero-ctas">
         <a href="./index.html" class="btn btn-primary btn-lg">جرّب رفيق مجاناً ←</a>
         <a href="#how" class="btn btn-outline btn-lg">شوف إزاي بيشتغل</a>
@@ -262,13 +295,13 @@ footer ul a:hover{color:#fff}
       <div class="phone">
         <div class="phone-header"><span>رفيق</span><span class="progress">1 / 20</span></div>
         <div class="phone-body">
-          <div class="phone-emoji">🐟</div>
+          <div class="phone-emoji"><svg class="ico" aria-hidden="true"><use href="#i-fish"/></svg></div>
           <div class="phone-word">سمكة</div>
-          <div class="phone-btn">🎙️ استمع</div>
+          <div class="phone-btn"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg> استمع</div>
           <div class="phone-prompts">
             <div class="phone-prompt green"><i>✓</i>مستقل</div>
-            <div class="phone-prompt blue"><i>👁</i>بصري</div>
-            <div class="phone-prompt orange"><i>🗣</i>لفظي</div>
+            <div class="phone-prompt blue"><i><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></i>بصري</div>
+            <div class="phone-prompt orange"><i><svg class="ico" aria-hidden="true"><use href="#i-bubble"/></svg></i>لفظي</div>
           </div>
         </div>
       </div>
@@ -278,18 +311,17 @@ footer ul a:hover{color:#fff}
 
 <div class="trust-bar">
   <div class="container trust-grid">
-    <div class="trust-item"><div class="trust-icon">🎯</div><div class="trust-label">مبني بأيدٍ سريرية</div></div>
-    <div class="trust-item"><div class="trust-icon">📶</div><div class="trust-label">يشتغل من غير نت</div></div>
-    <div class="trust-item"><div class="trust-icon">🎙️</div><div class="trust-label">بصوتك إنت</div></div>
-    <div class="trust-item"><div class="trust-icon">🔒</div><div class="trust-label">بيانات مشفّرة</div></div>
+    <div class="trust-item"><div class="trust-icon"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></div><div class="trust-label">مبني بأيدٍ سريرية</div></div>
+    <div class="trust-item"><div class="trust-icon"><svg class="ico" aria-hidden="true"><use href="#i-offline"/></svg></div><div class="trust-label">يشتغل من غير نت</div></div>
+    <div class="trust-item"><div class="trust-icon"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></div><div class="trust-label">بصوتك إنت</div></div>
   </div>
 </div>
 
 <div class="stats-bar">
   <div class="container stats-grid">
-    <div class="stat-item"><span class="num">28</span><span class="lbl">حرف عربي</span></div>
-    <div class="stat-item"><span class="num">434</span><span class="lbl">كلمة سريرية</span></div>
-    <div class="stat-item"><span class="num">21</span><span class="lbl">مجموعة تمييز سمعي</span></div>
+    <div class="stat-item"><span class="num">28</span><span class="lbl">صوت عربي</span></div>
+    <div class="stat-item"><span class="num">351</span><span class="lbl">كلمة أساسية + 83 يومية</span></div>
+    <div class="stat-item"><span class="num">24</span><span class="lbl">مجموعة تمييز سمعي</span></div>
     <div class="stat-item"><span class="num">20</span><span class="lbl">مجموعة دلالية</span></div>
   </div>
 </div>
@@ -303,17 +335,17 @@ footer ul a:hover{color:#fff}
     </div>
     <div class="problem-grid">
       <div class="problem-card">
-        <span class="problem-icon">⏰</span>
+        <span class="problem-icon"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span>
         <h3>30 دقيقة جلسة.. وساعة كتابة</h3>
         <p>التقرير بياخد وقت أكتر من الجلسة نفسها. وبعد ما تخلص 6 جلسات في اليوم، آخر حاجة عايزها تقعد تكتب.</p>
       </div>
       <div class="problem-card">
-        <span class="problem-icon">📋</span>
+        <span class="problem-icon"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
         <h3>ورق وملفات تتوه</h3>
         <p>ملاحظات على ورق، أوراق ضايعة، بيانات مش منظمة. لما تحتاج ترجع لملف طفل، بتدور نص ساعة.</p>
       </div>
       <div class="problem-card">
-        <span class="problem-icon">🤐</span>
+        <span class="problem-icon"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg></span>
         <h3>الأهل مش عارفين حاجة</h3>
         <p>الأم بتسألك "الطفل بيتحسن؟" وإنت بتحاول تفتكر آخر 3 جلسات. الحقيقة إن مفيش طريقة سهلة توصّلها الصورة.</p>
       </div>
@@ -330,7 +362,7 @@ footer ul a:hover{color:#fff}
     </div>
     <div class="compare-grid">
       <div class="compare-col before">
-        <h3>😓 من غير رفيق</h3>
+        <h3>من غير رفيق</h3>
         <ul class="compare-list">
           <li>ورقة وقلم أثناء الجلسة</li>
           <li>تفتكر الأرقام بعدين وتحسبها</li>
@@ -342,14 +374,13 @@ footer ul a:hover{color:#fff}
         </ul>
       </div>
       <div class="compare-col after">
-        <h3>✨ مع رفيق</h3>
+        <h3>مع رفيق</h3>
         <ul class="compare-list">
           <li>موبايل واحد، مفيش ورق</li>
           <li>العدّاد شغال لوحده</li>
           <li>تقرير SOAP جاهز للمراجعة بعد الجلسة</li>
           <li>مصفوفة إتقان لكل صوت ومستوى</li>
           <li>بوابة أهل بلينك واحد</li>
-          <li>كل حاجة على Supabase مشفّرة</li>
           <li>تاريخ كامل لكل طفل</li>
         </ul>
       </div>
@@ -362,18 +393,18 @@ footer ul a:hover{color:#fff}
     <div class="section-head">
       <span class="section-eyebrow">الحل</span>
       <h2>إيه اللي في رفيق؟</h2>
-      <p>32 ميزة سريرية — مش تطبيق "حلو"، أداة شغل حقيقية</p>
+      <p>ميزات سريرية — مش تطبيق "حلو"، أداة شغل حقيقية</p>
     </div>
     <div class="features-grid">
-      <div class="feature"><div class="feature-icon">🎙️</div><h3>بصوتك إنت</h3><p>سجّل الكلمات بصوتك مرة واحدة. التطبيق بيشغّلها للطفل في الجلسة — مفيش أصوات روبوتية.</p></div>
-      <div class="feature"><div class="feature-icon">⚡</div><h3>تقرير SOAP بعد الجلسة مباشرة</h3><p>بعد ما تخلص الجلسة، التطبيق بيعمل تقرير كامل جاهز. تصدّره PDF، أو تبعته واتساب للأهل.</p></div>
-      <div class="feature"><div class="feature-icon">🧠</div><h3>مراحل تدريب منظّمة</h3><p>7 مستويات، 4 درجات مساعدة (بصري/لفظي/لمسي/كامل)، ومصفوفة إتقان قابلة للمراجعة — مستوحاة من نهج Van Riper، دون ادعاء معيارية أو اعتماد.</p></div>
-      <div class="feature"><div class="feature-icon">📚</div><h3>434 كلمة سريرية</h3><p>28 صوتاً و83 كلمة يومية، موزّعة على مواضع الكلمة. مفيش تكرار ممل للطفل، ومفيش "مفيش كلمات" للأخصائي.</p></div>
-      <div class="feature"><div class="feature-icon">🔊</div><h3>24 مجموعة تمييز سمعي</h3><p>69 زوجاً صوتياً لتدريب التمييز (س-ش، ر-ل، ك-ق، ب-م...). كلمات حقيقية وشائعة.</p></div>
-      <div class="feature"><div class="feature-icon">🗂️</div><h3>20 مجموعة دلالية</h3><p>فواكه، حيوانات، هدوم، ألوان، مهن، مشروبات، حلويات... 160 عنصر للجلسات اللغوية.</p></div>
-      <div class="feature"><div class="feature-icon">👨‍👩‍👦</div><h3>بوابة الأهل</h3><p>الأم تفتح لينك على موبايلها وتشوف تقدم الطفل، آخر الجلسات، والواجب المنزلي. من غير ما تسألك.</p></div>
-      <div class="feature"><div class="feature-icon">📶</div><h3>يشتغل أوفلاين</h3><p>النت قطع في نص الجلسة؟ مفيش مشكلة. الجلسة بتتحفظ محلياً، وترتفع تلقائي لما النت يرجع.</p></div>
-      <div class="feature"><div class="feature-icon">🎮</div><h3>وضع العيادة</h3><p>شاشة كبيرة، أزرار عملاقة، وأوامر صوتية. تخلي الجلسة مع الطفل طبيعية مش تقنية.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></div><h3>بصوتك إنت</h3><p>سجّل الكلمات بصوتك مرة واحدة. التطبيق بيشغّلها للطفل في الجلسة — الكلمات المسجّلة بتشتغل بصوتك إنت، مش بصوت آلي.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></div><h3>تقرير SOAP بعد الجلسة مباشرة</h3><p>بعد ما تخلص الجلسة، التطبيق بيعمل تقرير كامل جاهز. تصدّره PDF، أو تبعته واتساب للأهل.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></div><h3>مراحل تدريب منظّمة</h3><p>7 مستويات، 4 درجات مساعدة (بصري/لفظي/لمسي/كامل)، ومصفوفة إتقان قابلة للمراجعة — مستوحاة من نهج Van Riper، دون ادعاء معيارية أو اعتماد.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></div><h3>351 كلمة أساسية + 83 يومية</h3><p>الكلمات الأساسية موزّعة على 28 صوتاً في أول ووسط وآخر الكلمة، ومعاها 83 كلمة من حياة الطفل. مفيش "مفيش كلمات" للأخصائي.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg></div><h3>24 مجموعة تمييز سمعي</h3><p>69 زوجاً صوتياً لتدريب التمييز (س-ش، ر-ل، ك-ق، ب-م...). كلمات حقيقية وشائعة.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg></div><h3>20 مجموعة دلالية</h3><p>فواكه، حيوانات، هدوم، ألوان، مهن، مشروبات، حلويات... 160 عنصر للجلسات اللغوية.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></div><h3>بوابة الأهل</h3><p>الأم تفتح لينك على موبايلها وتشوف تقدم الطفل، آخر الجلسات، والواجب المنزلي. من غير ما تسألك.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-offline"/></svg></div><h3>يشتغل أوفلاين</h3><p>النت قطع في نص الجلسة؟ مفيش مشكلة. الجلسة بتتحفظ محلياً، وترتفع تلقائي لما النت يرجع.</p></div>
+      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-gamepad"/></svg></div><h3>وضع العيادة</h3><p>شاشة كبيرة، أزرار عملاقة، وأوامر صوتية. تخلي الجلسة مع الطفل طبيعية مش تقنية.</p></div>
     </div>
   </div>
 </section>
@@ -393,60 +424,9 @@ footer ul a:hover{color:#fff}
   </div>
 </section>
 
-<section class="video-section">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">شوف بعينك</span>
-      <h2>جلسة كاملة في 60 ثانية</h2>
-      <p>من أول ما تفتح التطبيق لحد تقرير SOAP الجاهز</p>
-    </div>
-    <!-- 🎬 استبدل الـ div ده بـ iframe YouTube لما تجهز الفيديو -->
-    <div class="video-wrap">
-      <div class="video-placeholder">
-        <div class="icon">▶️</div>
-        <h3>الفيديو قادم قريباً</h3>
-        <p>سجّل شاشتك وانت بتعمل جلسة كاملة — 60 ثانية بس</p>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- قسم الفيديو اتشال: مفيش فيديو معتمد ومتحقق منه للنشر. يرجع لما يكون فيه فيديو جاهز وموافق عليه. -->
 
-<section class="testimonials">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">آراء</span>
-      <h2>إيه اللي بيقوله الأخصائيين؟</h2>
-      <p>آراء حقيقية من أخصائيين جرّبوا رفيق</p>
-    </div>
-    <!-- 🎯 استبدل الـ placeholder ده بآراء حقيقية لما تجمع 3 -->
-    <div class="testimonials-grid">
-      <div class="testimonial">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">"لأول مرة أخلص جلسة وأنا ماسك تقرير جاهز. وفرت عليّ ساعة كاملة كنت بقعدها أكتب."</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">أ</div>
-          <div class="testimonial-info"><h4>أ. أحمد</h4><p>أخصائي تخاطب — القاهرة</p></div>
-        </div>
-      </div>
-      <div class="testimonial">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">"بوابة الأهل غيّرت شكل تواصلي مع أمهات الأطفال. بقوا يشوفوا التقدم بأنفسهم."</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">م</div>
-          <div class="testimonial-info"><h4>د. منى</h4><p>أخصائي تخاطب — الإسكندرية</p></div>
-        </div>
-      </div>
-      <div class="testimonial">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">"تسجيل الصوت فكرة عبقرية. الطفل بيسمع صوتي إنت، مش صوت روبوت غريب."</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">س</div>
-          <div class="testimonial-info"><h4>أ. سارة</h4><p>أخصائي تخاطب — الجيزة</p></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- قسم الآراء اتشال: مفيش آراء موثّقة بموافقة أصحابها للنشر بعد. يرجع لما تتجمع 3 آراء حقيقية بموافقة. -->
 
 <section class="pricing" id="pricing">
   <div class="container">
@@ -467,7 +447,7 @@ footer ul a:hover{color:#fff}
           <li>تقرير SOAP + PDF</li>
           <li>تسجيل صوتك (10 كلمات)</li>
           <li>المنهجية الكاملة</li>
-          <li>434 كلمة + 24 مجموعة تمييز سمعي (69 زوجاً)</li>
+          <li>351 كلمة أساسية + 83 يومية + 24 مجموعة تمييز (69 زوجاً)</li>
         </ul>
         <a href="./index.html" class="btn btn-outline">ابدأ التجربة</a>
       </div>
@@ -482,7 +462,7 @@ footer ul a:hover{color:#fff}
           <li>كل مميزات Starter</li>
           <li>تسجيل صوت غير محدود</li>
           <li>بوابة الأهل</li>
-          <li>الـ 10 أدوات كاملة</li>
+          <li>كل الأدوات</li>
           <li>وضع العيادة + التركيز</li>
           <li>أوامر صوتية + تحكم كيبورد</li>
           <li>دعم أولوية</li>
@@ -517,7 +497,7 @@ footer ul a:hover{color:#fff}
     <div class="faq-list">
       <details class="faq-item">
         <summary>بيانات أطفالي آمنة؟</summary>
-        <div class="faq-content">أيوه. البيانات بتتخزن على Supabase (بنية تحتية معتمدة عالمياً) مع تشفير كامل. مفيش حد تاني يقدر يشوف بيانات أطفالك — لا إحنا ولا أي طرف تالت. البوابة بتاعت الأهل محمية برابط خاص + PIN عشوائي لكل طفل.</div>
+        <div class="faq-content">البيانات بتتخزن على Supabase (بنية تحتية مستضافة)، والدخول بحساب وكلمة مرور. بوابة الأهل بتفتح برابط خاص لكل طفل + PIN. ولو نزّلت نسخة احتياطية، التطبيق بيقدر يشفّرها بكلمة مرور إنت اللي بتحددها.</div>
       </details>
       <details class="faq-item">
         <summary>يشتغل من غير إنترنت؟</summary>
@@ -529,11 +509,11 @@ footer ul a:hover{color:#fff}
       </details>
       <details class="faq-item">
         <summary>بنك الكلمات كافي؟ إيه اللي جواه بالظبط؟</summary>
-        <div class="faq-content"><strong>434 كلمة سريرية</strong> موزّعة على 28 صوتاً في أول/وسط/آخر الكلمة + <strong>83 كلمة يومية</strong> (من حياة الطفل: تليفون، شوكولاتة، كرة...) + <strong>160 عنصر دلالي</strong> في 20 مجموعة (فواكه، حيوانات، ألوان...) + <strong>24 مجموعة تمييز سمعي تضم 69 زوجاً</strong> (س-ش، ر-ل، ك-ق...). كل الكلمات حقيقية ومستخدمة في الحياة اليومية.</div>
+        <div class="faq-content"><strong>351 كلمة أساسية</strong> موزّعة على 28 صوتاً في أول/وسط/آخر الكلمة + <strong>83 كلمة يومية</strong> من حياة الطفل (تليفون، شوكولاتة، كرة...) — المجموع 434 مدخلة، منها 340 كلمة مختلفة + <strong>160 عنصر دلالي</strong> في 20 مجموعة (فواكه، حيوانات، ألوان...) + <strong>24 مجموعة تمييز سمعي تضم 69 زوجاً</strong> (س-ش، ر-ل، ك-ق...). كل الكلمات حقيقية ومستخدمة في الحياة اليومية.</div>
       </details>
       <details class="faq-item">
         <summary>إيه الفرق بين الباقات؟</summary>
-        <div class="faq-content"><strong>Starter (79 ج):</strong> للأخصائي الفرد اللي بدأ — طفل واحد، جلسات غير محدودة، التقارير كاملة.<br><br><strong>Pro (199 ج):</strong> للأخصائي اللي عايز كل حاجة — أطفال غير محدودين، تسجيل صوت غير محدود، بوابة الأهل، وكل الـ 10 أدوات + وضع العيادة + الأوامر الصوتية.<br><br><strong>Clinic (499 ج):</strong> للعيادة اللي عندها فريق — كل مميزات Pro + حتى 5 أخصائيين + لوحة عيادة موحدة + تقارير مجمّعة.</div>
+        <div class="faq-content"><strong>Starter (79 ج):</strong> للأخصائي الفرد اللي بدأ — طفل واحد، جلسات غير محدودة، التقارير كاملة.<br><br><strong>Pro (199 ج):</strong> للأخصائي اللي عايز كل حاجة — أطفال غير محدودين، تسجيل صوت غير محدود، بوابة الأهل، وكل الأدوات + وضع العيادة + الأوامر الصوتية.<br><br><strong>Clinic (499 ج):</strong> للعيادة اللي عندها فريق — كل مميزات Pro + حتى 5 أخصائيين + لوحة عيادة موحدة + تقارير مجمّعة.</div>
       </details>
       <details class="faq-item">
         <summary>أقدر أجربه قبل ما أدفع؟</summary>
@@ -545,7 +525,7 @@ footer ul a:hover{color:#fff}
       </details>
       <details class="faq-item">
         <summary>إيه اللي مختلف عن التطبيقات التانية؟</summary>
-        <div class="faq-content">3 حاجات أساسية:<br><br>1️⃣ <strong>بصوتك مش صوت روبوت</strong> — الطفل بيسمع صوت أخصائيه، مش AI. ده بيبني علاقة وألفة.<br><br>2️⃣ <strong>بيشتغل أوفلاين بالكامل</strong> — النت مش شرط. كل جلسة بتشتغل، والبيانات بتترفع لما يرجع.<br><br>3️⃣ <strong>مراحل تدريب منظّمة</strong> — 7 مستويات، 5 تلميحات، مصفوفة إتقان. مستوحاة من نهج Van Riper وليست بديلاً عن تقييمك السريري.</div>
+        <div class="faq-content">3 حاجات أساسية:<br><br>1️⃣ <strong>بصوت الأخصائي مش صوت آلي</strong> — الكلمات المسجّلة بيسمعها الطفل بصوت أخصائيه نفسه. ده بيبني علاقة وألفة.<br><br>2️⃣ <strong>بيشتغل أوفلاين بالكامل</strong> — النت مش شرط. كل جلسة بتشتغل، والبيانات بتترفع لما يرجع.<br><br>3️⃣ <strong>مراحل تدريب منظّمة</strong> — 7 مستويات، 4 درجات مساعدة، مصفوفة إتقان. مستوحاة من نهج Van Riper وليست بديلاً عن تقييمك السريري.</div>
       </details>
     </div>
   </div>
@@ -568,8 +548,8 @@ footer ul a:hover{color:#fff}
   <div class="container">
     <div class="footer-grid">
       <div>
-        <a href="#" class="logo"><span class="logo-icon">💬</span> رفيق</a>
-        <p style="line-height:1.7;color:#94A3B8">النظام السريري المتكامل لأخصائيي التخاطب في مصر والعالم العربي. جلسة كاملة، تقرير جاهز، وبيانات مشفّرة.</p>
+        <a href="#" class="logo"><span class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span> رفيق</a>
+        <p style="line-height:1.7;color:#94A3B8">النظام السريري المتكامل لأخصائيي التخاطب في مصر والعالم العربي. جلسة كاملة وتقرير جاهز بعد كل جلسة.</p>
         <div class="payment-methods">
           <span class="payment-pill">فودافون كاش</span>
           <span class="payment-pill">InstaPay</span>
@@ -595,7 +575,7 @@ footer ul a:hover{color:#fff}
         </ul>
       </div>
     </div>
-    <div class="footer-bottom">© 2025 رفيق — صُنع بـ ❤️ في مصر</div>
+    <div class="footer-bottom">© 2026 رفيق — صُنع بـ <svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg> في مصر</div>
   </div>
 </footer>
 
