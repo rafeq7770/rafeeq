@@ -786,12 +786,55 @@ async function ensureServerSessionId(){
     try{await loadSessions()}catch(e){}
     return row.id;
 }
+// ✅ التقرير المعتمد ما بيتغيرش: السيرفر بيرفض أي كتابة عليه ('Final report is immutable').
+//    فبنقرا الحالة الأول، ولو معتمد بنحفظ اللي الأخصائي كتبه كمسودة تعديل على الجهاز بدل ما نضيّعه.
+function reportAmendmentKey(sid){return 'rafeeq_report_amendment:'+String(sid)}
+function saveLocalAmendment(sid,content){try{localStorage.setItem(reportAmendmentKey(sid),JSON.stringify({content:content,savedAt:new Date().toISOString()}))}catch(e){}}
+function localAmendment(sid){try{var v=localStorage.getItem(reportAmendmentKey(sid));return v?JSON.parse(v):null}catch(e){return null}}
+async function reportRowFor(sid){
+    try{
+        if(typeof sb==='undefined'||!sb||!sid)return null;
+        var r=await sb.from('reports').select('id,status,signed_by,finalized_at,updated_at').eq('session_id',sid).maybeSingle();
+        return (r&&!r.error)?r.data:null;
+    }catch(e){return null}
+}
+function showReportApproval(row,sid){
+    try{
+        var view=document.getElementById('view-report');if(!view)return;
+        var old=document.getElementById('report-approval-banner');if(old)old.remove();
+        if(!row||row.status!=='final')return;
+        var am=localAmendment(sid),when='';
+        try{if(row.finalized_at)when=toArabicDigits(new Date(row.finalized_at).toLocaleString('ar-EG',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}catch(e){}
+        var d=document.createElement('div');
+        d.id='report-approval-banner';
+        d.style.cssText='background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.8;margin:10px 0';
+        d.innerHTML='<strong>✅ التقرير ده معتمد.</strong> وقّعه '+escTxt(row.signed_by||'—')+(when?' في '+escTxt(when):'')+'. النسخة الموقعة ما بتتعدلش — أي تعديل بيتحفظ كمسودة على الجهاز ومش بيغيّرها.'+
+            (am?'<div style="margin-top:6px"><button class="btn btn-outline btn-sm" data-onclick="restoreReportAmendment()">استرجاع التعديلات المحفوظة</button></div>':'');
+        var anchor=view.querySelector('.rp-actions');
+        if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(d,anchor);else view.appendChild(d);
+    }catch(e){}
+}
+window.restoreReportAmendment=function(){
+    try{
+        var am=localAmendment(lastReportSessionId);
+        if(!am||!am.content)return showToast('مفيش تعديلات محفوظة على الجهاز','info');
+        ['s','o','a','p'].forEach(function(k){var el=document.getElementById('rep-'+k);if(el&&am.content[k]!=null)el.innerText=am.content[k]});
+        showToast('✅ رجّعت التعديلات المحفوظة','success');
+    }catch(e){showToast('تعذر الاسترجاع','error')}
+};
+
 async function saveReportDraft(){
     if(!(await reportSaveGuard()))return;
     if(!lastReportSessionId)return showToast('لا توجد جلسة مرتبطة بهذا التقرير','error');
     var sid;
     try{sid=await ensureServerSessionId()}catch(e){return showToast('تعذر تجهيز الجلسة للحفظ: '+(e.message||''),'error')}
     if(!sid)return showToast(NO_SERVER_SESSION_MSG,'info');
+    var row=await reportRowFor(sid);
+    if(row&&row.status==='final'){
+        saveLocalAmendment(sid,collectReportContent());
+        showReportApproval(row,sid);
+        return showToast('التقرير ده معتمد وموقع — التعديلات اتحفظت كمسودة على الجهاز ومش بتغيّر النسخة الموقعة.','info');
+    }
     try{
         const {error}=await sb.rpc('save_report_draft',{p_session_id:sid,p_content:collectReportContent()});
         if(error)throw error;
@@ -807,6 +850,12 @@ async function finalizeReport(){
     var sid;
     try{sid=await ensureServerSessionId()}catch(e){return showToast('تعذر تجهيز الجلسة للاعتماد: '+(e.message||''),'error')}
     if(!sid)return showToast(NO_SERVER_SESSION_MSG,'info');
+    var existing=await reportRowFor(sid);
+    if(existing&&existing.status==='final'){
+        saveLocalAmendment(sid,collectReportContent());
+        showReportApproval(existing,sid);
+        return showToast('التقرير ده معتمد بالفعل. تعديلاتك اتحفظت كمسودة على الجهاز — النسخة الموقعة ما اتغيرتش.','info');
+    }
     try{
         // الاعتماد محتاج مسودة موجودة. لو مفيش، بنحفظها هنا — عشان الزرار يشتغل من دوسة واحدة.
         var res=await sb.rpc('finalize_report',{p_session_id:sid,p_signature:signature});
@@ -816,6 +865,7 @@ async function finalizeReport(){
             res=await sb.rpc('finalize_report',{p_session_id:sid,p_signature:signature});
         }
         if(res.error)throw res.error;
+        showReportApproval(res.data,sid);
         showToast('✅ تم اعتماد التقرير','success');
     }catch(e){showToast('تعذر الاعتماد: '+(e.message||''),'error')}
 }

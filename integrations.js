@@ -625,6 +625,9 @@
     try { lastReportSessionId = s.id; sessionStorage.setItem('rafeeq_last_report', String(s.id)); } catch (e) {}
     if (typeof navigateTo === 'function') navigateTo('report');
     setTimeout(function () { try { renderNextStep(); } catch (e) {} }, 60);
+    try {
+      if (typeof reportRowFor === 'function') reportRowFor(s.id).then(function (row) { try { if (typeof showReportApproval === 'function') showReportApproval(row, s.id); } catch (e) {} });
+    } catch (e) {}
   };
 
   /* رقم آخر تقرير يفضل معروف بعد إعادة تحميل الصفحة */
