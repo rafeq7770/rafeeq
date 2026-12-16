@@ -364,6 +364,11 @@
     if (typeof window.openModal === 'function') window.openModal('release-notes-modal');
   }
 
+  function paintStamp(d) {
+    var stamp = document.getElementById('release-updated');
+    if (stamp) stamp.textContent = 'آخر تحديث: ' + d;
+  }
+
   function paintVersion(v) {
     var badge = document.getElementById('release-version');
     if (badge) badge.textContent = v;
@@ -372,7 +377,15 @@
   // الإصدار الحقيقي = VERSION جوه service-worker.js، وده اللي بيتغيّر مع كل نشر.
   function syncVersionFromServiceWorker() {
     if (!window.fetch) return;
+    var deployed = '';
     window.fetch('service-worker.js', { cache: 'no-store' }).then(function (r) {
+      // تاريخ آخر تحديث = وقت نشر الملف من السيرفر (Last-Modified)، مش نص مكتوب باليد.
+      var lm = r.headers && r.headers.get('last-modified');
+      var d = lm ? new Date(lm) : null;
+      if (d && !isNaN(d.getTime())) {
+        try { deployed = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }); } catch (e) {}
+      }
+      if (deployed) paintStamp(deployed);
       return r.ok ? r.text() : '';
     }).then(function (text) {
       var m = /const\s+VERSION\s*=\s*['"]([^'"]+)['"]/.exec(text || '');
