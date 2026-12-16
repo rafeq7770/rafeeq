@@ -392,7 +392,7 @@ async function openParentLinkPanel(id){
     d.style.zIndex='99997';
     d.innerHTML='<div class="modal-content" style="max-width:440px;text-align:right">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">رابط بوابة الأهل — '+escTxt(kid.name||'')+'</h3><button class="link-btn" data-onclick="closeParentLinkPanel()">✕</button></div>'+
-      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;font-size:.78rem;word-break:break-all;margin-bottom:10px">'+escTxt(url)+'</div>'+
+      '<div class="ltr" dir="ltr" data-latin style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;font-size:.78rem;word-break:break-all;margin-bottom:10px;text-align:left">'+escTxt(url)+'</div>'+
       expLine+
       '<div style="display:flex;gap:8px;margin:12px 0 8px;flex-wrap:wrap">'+
         '<button class="btn btn-primary btn-sm" data-onclick="copyParentLink()">نسخ الرابط والكود</button>'+
