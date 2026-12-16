@@ -775,6 +775,12 @@ function splitSoapText(sp){
     else t+='\n- صح بمساعدة: '+_n(sp.assisted)+(Object.keys(sp.help||{}).length?'\n- مستوى المساعدة: '+splitHelpText(sp):'')+'\n- خطأ: '+_n(sp.error);
     return t;
 }
+// نص ملخّص (SOAP/واتساب): أرقام النظام عربية-هندية، وكلام الأخصائي (الملاحظات) زي ما اتكتب بالظبط.
+function arabicDigitsKeepNotes(text,notes){
+    var TOKEN='\u0001NOTES\u0001';
+    var t=String(text).split(TOKEN).map(function(part){return toArabicDigits(part)}).join(TOKEN);
+    return t.split(TOKEN).join(String(notes==null?'':notes));
+}
 function attemptsAr(n){
     var x=Math.abs(Number(n)||0);
     if(x===1)return 'محاولة واحدة';

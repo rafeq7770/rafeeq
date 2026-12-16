@@ -569,13 +569,14 @@
       '<p style="margin-bottom:8px;"><strong>التعميم:</strong> نفس المستوى مع شخص أو مكان تاني قبل ما ترفع المستوى.</p>' +
       '<p style="margin-bottom:0;"><strong>التوصيات:</strong> ' + (ip < 50 ? 'مراجعة خطة العلاج مع الفريق.' : 'الاستمرار في الخطة الحالية.') + '</p>';
 
-    var soapText = '📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ' + (kid.name || '—') + '\n📅 التاريخ: ' + (s.created_at ? fullDate(s.created_at) : '—') +
+    var soapText = arabicDigitsKeepNotes('📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ' + (kid.name || '—') + '\n📅 التاريخ: ' + (s.created_at ? fullDate(s.created_at) : '—') +
       '\n⏱️ المدة: ' + durationAr(dur) +
-      '\n\n🟢 S:\n- ' + (notes || 'لا يوجد') + '\n\n🔵 O:\n- الهدف: ' + targetStr + '\n- المحاولات: ' + total +
+      '\n\n🟢 S:\n- \u0001NOTES\u0001' + '\n\n🔵 O:\n- الهدف: ' + targetStr + '\n- المحاولات: ' + total +
       '\n' + splitSoapText(sp) + '\n- أنواع الأخطاء: ' + errText +
       '\n\n🟡 A:\n- الإتقان: ' + (m ? m.status : '—') + (total < minT ? '\n- ملاحظة: الجلسة أقل من ' + minT + ' محاولات، فمش هتتحسب في الإتقان.' : '') +
-      '\n\n🔴 P:\n- الإجراء: ' + ((m && m.mastered) ? 'الانتقال' : 'الاستمرار') + '\n- التعميم: موقف واحد بره العيادة\n- الواجب: ' + hw.text;
-    var wa = '👋 تقرير ' + (kid.name || '') + ':\n🎯 ' + targetStr + '\n📊 ' + attemptsAr(total) + '\n✅ ' + splitSentenceAr(sp) + '\n📝 ' + (notes || 'لا توجد ملاحظات');
+      '\n\n🔴 P:\n- الإجراء: ' + ((m && m.mastered) ? 'الانتقال' : 'الاستمرار') + '\n- التعميم: موقف واحد بره العيادة\n- الواجب: ' + hw.text, notes || 'لا يوجد');
+    var wa = '👋 تقرير ' + (kid.name || '') + ':\n🎯 ' + targetStr + '\n📊 ' + attemptsAr(total) + '\n✅ ' + splitSentenceAr(sp) + '\n📝 \u0001NOTES\u0001';
+    wa = arabicDigitsKeepNotes(wa, notes || 'لا توجد ملاحظات');
 
     return { kid: kid, S: S, O: O, A: A, P: P, soap: soapText, wa: wa, dur: dur, total: total, wp: wp, ip: ip, mastery: m, sound: sound, level: level, nextLevel: nxt };
   }

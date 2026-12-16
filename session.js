@@ -681,12 +681,12 @@ async function finishSession(){
         `;
         
         // For Textarea fallback
-        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${durationAr(duration)}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total}\n${splitSoapText(sp)}\n- أنواع الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
+        const soapText = arabicDigitsKeepNotes(`📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${durationAr(duration)}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: \u0001NOTES\u0001.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total}\n${splitSoapText(sp)}\n- أنواع الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`, notes || 'لا يوجد');
         
         document.getElementById('report-textarea').value = soapText;
         
-        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${attemptsAr(total)}\n✅ ${splitSentenceAr(sp)}\n📝 ${notes || 'لا توجد ملاحظات'}`;
-        document.getElementById('wa-textarea').value = wa;
+        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${attemptsAr(total)}\n✅ ${splitSentenceAr(sp)}\n📝 \u0001NOTES\u0001`;
+        document.getElementById('wa-textarea').value = arabicDigitsKeepNotes(wa, notes || 'لا توجد ملاحظات');
     }
     
     icfAssessment=null;
