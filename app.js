@@ -2123,6 +2123,7 @@ function enterDemoMode(){
     document.getElementById('app-shell').classList.remove('hidden');
     document.getElementById('demo-banner').classList.remove('hidden');
     updateUI();
+    setTimeout(function(){try{if(!localStorage.getItem('raf_onboarded')&&localStorage.getItem('raf_disclaimer'))showOnboarding()}catch(e){}},500);
     try{if(typeof tryRestoreSessionDraft==='function')tryRestoreSessionDraft()}catch(e){}
     if(window.location.hash.indexOf('#parent-')===0){
         setTimeout(function(){showParentPortal(window.location.hash.replace('#parent-',''))},400);
