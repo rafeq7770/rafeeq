@@ -789,7 +789,113 @@ async function ensureServerSessionId(){
 // ✅ التقرير المعتمد ما بيتغيرش: السيرفر بيرفض أي كتابة عليه ('Final report is immutable').
 //    فبنقرا الحالة الأول، ولو معتمد بنحفظ اللي الأخصائي كتبه كمسودة تعديل على الجهاز بدل ما نضيّعه.
 function reportAmendmentKey(sid){return 'rafeeq_report_amendment:'+String(sid)}
-function saveLocalAmendment(sid,content){try{localStorage.setItem(reportAmendmentKey(sid),JSON.stringify({content:content,savedAt:new Date().toISOString()}))}catch(e){}}
+function saveLocalAmendment(sid,content,clientId){try{localStorage.setItem(reportAmendmentKey(sid),JSON.stringify({content:content,clientId:clientId||null,savedAt:new Date().toISOString()}))}catch(e){}}
+function clearLocalAmendment(sid){try{localStorage.removeItem(reportAmendmentKey(sid))}catch(e){}}
+// ✅ رقم التعديل (client_id) بيتولّد أول ما الأخصائي يبدأ التعديل ويفضل مع المسودة على الجهاز،
+//    فأي إعادة محاولة بعد نت مقطوع بترجع نفس السجل على السيرفر بدل ما تكتب واحد تاني.
+function reportAmendCidKey(sid){return 'rafeeq_report_amend_cid:'+String(sid)}
+function reportAmendClientId(sid){
+    try{
+        var k=reportAmendCidKey(sid),v=localStorage.getItem(k);
+        if(v)return v;
+        var cid=(window.crypto&&typeof crypto.randomUUID==='function')?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,x=c==='x'?r:(r&0x3|0x8);return x.toString(16)});
+        localStorage.setItem(k,cid);
+        return cid;
+    }catch(e){return null}
+}
+function clearReportAmendClientId(sid){try{localStorage.removeItem(reportAmendCidKey(sid))}catch(e){}}
+// رسايل السيرفر بتتقال زي ما هي، بس بالعربي وبنفس المعنى — مش بتتحول لجملة عامة.
+function amendErrorAr(msg){
+    var m=String(msg||'');
+    if(/Only a signed report can be amended/i.test(m))return 'التعديل بيتم على نسخة موقعة بس — التقرير ده لسه ما اتوقعش';
+    if(/Report belongs to another therapist/i.test(m))return 'التقرير ده لأخصائي تاني — مش من حقك تعدله';
+    if(/An amendment needs text/i.test(m))return 'التعديل محتاج نص — اكتب اللي اتغير';
+    if(/Report not found/i.test(m))return 'التقرير مش موجود على السيرفر';
+    return m;
+}
+function amendmentBodyText(c){
+    c=c||collectReportContent();
+    var parts=[];
+    [['s','S'],['o','O'],['a','A'],['p','P']].forEach(function(kv){
+        var t=String(c[kv[0]]||'').replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+        if(t)parts.push(kv[1]+':\n'+t);
+    });
+    return parts.join('\n\n').slice(0,8000);
+}
+async function reportAmendmentsFor(reportId){
+    try{
+        if(typeof sb==='undefined'||!sb||!reportId)return [];
+        var r=await sb.from('report_amendments').select('*').eq('report_id',reportId).order('created_at');
+        if(r&&r.error)throw r.error;
+        return (r&&Array.isArray(r.data))?r.data:[];
+    }catch(e){return []}
+}
+function renderReportAmendments(rows,row){
+    try{
+        var view=document.getElementById('view-report');if(!view)return;
+        var old=document.getElementById('report-amendments');if(old)old.remove();
+        if(!rows||!rows.length)return;
+        var baseN=Number((row&&(row.version||row.revision||row.report_version))||1);
+        var box=document.createElement('div');
+        box.id='report-amendments';
+        box.style.cssText='background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:12px;margin:12px 0;font-size:.82rem;line-height:1.9';
+        var h='<div style="font-weight:800;color:#92400E;margin-bottom:6px">تعديلات على النسخة الموقعة — منفصلة عن النص الأصلي</div>';
+        rows.forEach(function(a){
+            var when='';
+            try{if(a.created_at)when=toArabicDigits(new Date(a.created_at).toLocaleString('ar-EG',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}catch(e){}
+            var who=(a.author_name||a.author||a.created_by||a.therapist_name||'—');
+            var vN=Number(a.amends_version_no||baseN||1);
+            var body=(a.body!=null?a.body:(a.text!=null?a.text:(a.content!=null?a.content:'')));
+            h+='<div style="border-top:1px solid #FDE68A;padding-top:8px;margin-top:8px">'+
+               '<div style="font-weight:700;color:#92400E">يعدّل النسخة الموقّعة رقم '+toArabicDigits(vN)+' — '+escTxt(who)+(when?' — '+escTxt(when):'')+'</div>'+
+               '<div style="white-space:pre-wrap;margin-top:4px;color:#1F2937">'+escTxt(String(body))+'</div>'+
+               '</div>';
+        });
+        box.innerHTML=h;
+        var anchor=view.querySelector('.rp-actions');
+        if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor);else view.appendChild(box);
+    }catch(e){}
+}
+async function loadReportAmendments(sid,row){
+    try{
+        var r=row||await reportRowFor(sid);
+        if(!r||!r.id)return [];
+        var rows=await reportAmendmentsFor(r.id);
+        renderReportAmendments(rows,r);
+        return rows;
+    }catch(e){return []}
+}
+// الكتابة: التعديل بيروح للسيرفر الأول؛ النسخة المحلية بقت انتظار مش مقصد.
+async function submitReportAmendment(sid,row){
+    if(!row||!row.id)return false;
+    var content=collectReportContent();
+    var body=amendmentBodyText(content);
+    if(!body||!body.trim()){showToast('مفيش نص للتعديل — اكتب اللي اتغير الأول','info');return false}
+    var cid=reportAmendClientId(sid);
+    if(!cid){showToast('تعذر تجهيز رقم التعديل على الجهاز','error');return false}
+    saveLocalAmendment(sid,content,cid);
+    var res=null;
+    try{res=await sb.rpc('add_report_amendment',{p_report_id:row.id,p_body:body,p_client_id:cid})}catch(e){res={error:e}}
+    if(res&&res.error){
+        showToast('التعديل ما وصلش للسيرفر: '+amendErrorAr(res.error.message||'')+' — محفوظ على الجهاز وتقدر تبعته تاني','error');
+        showReportApproval(row,sid);
+        return false;
+    }
+    clearLocalAmendment(sid);clearReportAmendClientId(sid);
+    await loadReportAmendments(sid,row);
+    showReportApproval(row,sid);
+    showToast('✅ التعديل اتسجل على التقرير المعتمد','success');
+    return true;
+}
+window.retryReportAmendment=async function(){
+    try{
+        var sid=lastReportSessionId;
+        if(!sid)return showToast('مفيش تقرير مفتوح','info');
+        var row=await reportRowFor(sid);
+        if(!row)return showToast('مش لاقي التقرير على السيرفر','error');
+        await submitReportAmendment(sid,row);
+    }catch(e){showToast('تعذر إرسال التعديل: '+(e.message||''),'error')}
+};
 function localAmendment(sid){try{var v=localStorage.getItem(reportAmendmentKey(sid));return v?JSON.parse(v):null}catch(e){return null}}
 async function reportRowFor(sid){
     try{
@@ -808,10 +914,11 @@ function showReportApproval(row,sid){
         var d=document.createElement('div');
         d.id='report-approval-banner';
         d.style.cssText='background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.8;margin:10px 0';
-        d.innerHTML='<strong>✅ التقرير ده معتمد.</strong> وقّعه '+escTxt(row.signed_by||'—')+(when?' في '+escTxt(when):'')+'. النسخة الموقعة ما بتتعدلش — أي تعديل بيتحفظ كمسودة على الجهاز ومش بيغيّرها.'+
-            (am?'<div style="margin-top:6px"><button class="btn btn-outline btn-sm" data-onclick="restoreReportAmendment()">استرجاع التعديلات المحفوظة</button></div>':'');
+        d.innerHTML='<strong>✅ التقرير ده معتمد.</strong> وقّعه '+escTxt(row.signed_by||'—')+(when?' في '+escTxt(when):'')+'. النسخة الموقعة ما بتتعدلش — أي تعديل بيتسجل تحتها كتعديل منفصل باسم صاحبه وتاريخه.'+
+            (am?'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" data-onclick="restoreReportAmendment()">استرجاع التعديلات المحفوظة</button><button class="btn btn-outline btn-sm" data-onclick="retryReportAmendment()">إرسال التعديل المحفوظ</button></div>':'');
         var anchor=view.querySelector('.rp-actions');
         if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(d,anchor);else view.appendChild(d);
+        loadReportAmendments(sid,row);
     }catch(e){}
 }
 window.restoreReportAmendment=function(){
@@ -831,9 +938,7 @@ async function saveReportDraft(){
     if(!sid)return showToast(NO_SERVER_SESSION_MSG,'info');
     var row=await reportRowFor(sid);
     if(row&&row.status==='final'){
-        saveLocalAmendment(sid,collectReportContent());
-        showReportApproval(row,sid);
-        return showToast('التقرير ده معتمد وموقع — التعديلات اتحفظت كمسودة على الجهاز ومش بتغيّر النسخة الموقعة.','info');
+        return submitReportAmendment(sid,row);
     }
     try{
         const {error}=await sb.rpc('save_report_draft',{p_session_id:sid,p_content:collectReportContent()});
@@ -852,9 +957,7 @@ async function finalizeReport(){
     if(!sid)return showToast(NO_SERVER_SESSION_MSG,'info');
     var existing=await reportRowFor(sid);
     if(existing&&existing.status==='final'){
-        saveLocalAmendment(sid,collectReportContent());
-        showReportApproval(existing,sid);
-        return showToast('التقرير ده معتمد بالفعل. تعديلاتك اتحفظت كمسودة على الجهاز — النسخة الموقعة ما اتغيرتش.','info');
+        return submitReportAmendment(sid,existing);
     }
     try{
         // الاعتماد محتاج مسودة موجودة. لو مفيش، بنحفظها هنا — عشان الزرار يشتغل من دوسة واحدة.
