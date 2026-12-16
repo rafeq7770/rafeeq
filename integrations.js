@@ -787,7 +787,7 @@
         var s = sessArr()[0];
         if (!s) return;
         R.last = s;
-        try { if (!s.id) s.id = 'demo-' + Date.now(); } catch (e) {}
+        try { if (!s.id) s.id = (isDemo() ? 'demo-' : 'local-') + Date.now(); } catch (e) {}
         // نفس التقرير بالظبط من الجلسة أو من السجل — مصدر واحد للنص
         try { if (el('view-report')) fillReport(buildReportFromRow(s), s); } catch (e) {}
         try {

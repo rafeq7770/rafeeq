@@ -757,11 +757,43 @@ async function reportSaveGuard(){
         return true;
     }catch(e){showToast('مش قادر أتحقق من تسجيل الدخول دلوقتي. جرّب تاني.','error');return false}
 }
+// ✅ جلسة العرض (demo) أو الجلسة اللي لسه ما وصلتش للسيرفر معرّفها محلي (demo-/local-)، مش UUID.
+//    save_report_draft و finalize_report بياخدوا p_session_id uuid، فبنحوّل المعرّف قبل أي نداء.
+//    الجلسة المحلية بتترفع الأول وناخد معرّفها الحقيقي، عشان الاعتماد يشتغل من دوسة واحدة.
+function isServerSessionId(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v==null?'':v).trim())}
+function findLocalSession(id){try{return (typeof sessions!=='undefined'&&Array.isArray(sessions))?sessions.find(function(x){return x&&String(x.id)===String(id)})||null:null}catch(e){return null}}
+var NO_SERVER_SESSION_MSG='التقرير ده مش مربوط بجلسة محفوظة على السيرفر (بيانات عرض). اعمل جلسة جديدة بحسابك عشان تحفظ أو تعتمد.';
+async function ensureServerSessionId(){
+    if(typeof currentUser==='undefined'||!currentUser||!currentUser.id||currentUser.id==='demo-user')return null;
+    if(isServerSessionId(lastReportSessionId))return lastReportSessionId;
+    var local=findLocalSession(lastReportSessionId);
+    if(!local)return null;
+    var row=await submitSessionRecord(local);
+    if(!row||!isServerSessionId(row.id))throw new Error('السيرفر مارجّعش رقم الجلسة');
+    local.id=row.id;
+    if(Number.isFinite(Number(row.independent_pct)))local.independent_pct=Number(row.independent_pct);
+    local.mastery_met=!!row.mastery_met;
+    lastReportSessionId=row.id;
+    try{sessionStorage.setItem('rafeeq_last_report',String(row.id))}catch(e){}
+    // الجلسة بقت على السيرفر — نشيل نسختها المنتظرة عشان ما تتسجلش مرتين
+    try{
+        var pending=await getPendingSessions();
+        for(var i=0;i<pending.length;i++){
+            var p=pending[i];
+            if(p&&String(p.child_id)===String(local.child_id)&&String(p.created_at)===String(local.created_at))await clearPendingSession(p.id);
+        }
+    }catch(e){}
+    try{await loadSessions()}catch(e){}
+    return row.id;
+}
 async function saveReportDraft(){
     if(!(await reportSaveGuard()))return;
     if(!lastReportSessionId)return showToast('لا توجد جلسة مرتبطة بهذا التقرير','error');
+    var sid;
+    try{sid=await ensureServerSessionId()}catch(e){return showToast('تعذر تجهيز الجلسة للحفظ: '+(e.message||''),'error')}
+    if(!sid)return showToast(NO_SERVER_SESSION_MSG,'info');
     try{
-        const {error}=await sb.rpc('save_report_draft',{p_session_id:lastReportSessionId,p_content:collectReportContent()});
+        const {error}=await sb.rpc('save_report_draft',{p_session_id:sid,p_content:collectReportContent()});
         if(error)throw error;
         showToast('✅ تم حفظ مسودة التقرير','success');
     }catch(e){showToast('تعذر حفظ المسودة: '+(e.message||''),'error')}
@@ -772,9 +804,18 @@ async function finalizeReport(){
     const signature=stripTags(document.getElementById('report-signature')?.value||'').trim().slice(0,120);
     if(signature.length<2)return showToast('اكتب اسم التوقيع أولاً','error');
     if(!confirm('تأكيد اعتماد التقرير؟ لن يمكن تعديله بعد الاعتماد.'))return;
+    var sid;
+    try{sid=await ensureServerSessionId()}catch(e){return showToast('تعذر تجهيز الجلسة للاعتماد: '+(e.message||''),'error')}
+    if(!sid)return showToast(NO_SERVER_SESSION_MSG,'info');
     try{
-        const {error}=await sb.rpc('finalize_report',{p_session_id:lastReportSessionId,p_signature:signature});
-        if(error)throw error;
+        // الاعتماد محتاج مسودة موجودة. لو مفيش، بنحفظها هنا — عشان الزرار يشتغل من دوسة واحدة.
+        var res=await sb.rpc('finalize_report',{p_session_id:sid,p_signature:signature});
+        if(res.error&&/draft report not found/i.test(String(res.error.message||''))){
+            var draft=await sb.rpc('save_report_draft',{p_session_id:sid,p_content:collectReportContent()});
+            if(draft.error)throw draft.error;
+            res=await sb.rpc('finalize_report',{p_session_id:sid,p_signature:signature});
+        }
+        if(res.error)throw res.error;
         showToast('✅ تم اعتماد التقرير','success');
     }catch(e){showToast('تعذر الاعتماد: '+(e.message||''),'error')}
 }
