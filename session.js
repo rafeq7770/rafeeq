@@ -972,6 +972,173 @@ async function finalizeReport(){
         showToast('✅ تم اعتماد التقرير','success');
     }catch(e){showToast('تعذر الاعتماد: '+(e.message||''),'error')}
 }
+
+/* ===== مستند مطبوع: موافقة ولي الأمر + ملف الطفل ===== */
+var CONSENT_STATEMENTS=[
+ 'أوافق على استخدام بيانات الطفل لأغراض علاجية فقط',
+ 'أفهم أن التطبيق أداة مساعدة وليس بديلاً عن التقييم الطبي',
+ 'أوافق على الاحتفاظ بالتسجيلات الصوتية على الجهاز لمدة 30 يوماً كحد أقصى، وتُحذف تلقائياً بعدها',
+ 'يحق لي سحب الموافقة في أي وقت'
+];
+function printDocOpen(html,filename,title){
+    closePrintDoc();
+    var d=document.createElement('div');
+    d.id='print-doc-root';
+    d.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow:auto;padding:24px 16px;direction:rtl;color:#1E293B';
+    d.innerHTML='<div id="print-doc-inner" style="max-width:760px;margin:0 auto;font-size:.9rem;line-height:1.95">'+html+'</div>'+
+      '<div id="print-doc-actions" style="position:sticky;bottom:0;background:#fff;border-top:1px solid #E2E8F0;padding:10px 0;display:flex;gap:8px;justify-content:center;max-width:760px;margin:0 auto">'+
+      '<button class="btn btn-primary" data-onclick="savePrintDocPDF()">حفظ PDF</button>'+
+      '<button class="btn btn-outline" data-onclick="window.print()">طباعة</button>'+
+      '<button class="btn btn-outline" data-onclick="closePrintDoc()">إغلاق</button></div>';
+    d.setAttribute('data-doc-name',filename);
+    d.setAttribute('data-doc-title',title||'');
+    document.body.appendChild(d);
+    window.__printDocName=filename;
+    return d;
+}
+window.closePrintDoc=function(){var d=document.getElementById('print-doc-root');if(d)d.remove()};
+window.savePrintDocPDF=function(){
+    var inner=document.getElementById('print-doc-inner');
+    if(!inner)return;
+    if(typeof html2pdf==='undefined')return showToast('مكتبة PDF مش محملة','error');
+    html2pdf().set({margin:10,filename:(window.__printDocName||'rafeeq.pdf'),html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(inner).save();
+};
+function docHeader(title,sub){
+    return '<div style="text-align:center;border-bottom:2px solid #0F766E;padding-bottom:10px;margin-bottom:16px">'+
+      '<div style="font-size:1.15rem;font-weight:800;color:#0F766E">'+escTxt(title)+'</div>'+
+      (sub?'<div style="font-size:.78rem;color:#64748B;margin-top:2px">'+escTxt(sub)+'</div>':'')+'</div>';
+}
+function docRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #E2E8F0"><span style="color:#475569">'+escTxt(k)+'</span><strong style="text-align:left">'+escTxt(String(v==null?'—':v))+'</strong></div>'}
+function arDateFull(d){
+    try{return toArabicDigits(new Date(d).toLocaleString('ar-EG',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}catch(e){return '—'}
+}
+function therapistDisplayName(){
+    try{
+        if(typeof currentUser!=='undefined'&&currentUser){
+            var n=(currentUser.user_metadata&&currentUser.user_metadata.name)||(typeof userProfile!=='undefined'&&userProfile&&userProfile.name)||'';
+            if(n)return String(n);
+            if(currentUser.email)return String(currentUser.email).split('@')[0];
+        }
+    }catch(e){}
+    return '—';
+}
+// ✅ موافقة ولي الأمر: بتتطبع من سجل الموافقة اللي على السيرفر. لو مفيش سجل، مش بنطبع إقرار مش مسجل.
+async function openConsentPrint(kidId){
+    try{
+        var kid=(typeof kids!=='undefined'&&Array.isArray(kids))?kids.find(function(k){return String(k.id)===String(kidId)}):null;
+        if(!kid)return showToast('الطفل مش موجود في القائمة','error');
+        if(typeof sb==='undefined'||!sb)return showToast('محتاج تسجيل دخول عشان تطبع الموافقة','info');
+        var r=await sb.from('consent_records').select('*').eq('child_id',kidId).order('signed_at',{ascending:false}).limit(1);
+        var rec=(r&&r.data&&r.data[0])||null;
+        if(!rec){
+            return showToast('مفيش سجل موافقة محفوظ على السيرفر للطفل ده — مش هنطبع إقرار مش مسجل','error');
+        }
+        var signed=rec.signed_at?arDateFull(rec.signed_at):'—';
+        var html=docHeader('إقرار موافقة ولي أمر الطفل','نسخة مطبوعة من سجل الموافقة الإلكتروني — رفيق')+
+          '<div style="margin-bottom:12px">'+
+            docRow('اسم الطفل',kid.name||'—')+
+            docRow('العمر',(kid.age||'—')+' سنة')+
+            docRow('التشخيص',kid.diagnosis||'غير مسجّل')+
+            docRow('هدف الخطة',kid.current_goal||'غير مسجّل')+
+            docRow('الأخصائي المسؤول',therapistDisplayName())+
+            docRow('تاريخ الموافقة',signed)+
+            docRow('نسخة الإقرار',rec.version||'v1.0')+
+            docRow('طريقة الموافقة',rec.method==='in_app_checkbox'?'إقرار داخل التطبيق (مربع موافقة)':(rec.method||'—'))+
+          '</div>'+
+          '<div style="margin:14px 0 10px;font-weight:800">أقر أنا ولي أمر الطفل بما يلي:</div>'+
+          '<ol style="padding-inline-start:20px;margin:0 0 16px">'+CONSENT_STATEMENTS.map(function(t){return '<li style="margin-bottom:6px">'+escTxt(t)+'</li>'}).join('')+'</ol>'+
+          (rec.withdrawn_at?'<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:10px;padding:10px;margin-bottom:12px"><strong>الموافقة مسحوبة</strong> بتاريخ '+escTxt(arDateFull(rec.withdrawn_at))+'</div>':'')+
+          '<div style="display:flex;gap:24px;margin-top:28px">'+
+            '<div style="flex:1"><div style="border-top:1px solid #94A3B8;padding-top:6px;font-size:.8rem;color:#475569">توقيع ولي الأمر</div></div>'+
+            '<div style="flex:1"><div style="border-top:1px solid #94A3B8;padding-top:6px;font-size:.8rem;color:#475569">توقيع الأخصائي</div></div>'+
+          '</div>'+
+          '<div style="margin-top:18px;font-size:.72rem;color:#64748B;border-top:1px solid #E2E8F0;padding-top:8px">'+
+            'اتسجلت الموافقة إلكترونياً على السيرفر في '+escTxt(signed)+'. المستند ده نسخة مطبوعة من السجل، ومش بيمسح ولا بيعدّل السجل الأصلي.'+
+          '</div>';
+        printDocOpen(html,'Rafeeq_Consent_'+String(kid.name||'child')+'.pdf','موافقة ولي الأمر');
+    }catch(e){showToast('تعذر تجهيز الموافقة: '+(e.message||''),'error')}
+}
+// ✅ ملف الطفل: جلساته وتقاريره الموقعة بالترتيب، في مستند يتقرأ من غير التطبيق.
+async function openChildFileExport(kidId){
+    try{
+        var kid=(typeof kids!=='undefined'&&Array.isArray(kids))?kids.find(function(k){return String(k.id)===String(kidId)}):null;
+        if(!kid)return showToast('الطفل مش موجود في القائمة','error');
+        var mine=((typeof sessions!=='undefined'&&Array.isArray(sessions))?sessions:[]).filter(function(x){return x&&String(x.child_id)===String(kidId)});
+        mine.sort(function(a,b){return new Date(a.created_at||a.completed_at||0)-new Date(b.created_at||b.completed_at||0)});
+        var reps=[],amends=[];
+        if(typeof sb!=='undefined'&&sb){
+            try{var rr=await sb.from('reports').select('*').eq('child_id',kidId).order('created_at');reps=(rr&&rr.data)||[]}catch(e){}
+            if(reps.length){
+                try{
+                    var ids=reps.map(function(x){return x.id});
+                    var aa=await sb.from('report_amendments').select('*').in('report_id',ids).order('created_at');
+                    amends=(aa&&aa.data)||[];
+                }catch(e){}
+            }
+        }
+        if(!mine.length&&!reps.length)return showToast('مفيش جلسات ولا تقارير لهذا الطفل بعد','info');
+        var h=docHeader('ملف الطفل — '+String(kid.name||''),'نسخة كاملة من جلسات الطفل وتقاريره — رفيق')+
+          '<div style="margin-bottom:14px">'+
+            docRow('اسم الطفل',kid.name||'—')+
+            docRow('العمر',(kid.age||'—')+' سنة')+
+            docRow('التشخيص',kid.diagnosis||'غير مسجّل')+
+            docRow('هدف الخطة',kid.current_goal||'غير مسجّل')+
+            docRow('الأخصائي',therapistDisplayName())+
+            docRow('تاريخ إصدار الملف',arDateFull(new Date()))+
+            docRow('عدد الجلسات',toArabicDigits(mine.length))+
+            docRow('عدد التقارير المعتمدة',toArabicDigits(reps.filter(function(x){return x.status==='final'}).length))+
+          '</div>';
+        // الجلسات
+        h+='<div style="font-weight:800;margin:16px 0 8px;color:#0F766E">الجلسات بالترتيب</div>';
+        if(!mine.length){h+='<p style="color:#64748B">مفيش جلسات مسجلة.</p>'}
+        else{
+            h+='<table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr style="background:#F1F5F9">'+
+               ['التاريخ','الهدف','المحاولات','صح مستقل','صح بمساعدة','خطأ','المدة'].map(function(t){return '<th style="padding:6px;border:1px solid #E2E8F0;text-align:right">'+t+'</th>'}).join('')+
+               '</tr></thead><tbody>';
+            mine.forEach(function(x){
+                var sp=(typeof splitOfRow==='function')?splitOfRow(x):{total:Number(x.total_attempts)||0,ind:Number(x.independent_count)||0,assisted:null,error:null,notInd:0};
+                var lvl=(typeof levelLabel==='function')?levelLabel(x.target_position||x.position||''):(x.target_position||'');
+                var when='—';try{when=x.created_at?toArabicDigits(new Date(x.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})):'—'}catch(e){}
+                var cells=[when,'/'+(x.target_sound||'—')+'/ — '+(lvl||'—'),toArabicDigits(sp.total),toArabicDigits(sp.ind),
+                    sp.assisted==null?toArabicDigits(sp.notInd||0)+' (مجمّع)':toArabicDigits(sp.assisted),
+                    sp.error==null?'—':toArabicDigits(sp.error),
+                    (typeof durationAr==='function'?durationAr(x.actual_duration_sec||0):'—')];
+                h+='<tr>'+cells.map(function(c){return '<td style="padding:6px;border:1px solid #E2E8F0">'+escTxt(String(c))+'</td>'}).join('')+'</tr>';
+            });
+            h+='</tbody></table>';
+        }
+        // التقارير
+        h+='<div style="font-weight:800;margin:18px 0 8px;color:#0F766E">التقارير المعتمدة</div>';
+        var finals=reps.filter(function(x){return x.status==='final'});
+        if(!finals.length){h+='<p style="color:#64748B">مفيش تقارير معتمدة.</p>'}
+        else{
+            finals.forEach(function(rp,i){
+                var c=rp.content||{};
+                h+='<div style="border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin-bottom:12px;page-break-inside:avoid">'+
+                   '<div style="font-weight:800;margin-bottom:6px">تقرير '+(i+1)+' — '+escTxt(rp.signed_by||'—')+' — '+escTxt(arDateFull(rp.finalized_at||rp.created_at))+'</div>'+
+                   [['S','الملاحظات',c.s],['O','البيانات',c.o],['A','التقييم',c.a],['P','الخطة',c.p]].map(function(kv){
+                       return '<div style="margin-top:8px"><strong>'+kv[0]+' — '+kv[1]+'</strong><div style="white-space:pre-wrap;font-size:.82rem;color:#334155;margin-top:2px">'+escTxt(String(kv[2]||'—'))+'</div></div>';
+                   }).join('');
+                var myAm=amends.filter(function(a){return String(a.report_id)===String(rp.id)});
+                if(myAm.length){
+                    h+='<div style="margin-top:10px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:8px;padding:8px">'+
+                       '<div style="font-weight:800;color:#92400E;margin-bottom:4px">تعديلات على النسخة الموقعة</div>'+
+                       myAm.map(function(a){
+                           return '<div style="border-top:1px solid #FDE68A;padding-top:6px;margin-top:6px">'+
+                             '<div style="font-weight:700;color:#92400E;font-size:.78rem">يعدّل النسخة الموقّعة رقم '+toArabicDigits(Number(a.amends_version_no||1))+' — '+escTxt(a.author_name||'—')+' — '+escTxt(arDateFull(a.created_at))+'</div>'+
+                             '<div style="white-space:pre-wrap;font-size:.78rem;margin-top:2px">'+escTxt(String(a.body||''))+'</div></div>';
+                       }).join('')+'</div>';
+                }
+                h+='</div>';
+            });
+        }
+        h+='<div style="margin-top:16px;font-size:.72rem;color:#64748B;border-top:1px solid #E2E8F0;padding-top:8px">'+
+           'الملف ده مستخرج من بيانات الطفل في رفيق بتاريخ '+escTxt(arDateFull(new Date()))+'. الأرقام بتقيس الأداء داخل تمارين التطبيق فقط، ومش تشخيص.'+
+           '</div>';
+        printDocOpen(h,'Rafeeq_ChildFile_'+String(kid.name||'child')+'.pdf','ملف الطفل');
+    }catch(e){showToast('تعذر تجهيز ملف الطفل: '+(e.message||''),'error')}
+}
+
 function sendReportWhatsApp(){window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('wa-textarea').value)}`,'_blank')}
 
 // ============ VOICE ANALYSIS ============

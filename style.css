@@ -368,3 +368,10 @@ canvas#progressChart {
 .ui-emoji-text{display:inline-block;line-height:1;vertical-align:-0.15em}
 
 .brand-switcher .ui-emoji,.brand-switcher img.brand-ico{width:20px;height:20px;vertical-align:-5px;flex:0 0 auto}
+
+/* مستند مطبوع (موافقة/ملف طفل): وقت الطباعة ما يظهرش غير المستند */
+@media print {
+  body > * { display: none !important; }
+  body > #print-doc-root { display: block !important; position: static !important; padding: 0 !important; }
+  body > #print-doc-root #print-doc-actions { display: none !important; }
+}

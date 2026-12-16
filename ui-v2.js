@@ -106,6 +106,8 @@
           '<button data-onclick="event.stopPropagation();openKidHistory(\'' + esc(k.id) + '\')" aria-label="سجل ' + esc(k.name) + '" title="السجل"><i class="fa-solid fa-clock-rotate-left"></i></button>' +
           '<button data-onclick="event.stopPropagation();openProgressReport(\'' + esc(k.id) + '\')" aria-label="تقدم ' + esc(k.name) + '" title="التقدم"><i class="fa-solid fa-chart-line"></i></button>' +
           '<button data-onclick="event.stopPropagation();shareParentLink(\'' + esc(k.id) + '\')" aria-label="مشاركة بوابة الأهل" title="مشاركة"><i class="fa-solid fa-share-nodes"></i></button>' +
+          '<button data-onclick="event.stopPropagation();openConsentPrint(\'' + esc(k.id) + '\')" aria-label="موافقة ولي الأمر" title="موافقة ولي الأمر"><i class="fa-solid fa-file-signature"></i></button>' +
+          '<button data-onclick="event.stopPropagation();openChildFileExport(\'' + esc(k.id) + '\')" aria-label="ملف الطفل" title="ملف الطفل"><i class="fa-solid fa-file-export"></i></button>' +
         '</div>' +
       '</div>';
     }).join('');
