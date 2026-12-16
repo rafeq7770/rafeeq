@@ -7,6 +7,8 @@
 (function () {
   'use strict';
 
+  // الإصدار اللي على الشاشة بيتقري من VERSION جوه service-worker.js — المصدر الوحيد
+  // اللي لازم يتغيّر مع كل نشر. القيمة اللي تحت احتياطي بس لو الملف ما اتقراش.
   var VERSION = 'v42';
   var DATE = '١٣ ديسمبر ٢٠٢٦';
   var PREVIEW_COUNT = 6;
@@ -362,9 +364,28 @@
     if (typeof window.openModal === 'function') window.openModal('release-notes-modal');
   }
 
-  function boot() {
+  function paintVersion(v) {
     var badge = document.getElementById('release-version');
-    if (badge) badge.textContent = VERSION;
+    if (badge) badge.textContent = v;
+  }
+
+  // الإصدار الحقيقي = VERSION جوه service-worker.js، وده اللي بيتغيّر مع كل نشر.
+  function syncVersionFromServiceWorker() {
+    if (!window.fetch) return;
+    window.fetch('service-worker.js', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.text() : '';
+    }).then(function (text) {
+      var m = /const\s+VERSION\s*=\s*['"]([^'"]+)['"]/.exec(text || '');
+      if (!m) return;
+      VERSION = m[1];
+      paintVersion(VERSION);
+      if (ITEMS[0]) ITEMS[0].tag = 'الجديدة · ' + VERSION;
+    }).catch(function () {});
+  }
+
+  function boot() {
+    paintVersion(VERSION);
+    syncVersionFromServiceWorker();
     var stamp = document.getElementById('release-updated');
     if (stamp) stamp.textContent = 'آخر تحديث: ' + DATE;
   }
