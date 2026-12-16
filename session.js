@@ -315,7 +315,15 @@ function renderTrial(){
     if(!t || !t.w) return finishSession(); 
     
     const img=getWordImageUrl(t.w,t.e);
+    const _isIso=(t.p==='isolation')||(currentSession.level==='isolation');
+    if(_isIso){
+        // المستوى ده مالوش كلمة ولا صورة — بنعرض الصوت نفسه بوضوح، مش أيقونة عامة تبان صورة ناقصة
+        document.getElementById('game-image').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px">'+
+          '<div style="font-size:4.6rem;font-weight:800;color:#0F766E;line-height:1.05">'+escTxt(String(t.w||''))+'</div>'+
+          '<div style="font-size:.78rem;color:#64748B">الصوت المفرد — المستوى ده من غير صورة</div></div>';
+    } else {
     document.getElementById('game-image').innerHTML=`<img src="${img.local}" class="${img.photo?'word-photo-fill':(img.emoji?'word-emoji-fill':'')}" alt="${t.w}" data-onerror="this.onerror=null;this.src='${img.fallback}'">`;
+    }
     if(t.sentence)document.getElementById('game-word').innerHTML=`<div style="font-size:0.85rem;color:#64748B;font-weight:600;margin-bottom:8px">${t.sentence}</div><div>${t.w}</div>`;
     else document.getElementById('game-word').innerText=t.w;
     // سؤال الفهم / التلميح السريري الخاص بالخطوة دي (مش تلميح عام).

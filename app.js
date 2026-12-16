@@ -358,20 +358,82 @@ function selectKidForSession(id){const el = document.getElementById('session-kid
 async function shareParentLink(id){
     if(!isProUser()){showToast('بوابة الأهل متاحة فقط في الباقة الاحترافية','info');openModal('paywall-modal');return}
     const kid=kids.find(k=>k.id===id);if(!kid)return;
-    const token=kid.parent_token||'';
-    if(!token)return showToast('رابط الأهل غير مكتمل — أنشئ الطفل من جديد','error');
-    // المشاركة مش بتغيّر الكود: بنبعت الرابط بس، والكود اللي ولي الأمر معاه يفضل شغال.
+    if(!(kid.parent_token||''))return showToast('رابط الأهل غير مكتمل — أنشئ الطفل من جديد','error');
+    openParentLinkPanel(id);
+}
+// لوحة رابط الأهل: الرابط، تاريخ الانتهاء، وإجراءين منفصلين — تجديد وإلغاء.
+async function openParentLinkPanel(id){
+    const kid=(kids||[]).find(k=>String(k.id)===String(id));if(!kid)return;
+    let row=null;
+    try{
+        if(currentUser&&currentUser.id!=='demo-user'&&typeof sb!=='undefined'&&sb){
+            const r=await sb.from('children').select('id,parent_token,parent_token_expires_at,parent_token_revoked_at').eq('id',id).maybeSingle();
+            row=r&&!r.error?r.data:null;
+        }
+    }catch(e){}
+    const token=(row&&row.parent_token)||kid.parent_token||'';
     const url=`${location.origin}${location.pathname}#parent-${token}`;
+    const exp=(row&&row.parent_token_expires_at)?new Date(row.parent_token_expires_at):null;
+    const revoked=(row&&row.parent_token_revoked_at)?new Date(row.parent_token_revoked_at):null;
+    let expLine='';
+    if(currentUser&&currentUser.id==='demo-user'){expLine='<div style="font-size:.8rem;color:#64748B">وضع العرض: تاريخ الانتهاء بيتحدد على السيرفر.</div>'}
+    else if(!row){expLine='<div style="font-size:.8rem;color:#B45309">مش قادر أقرا حالة الرابط دلوقتي — جرّب تاني.</div>'}
+    else if(revoked){expLine='<div style="font-size:.85rem;color:#991B1B;font-weight:700">الوصول ملغي من '+escTxt(toArabicDigits(revoked.toLocaleString('ar-EG',{day:'numeric',month:'long',year:'numeric'})))+'</div>'}
+    else if(exp){expLine='<div style="font-size:.85rem;color:#334155">الرابط صالح لحد <strong>'+escTxt(toArabicDigits(exp.toLocaleString('ar-EG',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})))+'</strong></div>'}
     const pin=String(kid.parent_pin||'');
     const known=/^\d{6}$/.test(pin);
     const msg=known
         ? `رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود الدخول: ${pin}`
-        : `رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود الدخول هو اللي ولي الأمر معاه بالفعل. لو مش معاه، افتح شاشة الطفل وولّد «كود جديد».`;
-    if(navigator.clipboard){
-        navigator.clipboard.writeText(msg).then(()=>showToast(known?'تم نسخ الرابط والكود':'تم نسخ الرابط — الكود القديم زي ما هو','success'));
-    }else{ prompt('انسخ:', msg) }
+        : `رابط متابعة ${stripTags(kid.name)}:\n${url}\nكود الدخول هو اللي ولي الأمر معاه بالفعل.`;
+    const old=document.getElementById('parent-link-panel');if(old)old.remove();
+    const d=document.createElement('div');
+    d.id='parent-link-panel';
+    d.className='modal-overlay active';
+    d.style.zIndex='99997';
+    d.innerHTML='<div class="modal-content" style="max-width:440px;text-align:right">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">رابط بوابة الأهل — '+escTxt(kid.name||'')+'</h3><button class="link-btn" data-onclick="closeParentLinkPanel()">✕</button></div>'+
+      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;font-size:.78rem;word-break:break-all;margin-bottom:10px">'+escTxt(url)+'</div>'+
+      expLine+
+      '<div style="display:flex;gap:8px;margin:12px 0 8px;flex-wrap:wrap">'+
+        '<button class="btn btn-primary btn-sm" data-onclick="copyParentLink()">نسخ الرابط والكود</button>'+
+        '<button class="btn btn-outline btn-sm" data-onclick="rotateParentToken(\''+escTxt(kid.id)+'\')">تجديد الرابط</button>'+
+        '<button class="btn btn-outline btn-sm" style="color:#991B1B;border-color:#FCA5A5" data-onclick="revokeParentToken(\''+escTxt(kid.id)+'\')">إلغاء الوصول</button>'+
+      '</div>'+
+      '<p style="font-size:.74rem;color:#64748B;line-height:1.8;margin:0">التجديد بيدي رابط جديد صالح ٣٠ يوم وبيوقف القديم. الإلغاء بيوقف الوصول فوراً. الاتنين منفصلين.</p>'+
+      '</div>';
+    document.body.appendChild(d);
+    window.__parentLinkMsg=msg;
 }
-
+window.closeParentLinkPanel=function(){var d=document.getElementById('parent-link-panel');if(d)d.remove()};
+window.copyParentLink=function(){
+    var msg=window.__parentLinkMsg||'';
+    if(navigator.clipboard){navigator.clipboard.writeText(msg).then(()=>showToast('تم نسخ الرابط','success'))}
+    else{prompt('انسخ:',msg)}
+};
+window.rotateParentToken=async function(id){
+    const kid=(kids||[]).find(k=>String(k.id)===String(id));if(!kid)return;
+    if(!confirm('تجديد رابط بوابة الأهل لـ«'+stripTags(kid.name)+'»؟\n\nهيتولّد رابط جديد صالح ٣٠ يوم، والرابط القديم هيقف فوراً.'))return;
+    if(currentUser&&currentUser.id==='demo-user')return showToast('وضع العرض — التجديد بيتنفذ على السيرفر','info');
+    try{
+        const {data,error}=await sb.rpc('parent_token_rotate',{p_child_id:id});
+        if(error)throw error;
+        if(data&&data.parent_token)kid.parent_token=data.parent_token;
+        try{await loadKids()}catch(e){}
+        showToast('✅ اتولّد رابط جديد صالح ٣٠ يوم','success');
+        openParentLinkPanel(id);
+    }catch(e){showToast('تعذر التجديد: '+(e.message||''),'error')}
+};
+window.revokeParentToken=async function(id){
+    const kid=(kids||[]).find(k=>String(k.id)===String(id));if(!kid)return;
+    if(!confirm('إلغاء وصول بوابة الأهل لـ«'+stripTags(kid.name)+'»؟\n\nالرابط اللي مع ولي الأمر هيقف فوراً.'))return;
+    if(currentUser&&currentUser.id==='demo-user')return showToast('وضع العرض — الإلغاء بيتنفذ على السيرفر','info');
+    try{
+        const {data,error}=await sb.rpc('parent_token_revoke',{p_child_id:id});
+        if(error)throw error;
+        showToast('✅ اتلغى الوصول للرابط','success');
+        openParentLinkPanel(id);
+    }catch(e){showToast('تعذر الإلغاء: '+(e.message||''),'error')}
+};
 // توليد كود جديد قرار متعمّد: تأكيد صريح، وبعدها الكود القديم يبقى لاغي.
 async function rotateParentPin(id){
     const kid=kids.find(k=>k.id===id);if(!kid)return;
@@ -1498,6 +1560,16 @@ async function handleParentResult(token,r){
         parentPinAttempts[token]={count:PARENT_MAX_ATTEMPTS,since:Date.now(),lockedUntil:Date.now()+mins*60000};
         renderParentMessage(`البوابة مقفولة مؤقتاً بعد ${toArabicDigits(PARENT_MAX_ATTEMPTS)} محاولات غلط. جرّب تاني بعد ${toArabicDigits(mins)} دقيقة، أو اطلب من الأخصائي كود جديد.`);
         return;
+    }
+    if(r.status==='expired'){
+        closeModal('parent-access-modal');
+        try{delete parentPinCache[token]}catch(e){}
+        return renderParentMessage('الرابط ده انتهت صلاحيته. اطلب رابط جديد من الأخصائي.');
+    }
+    if(r.status==='revoked'){
+        closeModal('parent-access-modal');
+        try{delete parentPinCache[token]}catch(e){}
+        return renderParentMessage('الرابط ده اتوقف. اطلب رابط جديد من الأخصائي.');
     }
     // not_found وأي حالة غير معروفة
     closeModal('parent-access-modal');
