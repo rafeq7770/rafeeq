@@ -764,7 +764,7 @@ function splitRowsHtml(sp){
         h+=row('بمساعدة أو خطأ',_n(sp.notInd)+' <span style="font-size:.72rem;color:#64748B">(التفصيل بين الصح بمساعدة والخطأ مش محفوظ لهذه الجلسة)</span>');
     }else{
         h+=row('صح بمساعدة',_n(sp.assisted));
-        h+=row('مستوى المساعدة (للصح بمساعدة بس)',splitHelpText(sp));
+        if(Object.keys(sp.help||{}).length)h+=row('مستوى المساعدة (للصح بمساعدة بس)',splitHelpText(sp));
         h+=row('خطأ',_n(sp.error));
     }
     return h;
@@ -772,7 +772,7 @@ function splitRowsHtml(sp){
 function splitSoapText(sp){
     var t='- صح مستقل: '+_n(sp.ind)+' ('+_n(splitIndPct(sp))+'٪)';
     if(sp.assisted==null)t+='\n- بمساعدة أو خطأ: '+_n(sp.notInd)+' (التفصيل غير محفوظ)';
-    else t+='\n- صح بمساعدة: '+_n(sp.assisted)+'\n- مستوى المساعدة: '+splitHelpText(sp)+'\n- خطأ: '+_n(sp.error);
+    else t+='\n- صح بمساعدة: '+_n(sp.assisted)+(Object.keys(sp.help||{}).length?'\n- مستوى المساعدة: '+splitHelpText(sp):'')+'\n- خطأ: '+_n(sp.error);
     return t;
 }
 function attemptsAr(n){
