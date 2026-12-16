@@ -2111,6 +2111,7 @@ window.trialOfferAccept=function(){
     try{sessionStorage.setItem('rafeeq_trial_from_signup','1')}catch(e){}
     var d=document.getElementById('trial-offer');if(d)d.remove();
     try{enterDemoMode()}catch(e){}
+    setTimeout(function(){try{trialBanner()}catch(e){}},120);
     setTimeout(function(){try{navigateTo('session')}catch(e){}},500);
 };
 window.trialOfferSkip=function(){
