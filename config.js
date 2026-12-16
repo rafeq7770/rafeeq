@@ -31,14 +31,14 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // ❌ ADMIN_EMAIL removed: admin access is decided by Supabase RLS + RPC is_current_user_admin.
 //    See supabase-rls-fix.sql. Never trust an email/role stored in browser JS.
-const PLAN_PRICES = Object.freeze({ starter: 79, pro: 199, clinic: 499 });
+const PLAN_PRICES = Object.freeze({ pro: 250 }); // الاشتراك الشهري — الرقم هنا وفي landing.html فقط
 
 // ============ STATE ============
 let currentUser=null,userProfile=null,kids=[],sessions=[];
 let currentSession={trials:[],trials_log:[],index:0,total:0,independent:0,prompted:0,kidId:null,sound:'',level:'',protocol:'',isScenario:false,isStory:false,isMinimalPairs:false};
 let recognition=null,chartInstance=null;
 let adminCurrentTab='users',adminAllTherapists=[],adminAllPayments=[];
-let selectedPlanType='pro',selectedPlanPrice=199;
+let selectedPlanType='pro',selectedPlanPrice=250;
 let currentLibTab='atlas';
 let voiceRecorder=null,voiceChunks=[],recordedBlob=null,currentRecWord=null;
 let pendingParentToken=null,onboardingStep=0;

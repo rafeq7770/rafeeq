@@ -3,583 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رفيق — نظام سريري متكامل لأخصائيي التخاطب | جلسة كاملة وتقرير جاهز</title>
-<meta name="description" content="رفيق: نظام سريري لأخصائيي التخاطب. 28 صوت، 351 كلمة أساسية + 83 يومية، 24 مجموعة Minimal Pair (69 زوجاً)، تقرير SOAP بعد الجلسة مباشرة. جرّب 14 يوم مجاناً بدون بطاقة بنكية.">
-<meta name="keywords" content="تخاطب, أخصائي تخاطب, تطبيق تخاطب, رفيق, SOAP, Van Riper, Minimal Pairs, جلسات تخاطب">
-<meta name="author" content="رفيق">
-<meta property="og:title" content="رفيق — ورَق أقل، طفل أكثر">
-<meta property="og:description" content="جلسة كاملة، وتقرير SOAP جاهز للمراجعة بعد الجلسة. 14 يوم تجربة مجانية.">
+<title>رفيق — جلسة كاملة وتقرير جاهز</title>
+<meta name="description" content="رفيق بيسجّل كل محاولة في جلسة التخاطب بضغطة، وبيطلّع تقرير SOAP بالعربي في آخرها. 14 يوم مجاناً من غير بطاقة.">
+<meta property="og:title" content="رفيق — جلسة كاملة وتقرير جاهز">
+<meta property="og:description" content="تسجيل كل محاولة بضغطة، وتقرير SOAP جاهز في آخر الجلسة. 14 يوم مجاناً من غير بطاقة.">
+<meta property="og:image" content="https://rafeq7770.github.io/rafeeq/landing-session.png">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://rafeeq.app/">
-<meta property="og:image" content="https://rafeeq.app/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:site_name" content="رفيق">
-<meta property="og:locale" content="ar_EG">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="رفيق — نظام سريري لأخصائيي التخاطب">
-<meta name="twitter:description" content="جلسة كاملة + تقرير SOAP بعد الجلسة مباشرة. جرّب 14 يوم مجاناً.">
-<meta name="twitter:image" content="https://rafeeq.app/og-image.png">
-<link rel="canonical" href="https://rafeeq.app/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F766E'/><path d='M28 24h44a9 9 0 0 1 9 9v24a9 9 0 0 1-9 9H52L38 76V66H28a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9z' fill='%23fff'/></svg>">
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230F766E%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22>ر</text></svg>">
 <link rel="stylesheet" href="vendor/fonts.css">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "رفيق",
-  "alternateName": "Rafeeq",
-  "applicationCategory": "MedicalApplication",
-  "operatingSystem": "Web, Android, iOS",
-  "description": "نظام سريري متكامل لأخصائيي التخاطب — جلسات، تقارير SOAP، بوابة أهل، ومنهجية Van Riper.",
-  "url": "https://rafeeq.app",
-  "offers": [
-    {"@type":"Offer","name":"Starter","price":"79","priceCurrency":"EGP"},
-    {"@type":"Offer","name":"Pro","price":"199","priceCurrency":"EGP"},
-    {"@type":"Offer","name":"Clinic","price":"499","priceCurrency":"EGP"}
-  ],
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "ratingCount": "12"
-  }
-}
-</script>
-
 <style>
-:root{--primary:#0F766E;--primary-light:#14B8A6;--primary-dark:#115E59;--primary-soft:#F0FDFA;--secondary:#10B981;--accent:#F59E0B;--danger:#EF4444;--bg:#FFFFFF;--bg-soft:#F8FAFC;--bg-dark:#0F172A;--text:#1E293B;--text-secondary:#475569;--text-muted:#64748B;--border:#E2E8F0;--radius:16px;--radius-lg:24px;--shadow-sm:0 1px 3px rgba(0,0,0,0.06);--shadow-md:0 4px 16px rgba(0,0,0,0.08);--shadow-lg:0 20px 50px -12px rgba(15,118,110,0.25)}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden;font-weight:500}
-h1,h2,h3,h4{font-family:'Tajawal',sans-serif;font-weight:800;line-height:1.25;color:var(--text)}
-a{color:inherit;text-decoration:none}
-.container{max-width:1140px;margin:0 auto;padding:0 24px}
-section{padding:80px 0}
-@media(max-width:640px){section{padding:56px 0}.container{padding:0 20px}}
-.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 0;transition:box-shadow 0.3s}
-.nav.scrolled{box-shadow:var(--shadow-sm)}
-.nav-inner{display:flex;justify-content:space-between;align-items:center}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Tajawal',sans-serif;font-weight:800;font-size:1.4rem;color:var(--primary)}
-.ico{width:1em;height:1em;display:inline-block;vertical-align:-0.125em}
-.logo-icon svg{width:20px;height:20px}
-.trust-icon svg{width:26px;height:26px}
-.problem-icon svg{width:34px;height:34px}
-.feature-icon svg{width:26px;height:26px}
-.phone-emoji svg{width:64px;height:64px}
-.phone-btn svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:4px}
-.phone-prompt i svg{width:13px;height:13px;vertical-align:-2px}
-.footer-bottom svg{width:12px;height:12px;vertical-align:-2px;color:#EF4444}
-.feature-icon{color:var(--primary)}
-.problem-icon{color:var(--primary)}
-.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem}
-.nav-links{display:flex;gap:28px;align-items:center}
-.nav-links a{font-size:0.95rem;font-weight:600;color:var(--text-secondary);transition:color 0.2s}
-.nav-links a:hover{color:var(--primary)}
-.nav-links a.btn-primary,.nav-links a.nav-cta{color:#fff}
-.nav-links a.nav-cta:hover{color:#fff}
-@media(max-width:768px){.nav-links a:not(.nav-cta){display:none}}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;border:none;font-family:inherit;transition:all 0.2s;text-decoration:none;white-space:nowrap}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 6px 20px rgba(15,118,110,0.3)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,118,110,0.4)}
-.btn-outline{background:#fff;color:var(--text);border:2px solid var(--border)}
-.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
-.btn-lg{padding:16px 36px;font-size:1.05rem;border-radius:14px}
-.nav-cta{padding:10px 20px;font-size:0.9rem}
-.hero{background:linear-gradient(160deg,#F0FDFA 0%,#FFFFFF 60%);padding:60px 0 100px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(15,118,110,0.08) 0%,transparent 70%);border-radius:50%}
-.hero::after{content:'';position:absolute;bottom:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(16,185,129,0.08) 0%,transparent 70%);border-radius:50%}
-.hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;position:relative;z-index:1}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}.hero-visual{order:-1;max-width:320px;margin:0 auto}}
-.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);padding:8px 16px;border-radius:100px;font-size:0.85rem;font-weight:700;color:var(--primary);box-shadow:var(--shadow-sm);margin-bottom:24px}
-.badge-dot{width:8px;height:8px;background:var(--secondary);border-radius:50%;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
-.hero h1{font-size:clamp(2rem,5vw,3.4rem);margin-bottom:20px;line-height:1.15}
-.hero h1 span{color:var(--primary);position:relative}
-.hero h1 span::after{content:'';position:absolute;bottom:4px;right:0;left:0;height:8px;background:rgba(20,184,166,0.25);z-index:-1;border-radius:4px}
-.hero p{font-size:1.1rem;color:var(--text-secondary);margin-bottom:32px;max-width:520px}
-.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-.hero-trust{display:flex;gap:20px;flex-wrap:wrap;font-size:0.85rem;color:var(--text-muted);font-weight:600}
-.hero-trust span{display:flex;align-items:center;gap:6px}
-.hero-trust i{color:var(--secondary);font-style:normal}
-.hero-visual{display:flex;justify-content:center;perspective:1000px}
-.phone{width:100%;max-width:320px;background:#fff;border-radius:36px;border:10px solid #1E293B;box-shadow:0 40px 80px -20px rgba(15,118,110,0.4),0 0 0 1px rgba(0,0,0,0.05);overflow:hidden;transform:rotateY(-5deg) rotateX(3deg);transition:transform 0.5s}
-.phone:hover{transform:rotateY(0) rotateX(0)}
-.phone-header{background:var(--bg-soft);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;font-weight:700;color:var(--text-muted);border-bottom:1px solid var(--border)}
-.phone-header .progress{color:var(--primary)}
-.phone-body{padding:24px 18px;text-align:center}
-.phone-emoji{font-size:5rem;line-height:1;margin-bottom:14px;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.12))}
-.phone-word{font-family:'Tajawal',sans-serif;font-size:2.2rem;font-weight:800;color:var(--text);margin-bottom:20px}
-.phone-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--primary-soft);color:var(--primary-dark);padding:12px;border-radius:12px;font-weight:700;font-size:0.85rem;margin-bottom:14px;border:1.5px solid rgba(20,184,166,0.3)}
-.phone-prompts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.phone-prompt{padding:12px 4px;border-radius:10px;font-size:0.65rem;font-weight:800;text-align:center;border:1.5px solid}
-.phone-prompt.green{background:#dcfce7;border-color:#10B981;color:#166534}
-.phone-prompt.blue{background:#dbeafe;border-color:#3b82f6;color:#1e40af}
-.phone-prompt.orange{background:#fef3c7;border-color:#f59e0b;color:#92400e}
-.phone-prompt i{display:block;font-size:1rem;margin-bottom:2px;font-style:normal}
-.trust-bar{background:var(--bg-dark);color:#fff;padding:32px 0}
-.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
-@media(max-width:640px){.trust-grid{grid-template-columns:repeat(2,1fr);gap:20px}}
-.trust-item{display:flex;flex-direction:column;align-items:center;gap:8px}
-.trust-icon{font-size:1.6rem;margin-bottom:4px}
-.trust-label{font-size:0.85rem;font-weight:700;opacity:0.9}
-.stats-bar{background:linear-gradient(135deg,var(--primary),var(--primary-light));padding:60px 0;color:#fff}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
-@media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr);gap:32px}}
-.stat-item .num{font-family:'Tajawal',sans-serif;font-size:2.8rem;font-weight:800;line-height:1;margin-bottom:8px;display:block}
-.stat-item .lbl{font-size:0.9rem;opacity:0.95;font-weight:600}
-.section-head{text-align:center;max-width:680px;margin:0 auto 60px}
-.section-eyebrow{display:inline-block;background:var(--primary-soft);color:var(--primary);padding:6px 16px;border-radius:100px;font-size:0.8rem;font-weight:800;margin-bottom:16px}
-.section-head h2{font-size:clamp(1.7rem,4vw,2.5rem);margin-bottom:16px}
-.section-head p{font-size:1.05rem;color:var(--text-secondary)}
-.problem{background:var(--bg-soft)}
-.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-@media(max-width:768px){.problem-grid{grid-template-columns:1fr}}
-.problem-card{background:#fff;padding:32px 28px;border-radius:var(--radius-lg);border:1px solid var(--border);transition:transform 0.3s,box-shadow 0.3s}
-.problem-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
-.problem-icon{font-size:2.2rem;margin-bottom:16px;display:block}
-.problem-card h3{font-size:1.2rem;margin-bottom:10px}
-.problem-card p{font-size:0.95rem;color:var(--text-secondary)}
-.compare{background:#fff}
-.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:900px;margin:0 auto}
-@media(max-width:768px){.compare-grid{grid-template-columns:1fr}}
-.compare-col{padding:32px 28px;border-radius:var(--radius-lg);border:2px solid var(--border)}
-.compare-col.before{background:#FEF2F2;border-color:#FECACA}
-.compare-col.after{background:#F0FDF4;border-color:#BBF7D0;box-shadow:var(--shadow-lg)}
-.compare-col h3{font-size:1.3rem;margin-bottom:20px;display:flex;align-items:center;gap:10px}
-.compare-col.before h3{color:#991B1B}
-.compare-col.after h3{color:#166534}
-.compare-list{list-style:none}
-.compare-list li{padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-size:0.95rem;color:var(--text-secondary);display:flex;align-items:flex-start;gap:10px}
-.compare-list li:last-child{border-bottom:none}
-.compare-list li::before{flex-shrink:0;font-weight:800}
-.compare-col.before .compare-list li::before{content:'✗';color:#DC2626}
-.compare-col.after .compare-list li::before{content:'✓';color:#10B981}
-.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-@media(max-width:900px){.features-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.features-grid{grid-template-columns:1fr}}
-.feature{background:#fff;padding:32px 28px;border-radius:var(--radius-lg);border:1px solid var(--border);transition:all 0.3s}
-.feature:hover{border-color:var(--primary);box-shadow:var(--shadow-md);transform:translateY(-2px)}
-.feature-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--primary-soft),#E0F2FE);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:18px}
-.feature h3{font-size:1.15rem;margin-bottom:10px}
-.feature p{font-size:0.92rem;color:var(--text-secondary);line-height:1.7}
-.how{background:linear-gradient(160deg,#F0FDFA 0%,#FFFFFF 100%)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
-@media(max-width:768px){.steps{grid-template-columns:1fr;gap:24px}}
-.step{text-align:center}
-.step-num{width:64px;height:64px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:800;margin:0 auto 20px;box-shadow:0 8px 24px rgba(15,118,110,0.35)}
-.step h3{font-size:1.2rem;margin-bottom:10px}
-.step p{font-size:0.95rem;color:var(--text-secondary)}
-.video-section{background:var(--bg-dark);color:#fff}
-.video-section .section-head h2{color:#fff}
-.video-section .section-head p{color:#94A3B8}
-.video-wrap{max-width:820px;margin:0 auto;aspect-ratio:16/9;background:#1E293B;border-radius:var(--radius-lg);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;border:2px solid #334155}
-.video-placeholder{text-align:center;padding:40px}
-.video-placeholder .icon{font-size:4rem;margin-bottom:16px;opacity:0.5}
-.video-placeholder h3{color:#fff;font-size:1.3rem;margin-bottom:8px}
-.video-placeholder p{color:#94A3B8;font-size:0.9rem}
-.testimonials{background:#fff}
-.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px;margin:0 auto}
-@media(max-width:768px){.testimonials-grid{grid-template-columns:1fr}}
-.testimonial{background:var(--bg-soft);padding:32px 28px;border-radius:var(--radius-lg);border:1px solid var(--border);position:relative}
-.testimonial-quote{font-size:1rem;color:var(--text);line-height:1.8;margin-bottom:20px;font-weight:600}
-.testimonial-author{display:flex;align-items:center;gap:12px}
-.testimonial-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem}
-.testimonial-info h4{font-size:0.95rem;margin-bottom:2px}
-.testimonial-info p{font-size:0.8rem;color:var(--text-muted);margin:0}
-.testimonial-stars{color:var(--accent);margin-bottom:12px;font-size:1rem;letter-spacing:2px}
-.pricing{background:var(--bg-soft)}
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
-@media(max-width:900px){.pricing-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto}}
-.plan{background:#fff;border:2px solid var(--border);border-radius:var(--radius-lg);padding:36px 28px;display:flex;flex-direction:column;position:relative;transition:all 0.3s}
-.plan:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
-.plan.featured{border-color:var(--primary);box-shadow:var(--shadow-lg);transform:scale(1.03)}
-.plan.featured:hover{transform:scale(1.03) translateY(-4px)}
-.plan-badge{position:absolute;top:-14px;right:24px;background:linear-gradient(135deg,var(--accent),#D97706);color:#fff;padding:6px 16px;border-radius:100px;font-size:0.75rem;font-weight:800;box-shadow:0 4px 12px rgba(245,158,11,0.4)}
-.plan h3{font-size:1.35rem;margin-bottom:6px}
-.plan-desc{font-size:0.9rem;color:var(--text-muted);margin-bottom:24px}
-.plan-price{font-family:'Tajawal',sans-serif;font-size:3rem;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px}
-.plan-price small{font-size:1rem;font-weight:600;color:var(--text-muted)}
-.plan-period{font-size:0.85rem;color:var(--text-muted);margin-bottom:28px}
-.plan-features{list-style:none;margin-bottom:28px;flex:1}
-.plan-features li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;font-size:0.92rem;color:var(--text-secondary);border-bottom:1px solid var(--bg-soft)}
-.plan-features li:last-child{border-bottom:none}
-.plan-features li::before{content:'✓';color:var(--secondary);font-weight:800;font-size:1rem;flex-shrink:0}
-.plan .btn{width:100%}
-.plan.featured .btn-outline{background:var(--primary);color:#fff;border-color:var(--primary)}
-.payment-note{text-align:center;margin-top:32px;font-size:0.9rem;color:var(--text-muted)}
-.payment-note strong{color:var(--primary)}
-.faq-list{max-width:780px;margin:0 auto}
-.faq-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;transition:all 0.2s}
-.faq-item[open]{border-color:var(--primary);box-shadow:var(--shadow-sm)}
-.faq-item summary{padding:20px 24px;cursor:pointer;font-weight:700;font-size:1rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:'+';font-size:1.5rem;color:var(--primary);font-weight:400;transition:transform 0.2s;flex-shrink:0}
-.faq-item[open] summary::after{transform:rotate(45deg)}
-.faq-content{padding:0 24px 20px;color:var(--text-secondary);font-size:0.95rem;line-height:1.8}
-.final-cta{background:linear-gradient(135deg,var(--primary-dark),var(--primary) 60%,var(--primary-light));color:#fff;text-align:center;position:relative;overflow:hidden}
-.final-cta::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 50%,rgba(255,255,255,0.1) 0%,transparent 50%)}
-.final-cta .container{position:relative;z-index:1}
-.final-cta h2{color:#fff;font-size:clamp(1.8rem,4.5vw,2.8rem);margin-bottom:16px}
-.final-cta p{color:rgba(255,255,255,0.9);font-size:1.1rem;max-width:560px;margin:0 auto 32px}
-.final-cta .btn{background:#fff;color:var(--primary);box-shadow:0 12px 32px rgba(0,0,0,0.2)}
-.final-cta .btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,0.25)}
-.final-cta .hero-trust{justify-content:center;margin-top:24px;color:rgba(255,255,255,0.85)}
-.final-cta .hero-trust i{color:#fff}
-footer{background:var(--bg-dark);color:#94A3B8;padding:60px 0 32px;font-size:0.9rem}
-.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:48px;margin-bottom:48px}
-@media(max-width:768px){.footer-grid{grid-template-columns:1fr;gap:32px}}
-footer h4{color:#fff;font-size:1rem;margin-bottom:16px;font-family:'Cairo',sans-serif}
-footer .logo{color:#fff;margin-bottom:16px}
-footer ul{list-style:none}
-footer ul li{margin-bottom:10px}
-footer ul a{color:#94A3B8;transition:color 0.2s}
-footer ul a:hover{color:#fff}
-.footer-bottom{border-top:1px solid #1E293B;padding-top:24px;text-align:center;font-size:0.85rem;color:#64748B}
-.payment-methods{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.payment-pill{background:#1E293B;padding:8px 14px;border-radius:8px;font-size:0.8rem;font-weight:700;color:#CBD5E1}
+:root{
+  --primary:#0F766E; --primary-soft:#F0FDFA; --ink:#0F172A; --muted:#5B6B7C;
+  --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --accent:#F59E0B;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.85;
+  font-size:16px;
+}
+.wrap{max-width:480px;margin:0 auto;padding:0 18px 40px}
+a{color:inherit}
+/* ===== header ===== */
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.25rem;color:var(--primary)}
+.brand .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--primary),#14B8A6);color:#fff;display:grid;place-items:center;font-size:.95rem}
+.login-link{font-size:.82rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:#fff}
+/* ===== hero ===== */
+h1{font-size:1.72rem;line-height:1.5;font-weight:800;letter-spacing:-.2px;margin:6px 0 12px}
+.hero p.lead{color:var(--muted);font-size:1rem;margin-bottom:22px}
+.cta{
+  display:block;text-align:center;background:linear-gradient(135deg,var(--primary),#14B8A6);
+  color:#fff;text-decoration:none;font-weight:800;font-size:1.06rem;
+  padding:17px 20px;border-radius:14px;box-shadow:0 10px 24px -10px rgba(15,118,110,.65);
+}
+.cta:active{transform:translateY(1px)}
+.micro{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
+.price{text-align:center;font-size:.9rem;color:var(--ink);margin-top:4px}
+.price b{color:var(--primary)}
+/* ===== shots ===== */
+.shots{margin-top:34px;display:flex;flex-direction:column;gap:26px}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 6px;box-shadow:0 12px 30px -22px rgba(15,23,42,.5)}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+figcaption{padding:12px 4px 10px}
+figcaption .t{font-weight:800;font-size:1rem;display:block;margin-bottom:2px}
+figcaption .s{color:var(--muted);font-size:.85rem}
+/* ===== pay ===== */
+.pay{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.pay h2{font-size:1.05rem;margin-bottom:10px}
+.pay ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.pay li{font-size:.88rem;color:#334155;padding-right:22px;position:relative}
+.pay li::before{content:"";position:absolute;right:6px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.num{direction:ltr;unicode-bidi:embed;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+/* ===== faq ===== */
+.faq{margin-top:26px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:9px}
+.faq summary{font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:left;color:var(--primary);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--muted);font-size:.86rem;margin-top:8px}
+/* ===== end ===== */
+.end{margin-top:34px;text-align:center}
+.end .note{color:var(--muted);font-size:.82rem;margin-top:10px}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;text-align:center;color:var(--muted);font-size:.78rem;line-height:2}
+footer .credit{color:#334155;font-weight:700}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
-<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></symbol>
-<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
-<symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M2.5 2.5l19 19"/></symbol>
-<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
-<symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/></symbol>
-<symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.8 2.4c-.8.4-1.2 1-1.2 1.9v.3"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/></symbol>
-<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></symbol>
-<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3z"/><path d="M3 12.5 12 17l9-4.5"/><path d="M3 17 12 21.5 21 17"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.2a2.8 2.8 0 0 1 2.8-2.8H20"/><path d="M6.8 2.5H20v19H6.8A2.8 2.8 0 0 1 4 18.7V5.3a2.8 2.8 0 0 1 2.8-2.8z"/></symbol>
-<symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
-<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 18.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h5l2.2 3h7.8a2 2 0 0 1 2 2v10z"/></symbol>
-<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20.5v-1.9a3.6 3.6 0 0 0-3.6-3.6H6.6A3.6 3.6 0 0 0 3 18.6v1.9"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20.5v-1.9a3.6 3.6 0 0 0-2.7-3.5"/><path d="M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/></symbol>
-<symbol id="i-gamepad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10.5" rx="5"/><path d="M7 10.2v3.6M5.2 12h3.6"/><circle cx="15.8" cy="11" r="0.9" fill="currentColor" stroke="none"/><circle cx="18.3" cy="13.4" r="0.9" fill="currentColor" stroke="none"/></symbol>
-<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
-<symbol id="i-bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 15.2a2.6 2.6 0 0 1-2.6 2.6H8.3L3.5 21.5V6.3A2.6 2.6 0 0 1 6.1 3.7h11.8a2.6 2.6 0 0 1 2.6 2.6v8.9z"/><path d="M7.5 9h9M7.5 12.5h6"/></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6 3.9 12.5a5.2 5.2 0 0 1 7.4-7.4l.7.7.7-.7a5.2 5.2 0 0 1 7.4 7.4L12 20.6z" fill="currentColor"/></symbol>
-<symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c3-4.4 7.8-6.4 12.2-4.5 1.5.7 2.8 1.7 3.8 3l3-2.4v7.8l-3-2.4a9.8 9.8 0 0 1-3.8 3C10.3 18.4 5.5 16.4 2.5 12z"/><circle cx="7.6" cy="11" r="0.9" fill="currentColor" stroke="none"/></symbol>
-</svg>
+<div class="wrap">
 
-<nav class="nav" id="nav">
-  <div class="container nav-inner">
-    <a href="#" class="logo"><span class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span> رفيق</a>
-    <div class="nav-links">
-      <a href="#features">المميزات</a>
-      <a href="#how">إزاي بيشتغل</a>
-      <a href="#pricing">الأسعار</a>
-      <a href="#faq">أسئلة</a>
-      <a href="./index.html" class="btn btn-primary nav-cta">جرّب مجاناً</a>
-    </div>
-  </div>
-</nav>
+  <header>
+    <div class="brand"><span class="dot">ر</span> رفيق</div>
+    <a class="login-link" href="https://rafeq7770.github.io/rafeeq/">الدخول</a>
+  </header>
 
-<header class="hero">
-  <div class="container hero-grid">
-    <div>
-      <div class="badge"><span class="badge-dot"></span> النسخة التجريبية متاحة — 14 يوم مجاناً</div>
-      <h1>خلّص جلسة.. وامسك <span>تقرير قابل للمراجعة</span> بعدها مباشرة</h1>
-      <p>رفيق — النظام السريري المتكامل لأخصائيي التخاطب. 28 صوت، 351 كلمة أساسية + 83 يومية، 24 مجموعة Minimal Pair (69 زوجاً)، ومراحل تدريب مستوحاة من نهج Van Riper. كله في تطبيق واحد.</p>
-      <div class="hero-ctas">
-        <a href="./index.html" class="btn btn-primary btn-lg">جرّب رفيق مجاناً ←</a>
-        <a href="#how" class="btn btn-outline btn-lg">شوف إزاي بيشتغل</a>
-      </div>
-      <div class="hero-trust">
-        <span><i>✓</i> 14 يوم مجاناً</span>
-        <span><i>✓</i> بدون بطاقة بنكية</span>
-        <span><i>✓</i> يشتغل أوفلاين</span>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="phone">
-        <div class="phone-header"><span>رفيق</span><span class="progress">1 / 20</span></div>
-        <div class="phone-body">
-          <div class="phone-emoji"><svg class="ico" aria-hidden="true"><use href="#i-fish"/></svg></div>
-          <div class="phone-word">سمكة</div>
-          <div class="phone-btn"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg> استمع</div>
-          <div class="phone-prompts">
-            <div class="phone-prompt green"><i>✓</i>مستقل</div>
-            <div class="phone-prompt blue"><i><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></i>بصري</div>
-            <div class="phone-prompt orange"><i><svg class="ico" aria-hidden="true"><use href="#i-bubble"/></svg></i>لفظي</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</header>
+  <section class="hero">
+    <h1>جلسة كاملة… وتقرير جاهز قبل ما الطفل يمشي</h1>
+    <p class="lead">رفيق بيسجّل كل محاولة في الجلسة بضغطة واحدة، وبيطلّع تقرير SOAP بالعربي في آخرها. اتعمل لأخصائي التخاطب اللي بيشتغل لوحده.</p>
+    <a class="cta" href="https://rafeq7770.github.io/rafeeq/?signup=1">ابدأ 14 يوم مجاناً</a>
+    <p class="micro">من غير بطاقة. من غير مكالمة. بتعمل حساب وبتدخل على طول.</p>
+    <p class="price">بعد كده <b><span data-price>250</span> جنيه</b> في الشهر — وبتسيب وقت ما تحب.</p>
+  </section>
 
-<div class="trust-bar">
-  <div class="container trust-grid">
-    <div class="trust-item"><div class="trust-icon"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></div><div class="trust-label">مبني بأيدٍ سريرية</div></div>
-    <div class="trust-item"><div class="trust-icon"><svg class="ico" aria-hidden="true"><use href="#i-offline"/></svg></div><div class="trust-label">يشتغل من غير نت</div></div>
-    <div class="trust-item"><div class="trust-icon"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></div><div class="trust-label">بصوتك إنت</div></div>
-  </div>
+  <section class="shots">
+    <figure>
+      <img src="landing-session.png" width="446" height="746" alt="شاشة الجلسة في رفيق: حرف س، مؤقت، ومستويات المساعدة مع نتيجة كل محاولة" loading="lazy">
+      <figcaption>
+        <span class="t">في الجلسة</span>
+        <span class="s">كل محاولة بضغطة: صح مستقل، ولا بمساعدة (بصري، لفظي، لمسي)، ولا خطأ بنوعه.</span>
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="landing-report.png" width="446" height="746" alt="تقرير جلسة تخاطب SOAP جاهز للمراجعة والتوقيع" loading="lazy">
+      <figcaption>
+        <span class="t">وفي الآخر</span>
+        <span class="s">تقرير SOAP بأرقام الجلسة نفسها، جاهز لمراجعتك وتوقيعك قبل ما تديه لأهل الطفل.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="pay">
+    <h2>إزاي بتدفع</h2>
+    <ul>
+      <li>14 يوم مجاناً من أول ما تعمل حساب. مفيش كارت، ومفيش أي مبلغ.</li>
+      <li>لو كمّلت: <b><span data-price>250</span> جنيه</b> في الشهر، بتحوّلها على فودافون كاش أو InstaPay على <span class="num">01213913507</span>، وبترفع صورة التحويل من جوه التطبيق.</li>
+      <li>الاشتراك بيتفعّل بعد ما الإيصال يتراجع. مفيش خصم تلقائي من كارت، ومفيش تجديد من غير ما إنت تحوّل بنفسك.</li>
+      <li>ولو مش كمّلت، مفيش حاجة بتتخصم، وبياناتك بتفضل موجودة لو رجعت.</li>
+    </ul>
+  </section>
+
+  <section class="faq">
+    <details>
+      <summary>بيشتغل على الموبايل؟</summary>
+      <p>أيوه، من المتصفح. وتقدر تثبّته على الشاشة زي أي تطبيق، ويفتح من غير نت.</p>
+    </details>
+    <details>
+      <summary>بياناتي فين؟</summary>
+      <p>على حسابك على السيرفر، مش على الموبايل بس. تفتحها من أي جهاز بنفس الإيميل والباسورد.</p>
+    </details>
+    <details>
+      <summary>أنا لوحدي، مش مركز.</summary>
+      <p>ده اللي اتعمل عشانه. حساب واحد، أخصائي واحد، من غير دعوات ولا انتظار لحد.</p>
+    </details>
+  </section>
+
+  <section class="end">
+    <a class="cta" href="https://rafeq7770.github.io/rafeeq/?signup=1">ابدأ 14 يوم مجاناً</a>
+    <p class="note">بتعمل الحساب في دقيقة، وأول جلسة تجريبية جاهزة بعدها على طول.</p>
+  </section>
+
+  <footer>
+    <div class="credit">رفيق · عمر خالد — <span class="num">01213913507</span></div>
+    <div><a href="terms.html">شروط الاستخدام</a> · <a href="privacy.html">سياسة الخصوصية</a></div>
+  </footer>
+
 </div>
-
-<div class="stats-bar">
-  <div class="container stats-grid">
-    <div class="stat-item"><span class="num">28</span><span class="lbl">صوت عربي</span></div>
-    <div class="stat-item"><span class="num">351</span><span class="lbl">كلمة أساسية + 83 يومية</span></div>
-    <div class="stat-item"><span class="num">24</span><span class="lbl">مجموعة تمييز سمعي</span></div>
-    <div class="stat-item"><span class="num">20</span><span class="lbl">مجموعة دلالية</span></div>
-  </div>
-</div>
-
-<section class="problem" id="problem">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">المشكلة</span>
-      <h2>الوجع اللي كل أخصائي عارفه</h2>
-      <p>مش محتاجين نوصفلك هو إيه. إنت عايشه كل يوم.</p>
-    </div>
-    <div class="problem-grid">
-      <div class="problem-card">
-        <span class="problem-icon"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span>
-        <h3>30 دقيقة جلسة.. وساعة كتابة</h3>
-        <p>التقرير بياخد وقت أكتر من الجلسة نفسها. وبعد ما تخلص 6 جلسات في اليوم، آخر حاجة عايزها تقعد تكتب.</p>
-      </div>
-      <div class="problem-card">
-        <span class="problem-icon"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
-        <h3>ورق وملفات تتوه</h3>
-        <p>ملاحظات على ورق، أوراق ضايعة، بيانات مش منظمة. لما تحتاج ترجع لملف طفل، بتدور نص ساعة.</p>
-      </div>
-      <div class="problem-card">
-        <span class="problem-icon"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg></span>
-        <h3>الأهل مش عارفين حاجة</h3>
-        <p>الأم بتسألك "الطفل بيتحسن؟" وإنت بتحاول تفتكر آخر 3 جلسات. الحقيقة إن مفيش طريقة سهلة توصّلها الصورة.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="compare">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">الفرق</span>
-      <h2>مع رفيق vs. من غير رفيق</h2>
-      <p>نفس الجلسة.. تجربة مختلفة تماماً</p>
-    </div>
-    <div class="compare-grid">
-      <div class="compare-col before">
-        <h3>من غير رفيق</h3>
-        <ul class="compare-list">
-          <li>ورقة وقلم أثناء الجلسة</li>
-          <li>تفتكر الأرقام بعدين وتحسبها</li>
-          <li>تكتب التقرير يدوي (30-45 دقيقة)</li>
-          <li>مفيش صورة واضحة لتقدم الطفل</li>
-          <li>الأم مش عارفة حاجة</li>
-          <li>ملفات ورقية تتوه</li>
-          <li>مفيش متابعة بين الجلسات</li>
-        </ul>
-      </div>
-      <div class="compare-col after">
-        <h3>مع رفيق</h3>
-        <ul class="compare-list">
-          <li>موبايل واحد، مفيش ورق</li>
-          <li>العدّاد شغال لوحده</li>
-          <li>تقرير SOAP جاهز للمراجعة بعد الجلسة</li>
-          <li>مصفوفة إتقان لكل صوت ومستوى</li>
-          <li>بوابة أهل بلينك واحد</li>
-          <li>تاريخ كامل لكل طفل</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="features">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">الحل</span>
-      <h2>إيه اللي في رفيق؟</h2>
-      <p>ميزات سريرية — مش تطبيق "حلو"، أداة شغل حقيقية</p>
-    </div>
-    <div class="features-grid">
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></div><h3>بصوتك إنت</h3><p>سجّل الكلمات بصوتك مرة واحدة. التطبيق بيشغّلها للطفل في الجلسة — الكلمات المسجّلة بتشتغل بصوتك إنت، مش بصوت آلي.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></div><h3>تقرير SOAP بعد الجلسة مباشرة</h3><p>بعد ما تخلص الجلسة، التطبيق بيعمل تقرير كامل جاهز. تصدّره PDF، أو تبعته واتساب للأهل.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></div><h3>مراحل تدريب منظّمة</h3><p>7 مستويات، 4 درجات مساعدة (بصري/لفظي/لمسي/كامل)، ومصفوفة إتقان قابلة للمراجعة — مستوحاة من نهج Van Riper، دون ادعاء معيارية أو اعتماد.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></div><h3>351 كلمة أساسية + 83 يومية</h3><p>الكلمات الأساسية موزّعة على 28 صوتاً في أول ووسط وآخر الكلمة، ومعاها 83 كلمة من حياة الطفل. مفيش "مفيش كلمات" للأخصائي.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg></div><h3>24 مجموعة تمييز سمعي</h3><p>69 زوجاً صوتياً لتدريب التمييز (س-ش، ر-ل، ك-ق، ب-م...). كلمات حقيقية وشائعة.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg></div><h3>20 مجموعة دلالية</h3><p>فواكه، حيوانات، هدوم، ألوان، مهن، مشروبات، حلويات... 160 عنصر للجلسات اللغوية.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></div><h3>بوابة الأهل</h3><p>الأم تفتح لينك على موبايلها وتشوف تقدم الطفل، آخر الجلسات، والواجب المنزلي. من غير ما تسألك.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-offline"/></svg></div><h3>يشتغل أوفلاين</h3><p>النت قطع في نص الجلسة؟ مفيش مشكلة. الجلسة بتتحفظ محلياً، وترتفع تلقائي لما النت يرجع.</p></div>
-      <div class="feature"><div class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-gamepad"/></svg></div><h3>وضع العيادة</h3><p>شاشة كبيرة، أزرار عملاقة، وأوامر صوتية. تخلي الجلسة مع الطفل طبيعية مش تقنية.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="how" id="how">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">إزاي بيشتغل</span>
-      <h2>3 خطوات.. وتبدأ</h2>
-      <p>مش محتاج تدريب، ولا فيديوهات تعليمية، ولا دعم فني</p>
-    </div>
-    <div class="steps">
-      <div class="step"><div class="step-num">1</div><h3>أضف الطفل</h3><p>الاسم، العمر، التشخيص، والهدف. دقيقة واحدة وتكون جاهز.</p></div>
-      <div class="step"><div class="step-num">2</div><h3>سجّل صوتك</h3><p>5-10 كلمات بس. التطبيق بيشغّلهم للطفل في الجلسة.</p></div>
-      <div class="step"><div class="step-num">3</div><h3>ابدأ الجلسة</h3><p>اختار الصوت والمستوى، والتطبيق بيتولى الباقي. تقرير جاهز في الآخر.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- قسم الفيديو اتشال: مفيش فيديو معتمد ومتحقق منه للنشر. يرجع لما يكون فيه فيديو جاهز وموافق عليه. -->
-
-<!-- قسم الآراء اتشال: مفيش آراء موثّقة بموافقة أصحابها للنشر بعد. يرجع لما تتجمع 3 آراء حقيقية بموافقة. -->
-
-<section class="pricing" id="pricing">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">الأسعار</span>
-      <h2>اختار الباقة اللي تناسبك</h2>
-      <p>14 يوم تجربة مجانية على كل الباقات — من غير بطاقة بنكية</p>
-    </div>
-    <div class="pricing-grid">
-      <div class="plan">
-        <h3>Starter</h3>
-        <p class="plan-desc">للأخصائي الفرد اللي بدأ</p>
-        <div class="plan-price">79<small> ج</small></div>
-        <div class="plan-period">في الشهر</div>
-        <ul class="plan-features">
-          <li>طفل واحد</li>
-          <li>جلسات غير محدودة</li>
-          <li>تقرير SOAP + PDF</li>
-          <li>تسجيل صوتك (10 كلمات)</li>
-          <li>المنهجية الكاملة</li>
-          <li>351 كلمة أساسية + 83 يومية + 24 مجموعة تمييز (69 زوجاً)</li>
-        </ul>
-        <a href="./index.html" class="btn btn-outline">ابدأ التجربة</a>
-      </div>
-      <div class="plan featured">
-        <div class="plan-badge">الأكثر شعبية</div>
-        <h3>Pro</h3>
-        <p class="plan-desc">للأخصائي اللي عايز كل حاجة</p>
-        <div class="plan-price">199<small> ج</small></div>
-        <div class="plan-period">في الشهر</div>
-        <ul class="plan-features">
-          <li>أطفال غير محدودين</li>
-          <li>كل مميزات Starter</li>
-          <li>تسجيل صوت غير محدود</li>
-          <li>بوابة الأهل</li>
-          <li>كل الأدوات</li>
-          <li>وضع العيادة + التركيز</li>
-          <li>أوامر صوتية + تحكم كيبورد</li>
-          <li>دعم أولوية</li>
-        </ul>
-        <a href="./index.html" class="btn btn-primary">ابدأ التجربة</a>
-      </div>
-      <div class="plan">
-        <h3>Clinic</h3>
-        <p class="plan-desc">للعيادة اللي عندها فريق</p>
-        <div class="plan-price">499<small> ج</small></div>
-        <div class="plan-period">في الشهر</div>
-        <ul class="plan-features">
-          <li>كل مميزات Pro</li>
-          <li>حتى 5 أخصائيين</li>
-          <li>لوحة عيادة موحدة</li>
-          <li>تقارير مجمّعة</li>
-          <li>دعم مخصص</li>
-        </ul>
-        <a href="./index.html" class="btn btn-outline">تواصل معنا</a>
-      </div>
-    </div>
-    <div class="payment-note">الدفع عبر <strong>فودافون كاش</strong> أو <strong>InstaPay</strong> — <strong>01080658767</strong></div>
-  </div>
-</section>
-
-<section id="faq" style="background:var(--bg-soft)">
-  <div class="container">
-    <div class="section-head">
-      <span class="section-eyebrow">أسئلة شائعة</span>
-      <h2>اللي ممكن تكون بتفكر فيه</h2>
-    </div>
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary>بيانات أطفالي آمنة؟</summary>
-        <div class="faq-content">البيانات بتتخزن على Supabase (بنية تحتية مستضافة)، والدخول بحساب وكلمة مرور. بوابة الأهل بتفتح برابط خاص لكل طفل + PIN. ولو نزّلت نسخة احتياطية، التطبيق بيقدر يشفّرها بكلمة مرور إنت اللي بتحددها.</div>
-      </details>
-      <details class="faq-item">
-        <summary>يشتغل من غير إنترنت؟</summary>
-        <div class="faq-content">أيوه. التطبيق PWA — يعني بيفتح من المتصفح وبيتثبّت على شاشتك زي أي تطبيق عادي. الجلسة بتشتغل كاملة أوفلاين، والبيانات بتتحفظ محلياً على جهازك، وترتفع تلقائياً لما النت يرجع.</div>
-      </details>
-      <details class="faq-item">
-        <summary>بيشتغل على الآيفون؟</summary>
-        <div class="faq-content">أيوه، لكن مع تحفظات. Safari بيدعم معظم المميزات، لكن الـ Voice Recognition (تحويل الكلام لنص) مش مدعوم على Safari. للحصول على التجربة الكاملة، استخدم Chrome أو Edge على الأندرويد أو الكمبيوتر.</div>
-      </details>
-      <details class="faq-item">
-        <summary>بنك الكلمات كافي؟ إيه اللي جواه بالظبط؟</summary>
-        <div class="faq-content"><strong>351 كلمة أساسية</strong> موزّعة على 28 صوتاً في أول/وسط/آخر الكلمة + <strong>83 كلمة يومية</strong> من حياة الطفل (تليفون، شوكولاتة، كرة...) — المجموع 434 مدخلة، منها 340 كلمة مختلفة + <strong>160 عنصر دلالي</strong> في 20 مجموعة (فواكه، حيوانات، ألوان...) + <strong>24 مجموعة تمييز سمعي تضم 69 زوجاً</strong> (س-ش، ر-ل، ك-ق...). كل الكلمات حقيقية ومستخدمة في الحياة اليومية.</div>
-      </details>
-      <details class="faq-item">
-        <summary>إيه الفرق بين الباقات؟</summary>
-        <div class="faq-content"><strong>Starter (79 ج):</strong> للأخصائي الفرد اللي بدأ — طفل واحد، جلسات غير محدودة، التقارير كاملة.<br><br><strong>Pro (199 ج):</strong> للأخصائي اللي عايز كل حاجة — أطفال غير محدودين، تسجيل صوت غير محدود، بوابة الأهل، وكل الأدوات + وضع العيادة + الأوامر الصوتية.<br><br><strong>Clinic (499 ج):</strong> للعيادة اللي عندها فريق — كل مميزات Pro + حتى 5 أخصائيين + لوحة عيادة موحدة + تقارير مجمّعة.</div>
-      </details>
-      <details class="faq-item">
-        <summary>أقدر أجربه قبل ما أدفع؟</summary>
-        <div class="faq-content">طبعاً. 14 يوم تجربة مجانية على كل الباقات — من غير بطاقة بنكية. هتجرب كل حاجة تقريباً ما عدا بعض القيود البسيطة (طفل واحد، تسجيل صوت محدود، بوابة الأهل مقفولة). لو عجبك، بتدفع بـ فودافون كاش أو InstaPay والاشتراك بيتفعّل خلال ساعات.</div>
-      </details>
-      <details class="faq-item">
-        <summary>أقدر ألغي في أي وقت؟</summary>
-        <div class="faq-content">أيوه. مفيش عقود، مفيش التزامات. الاشتراك شهري، ولو مش عايز تكمل، مبتدفعش الشهر اللي بعده. بياناتك بتفضل محفوظة وترجع تلاقيها لو رجعت.</div>
-      </details>
-      <details class="faq-item">
-        <summary>إيه اللي مختلف عن التطبيقات التانية؟</summary>
-        <div class="faq-content">3 حاجات أساسية:<br><br>1. <strong>بصوت الأخصائي مش صوت آلي</strong> — الكلمات المسجّلة بيسمعها الطفل بصوت أخصائيه نفسه. ده بيبني علاقة وألفة.<br><br>2. <strong>بيشتغل أوفلاين بالكامل</strong> — النت مش شرط. كل جلسة بتشتغل، والبيانات بتترفع لما يرجع.<br><br>3. <strong>مراحل تدريب منظّمة</strong> — 7 مستويات، 4 درجات مساعدة، مصفوفة إتقان. مستوحاة من نهج Van Riper وليست بديلاً عن تقييمك السريري.</div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="final-cta">
-  <div class="container">
-    <h2>جرّب رفيق النهاردة — 14 يوم مجاناً</h2>
-    <p>اشترك دلوقتي، وابدأ أول جلسة في أقل من 5 دقايق.</p>
-    <a href="./index.html" class="btn btn-lg">ابدأ التجربة المجانية ←</a>
-    <div class="hero-trust">
-      <span><i>✓</i> بدون بطاقة بنكية</span>
-      <span><i>✓</i> إلغاء في أي وقت</span>
-      <span><i>✓</i> بياناتك محفوظة</span>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <a href="#" class="logo"><span class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span> رفيق</a>
-        <p style="line-height:1.7;color:#94A3B8">النظام السريري المتكامل لأخصائيي التخاطب في مصر والعالم العربي. جلسة كاملة وتقرير جاهز بعد كل جلسة.</p>
-        <div class="payment-methods">
-          <span class="payment-pill">فودافون كاش</span>
-          <span class="payment-pill">InstaPay</span>
-        </div>
-      </div>
-      <div>
-        <h4>التطبيق</h4>
-        <ul>
-          <li><a href="#features">المميزات</a></li>
-          <li><a href="#how">إزاي بيشتغل</a></li>
-          <li><a href="#pricing">الأسعار</a></li>
-          <li><a href="#faq">أسئلة شائعة</a></li>
-          <li><a href="./index.html">ابدأ مجاناً</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>تواصل</h4>
-        <ul>
-          <li><a href="mailto:omaralfarok115@gmail.com">omaralfarok115@gmail.com</a></li>
-          <li><a href="https://wa.me/201080658767" target="_blank" rel="noopener">واتساب</a></li>
-          <li><a href="#pricing">الأسعار</a></li>
-          <li><a href="./index.html">تجربة مجانية</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">© 2026 رفيق — صُنع بـ <svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg> في مصر</div>
-  </div>
-</footer>
-
-<script src="referrals.js"></script>
-<script src="landing.js"></script>
+<script>
+  /* الرقم الوحيد اللي بيتغيّر: سعر الاشتراك الشهري بالجنيه */
+  const PRICE_EGP = 250;
+  document.querySelectorAll('[data-price]').forEach(function(el){ el.textContent = PRICE_EGP; });
+</script>
 </body>
 </html>

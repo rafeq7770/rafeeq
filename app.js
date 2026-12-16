@@ -2385,6 +2385,8 @@ function startBoot(){
             window.RAFEEQ_PASSWORD_RESET.handleRecovery();return;
         }
         if(q.indexOf('demo=1')!==-1){enterDemoMode();return}
+        // زر صفحة التعريف: يفتح تبويب «حساب جديد» جاهز
+        if(q.indexOf('signup=1')!==-1){bootApp();setTimeout(function(){try{switchAuthMode('signup')}catch(e){}},900);return}
         bootApp();
     }catch(e){showBootError(e)}
 }
