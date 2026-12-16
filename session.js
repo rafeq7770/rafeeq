@@ -470,9 +470,9 @@ function _arMinutes(sec){
 }
 
 function _promptWords(dist){
-    var labels={independent:'من غير مساعدة',visual:'بصري',verbal:'لفظي',tactile:'لمسي',full:'كامل',wrong:'خطأ'};
+    var labels={visual:'بصري',verbal:'لفظي',tactile:'لمسي',full:'كامل'};
     var out=[];
-    ['independent','visual','verbal','tactile','full','wrong'].forEach(function(k){
+    HELP_LEVELS.forEach(function(k){
         if(dist && dist[k]) out.push(labels[k]+' '+_arNum(dist[k]));
     });
     return out;
@@ -486,14 +486,13 @@ function objectiveDraftAr(o){
     var parts = [];
     parts.push('استهدفت الجلسة ' + target + (o.kidName ? ' مع ' + o.kidName : '') + '.');
     if(total>0){
-        var s1 = 'اتسجلت ' + attemptsAr(total) + ': ' + _arNum(indep) + ' من غير مساعدة';
-        if(prompted>0) s1 += '، و' + _arNum(prompted) + ' منها احتاجت تلميحاً';
-        parts.push(s1 + '.');
+        var _sp = o.split || splitFromDist(o.dist, total, indep);
+        parts.push('اتسجلت ' + attemptsAr(total) + ': ' + splitSentenceAr(_sp) + '.');
     } else {
         parts.push('مفيش محاولات مسجّلة في الجلسة دي.');
     }
     var pw = _promptWords(o.dist);
-    if(pw.length > 1) parts.push('توزيع التلميحات: ' + pw.join('، ') + '.');
+    if(pw.length) parts.push('مستوى المساعدة في الصح بمساعدة: ' + pw.join('، ') + '.');
     var errs = '';
     if (o.errorBreakdown && typeof o.errorBreakdown === 'object') {
         var _el = [];
@@ -516,8 +515,7 @@ function parentSentenceAr(o){
     var target = o.targetLabel || o.target || '';
     var total = Number(o.total)||0, indep = Number(o.indep)||0, prompted = Number(o.prompted)||0;
     if(!total) return 'لسه مفيش جلسة مسجّلة لطفلك.';
-    var s = 'آخر جلسة كانت على ' + target + ': ' + attemptsAr(total) + '، ' + _arNum(indep) + ' منها صح لوحده';
-    if(prompted>0) s += ' و' + _arNum(prompted) + ' احتاجت مساعدة';
+    var s = 'آخر جلسة كانت على ' + target + ': ' + attemptsAr(total) + '، ' + splitSentenceAr(o.split || {total:total,ind:indep,assisted:null,error:null,notInd:prompted,help:{}}, 'parent');
     s += (Number(o.durationSec) > 0) ? ('، وخدت ' + _arMinutes(o.durationSec) + '.') : '، والمدة مش مسجّلة.';
     return s;
 }
@@ -527,8 +525,8 @@ async function finishSession(){
     try{clearSessionDraft()}catch(e){}
     const total=currentSession.total,indep=currentSession.independent,prompted=currentSession.prompted;
     const ip=total>0?Math.round(indep/total*100):0; // نسبة الاستقلال فقط
-    const ws=currentSession.trials_log.reduce((sum,x)=>sum+(PROMPT_LEVELS[x.prompt]?.score||0),0);
-    const wp=total>0?Math.round(ws/total):0; // نسبة النجاح المرجّحة (المعيار المستخدم في الإتقان)
+    const sp=splitFromTrials(currentSession.trials_log,total,indep);
+    const wp=ip; // مفيش نسبة موزونة: الرقم الوحيد هو نسبة الصح المستقل
     const duration=Math.max(0,Math.round((Date.now()-(currentSession.startedAt||Date.now()))/1000));
     const kid=kids.find(k=>k.id==currentSession.kidId);const kn=kid?kid.name:'الطفل';
 
@@ -572,7 +570,7 @@ async function finishSession(){
         therapist_id:currentUser.id,child_id:currentSession.kidId,child_name:kn,
         target_sound:safeSound,target_position:safeLevel,position:safeLevel,
         total_attempts:total,correct_count:indep,independent_count:indep,prompted_count:prompted,
-        independent_pct:ip,weighted_score:wp,accuracy_percentage:wp,protocol:currentSession.protocol,
+        independent_pct:ip,weighted_score:ip,accuracy_percentage:ip,assisted_count:sp.assisted,error_count:sp.error,protocol:currentSession.protocol,
         error_breakdown:errBreakdown,trials:trials,
         actual_duration_sec:duration,source:'session',is_estimate:finalIsEstimate,
         created_at:new Date().toISOString(),completed_at:new Date().toISOString(),notes:notes,
@@ -584,9 +582,9 @@ async function finishSession(){
         try{
             const row=await submitSessionRecord(sessionData);
             if(row) sessionData.id=row.id;
-            sessionData.weighted_score=Number.isFinite(Number(row?.weighted_score))?Number(row.weighted_score):wp;
-            sessionData.accuracy_percentage=sessionData.weighted_score;
             sessionData.independent_pct=Number.isFinite(Number(row?.independent_pct))?Number(row.independent_pct):ip;
+            sessionData.weighted_score=sessionData.independent_pct;
+            sessionData.accuracy_percentage=sessionData.independent_pct;
             sessionData.mastery_met=!!row?.mastery_met;
             await loadSessions();await loadKids();saved=true;
             if(typeof lastReportSessionId!=='undefined') lastReportSessionId=sessionData.id||null;
@@ -610,7 +608,7 @@ async function finishSession(){
     
     // صياغة التلميحات
     let promptsArr = [];
-    ['independent', 'visual', 'verbal', 'tactile', 'full', 'wrong'].forEach(k => {
+    HELP_LEVELS.forEach(k => {
         if(dist[k]) promptsArr.push(`${PROMPT_LEVELS[k].label} (${dist[k]})`);
     });
     const promptsText = promptsArr.length ? promptsArr.join(' | ') : 'لا يوجد';
@@ -642,13 +640,13 @@ async function finishSession(){
             <p style="margin-bottom:8px;"><strong>هدف الجلسة:</strong> ${escapeHTML(targetStr)}</p>
             <p style="margin-bottom:8px;"><strong>هدف الخطة المسجّل للطفل:</strong> ${escapeHTML(goalText)}${planMismatch?' <span style="color:#B45309">(مختلف عن هدف الجلسة — راجع الخطة قبل الاعتماد)</span>':''}</p>
             <p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ${escapeHTML(notes) || 'لا توجد ملاحظات إضافية.'}</p>
-            <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>
+            <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الصح. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>
         `;
         
         // مسودة تلقائية من أرقام الجلسة — الأخصائي يراجعها ويكمّلها
         var _dist={};currentSession.trials_log.forEach(function(x){_dist[x.prompt]=(_dist[x.prompt]||0)+1});
         var _lvl=HIERARCHY.find(function(h){return h.key===safeLevel});
-        var _draft=objectiveDraftAr({targetLabel:targetStr,kidName:kn,total:total,indep:indep,prompted:prompted,dist:_dist,errorText:errText,durationSec:duration,dateLabel:today});
+        var _draft=objectiveDraftAr({targetLabel:targetStr,kidName:kn,total:total,indep:indep,prompted:prompted,dist:_dist,split:sp,errorText:errText,durationSec:duration,dateLabel:today});
         document.getElementById('rep-o').innerHTML = `
             <div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:10px 12px;margin-bottom:10px">
                 <div style="font-size:.74rem;font-weight:800;color:#0F766E;margin-bottom:4px">مسودة تلقائية من أرقام الجلسة — راجعها وكمّلها</div>
@@ -657,10 +655,7 @@ async function finishSession(){
             <table style="width:100%; border-collapse: collapse; margin-top: 5px;">
                 <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0; width: 40%;"><strong>الهدف:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${targetStr}</td></tr>
                 <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>إجمالي المحاولات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${total}</td></tr>
-                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات المستقلة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${indep} (استقلال ${ip}%)</td></tr>
-                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>نسبة النجاح المرجّحة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${wp}% (أوزان التلميحات: 100/75/50/25/0/0)</td></tr>
-                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات بتلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${prompted}</td></tr>
-                <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>توزيع التلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${promptsText}</td></tr>
+                ${splitRowsHtml(sp)}
                 <tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>أنواع الأخطاء:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">${errText}</td></tr>
             </table>
         `;
@@ -671,7 +666,7 @@ async function finishSession(){
             : '';
         document.getElementById('rep-a').innerHTML = `
             <p style="margin-bottom:8px;"><strong>حالة الإتقان:</strong> ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين بنسبة ≥80%، وكل جلسة ≥'+(typeof MASTERY_RULE!=='undefined'?MASTERY_RULE.minTrials:10)+' محاولة'}</p>
-            <p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> نسبة النجاح المرجّحة ${wp}%، ونسبة الاستقلال ${ip}%. ${wp >= 80 ? 'أداء قوي في هذه الجلسة.' : 'يحتاج إلى تعديل التلميحات أو تبسيط المستوى.'}</p>
+            <p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> ${splitSentenceAr(sp)}. ${ip >= 80 ? 'استقلال قوي في هذه الجلسة.' : 'يحتاج إلى تقليل المساعدة أو تبسيط المستوى.'}</p>
             ${shortSession}
             <p style="margin-bottom:8px;"><strong>التقييم الوظيفي (ICF):</strong> ${icfText}</p>
             <p style="margin-bottom:0;font-size:.78rem;color:#64748B">التقييم مبني على محاولات الجلسة دي بس، مش على عيّنة كلام متصل.</p>
@@ -686,11 +681,11 @@ async function finishSession(){
         `;
         
         // For Textarea fallback
-        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${durationAr(duration)}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total} (مستقل: ${indep} | تلميحات: ${prompted})\n- نسبة النجاح المرجّحة: ${wp}%\n- نسبة الاستقلال: ${ip}%\n- التلميحات: ${promptsText}\n- الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
+        const soapText = `📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ${kn} (${kidAge})\n📅 التاريخ: ${today}\n⏱️ المدة: ${durationAr(duration)}\n👨‍⚕️ الأخصائي: ${therapistName}\n\n🟢 S (الملاحظات):\n- هدف الجلسة: ${targetStr}\n- هدف الخطة: ${kid&&kid.current_goal?kid.current_goal:'غير مسجّل'}\n- ملاحظات: ${notes || 'لا يوجد'}.\n\n🔵 O (البيانات):\n- الهدف: ${targetStr}\n- المحاولات: ${total}\n${splitSoapText(sp)}\n- أنواع الأخطاء: ${errText}\n\n🟡 A (التقييم):\n- الإتقان: ${mastery?mastery.status:'تُحسب عبر جلستين في يومين مختلفين'}.\n- عوامل بيئية/وظيفية (اختياري): ${icfText}\n${total<10?'- ملاحظة: جلسة قصيرة (أقل من 10 محاولات).\n':''}\n🔴 P (الخطة):\n- الإجراء: ${mastery?.mastered?'الانتقال':'الاستمرار'}.\n- الواجب: ${(typeof homeworkFor==='function')?homeworkFor(safeSound,safeLevel):('تدريب '+safeSound+' يومياً')}\n- التعميم: موقف واحد بره العيادة.`;
         
         document.getElementById('report-textarea').value = soapText;
         
-        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${attemptsAr(total)}\n✅ نسبة النجاح: ${wp}%\n💡 تلميحات: ${prompted}\n📝 ${notes || 'لا توجد ملاحظات'}`;
+        const wa = `👋 تقرير ${kn}:\n🎯 ${safeSound}\n📊 ${attemptsAr(total)}\n✅ ${splitSentenceAr(sp)}\n📝 ${notes || 'لا توجد ملاحظات'}`;
         document.getElementById('wa-textarea').value = wa;
     }
     

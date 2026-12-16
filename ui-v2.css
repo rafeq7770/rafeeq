@@ -773,3 +773,8 @@ input[type="date"], input[type="time"], input[type="datetime-local"] { min-width
 /* شريط موافقة التتبع: فوق التاب بار، ومساحة التمرير بتنتهي فوقه — فمفيش محتوى بيتغطى */
 body.consent-strip-on #app-shell { padding-bottom: var(--consent-total, 0px); box-sizing: border-box; }
 body.consent-strip-on #main-content { padding-bottom: 16px !important; }
+
+/* «خطأ» نتيجة، مش مستوى مساعدة: صف لوحده تحت أزرار المساعدة */
+.sx-deck .sx-outcome { display:flex; align-items:center; gap:8px; margin-top:6px; }
+.sx-deck .sx-outcome-label { font-size:.72rem; font-weight:700; color:var(--ink-3, #64748B); white-space:nowrap; }
+.sx-deck .sx-outcome .prompt-btn { flex:1; flex-direction:row; justify-content:center; gap:8px; }

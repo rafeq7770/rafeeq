@@ -497,7 +497,7 @@
       (thin.length ? '<ul style="font-size:.8rem;color:var(--text-secondary);line-height:1.9;padding-right:18px;margin:0">' + thin.slice(0, 12).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (thin.length > 12 ? '<li>و' + (thin.length - 12) + ' ملاحظة تانية.</li>' : '') + '</ul>'
         : '<p style="font-size:.8rem;color:var(--text-muted);margin:0">مفيش فجوات في الأطلس أو البنك.</p>') + '</div>' +
       '<div class="card"><h4 style="margin:0 0 6px">حدود ثابتة</h4><p style="font-size:.78rem;color:var(--text-muted);margin:0;line-height:1.9">' +
-      'مفيش مقياس معياري داخل رفيق. الأرقام كلها وصفية أو تدريبية: نسبة النجاح المرجّحة، الاستقلال، AIS، عدّ الطلاقة. أي درجة معيارية لازم تتقال من أداة مرخّصة عندك.</p></div>';
+      'مفيش مقياس معياري داخل رفيق. الأرقام كلها وصفية أو تدريبية: نسبة الصح المستقل، AIS، عدّ الطلاقة. أي درجة معيارية لازم تتقال من أداة مرخّصة عندك.</p></div>';
   }
 
   var RENDER = { sounds: renderSounds, levels: renderLevels, sections: renderSections, quality: renderQuality };

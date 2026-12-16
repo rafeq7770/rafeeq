@@ -93,7 +93,7 @@
     box.innerHTML = list.map(function (k) {
       var acc = Math.round(Number(k.avgAccuracy) || 0);
       var sess = Number(k.totalSessions) || 0;
-      var accTag = acc ? '<span class="tag">دقة ' + num(acc + '%') + '</span>' : '<span class="tag muted">لسه من غير جلسات</span>';
+      var accTag = acc ? '<span class="tag">صح مستقل ' + num(acc + '%') + '</span>' : '<span class="tag muted">لسه من غير جلسات</span>';
       var sessTag = sess ? '<span class="tag muted">' + num(sessionsAr(sess)) + '</span>' : '';
       return '<div class="kid-card">' +
         '<div data-onclick="selectKidForSession(\'' + esc(k.id) + '\')">' + avatarHTML(k.name) + '</div>' +
@@ -202,7 +202,7 @@
           var isDone = it.status === 'completed';
           var acc = (it.accuracy_pct === 0 || it.accuracy_pct) ? num(Math.round(it.accuracy_pct) + '%') : '';
           var status = isDone
-            ? '<span class="today-status done"><i class="fa-solid fa-check"></i> ' + (acc ? 'دقة ' + acc : 'خلصت') + '</span>'
+            ? '<span class="today-status done"><i class="fa-solid fa-check"></i> ' + (acc ? 'صح مستقل ' + acc : 'خلصت') + '</span>'
             : '<button class="today-start" data-onclick="startSessionFromPlan(\'' + esc(it.id) + '\')">ابدأ</button>';
           var snd = it.target_sound ? '/' + it.target_sound + '/' : '';
           var lvl = levelLabel(it.target_level);
@@ -397,7 +397,7 @@
           '<div class="kid-meta">' + meta.join(' · ') + '</div>' +
         '</div>' +
         '<div class="kid-stats">' +
-          '<span class="kid-num">دقة ' + num(acc + '%') + '</span>' +
+          '<span class="kid-num">صح مستقل ' + num(acc + '%') + '</span>' +
           '<div class="kid-bar"><i style="width:' + Math.max(2, Math.min(100, acc)) + '%"></i></div>' +
           '<span class="kid-num">' + num(sessionsAr(sess)) + '</span>' +
         '</div>' +
@@ -423,7 +423,7 @@
       '</div>' +
       '<div class="dt-stats">' +
         '<div class="dt-stat"><b>' + num(ks.length) + '</b><span>جلسة</span></div>' +
-        '<div class="dt-stat"><b>' + num(acc + '%') + '</b><span>متوسط الدقة</span></div>' +
+        '<div class="dt-stat"><b>' + num(acc + '%') + '</b><span>متوسط الصح المستقل</span></div>' +
         '<div class="dt-stat"><b>' + num(best + '%') + '</b><span>أفضل جلسة</span></div>' +
       '</div>' +
       (last !== '—' ? '<div class="dt-meta" style="margin-top:8px">آخر جلسة ' + num(last) + '</div>' : '');
@@ -497,7 +497,7 @@
         '<i style="height:' + Math.max(6, p) + '%;background:' + tone(p) + '"></i>' +
         '<span>' + num(p) + '</span></div>';
     }).join('');
-    html += '<div class="pg-card"><div class="pg-card-head"><h3>اتجاه الدقة</h3><span>آخر ' + num(recent.length) + ' جلسة</span></div>' +
+    html += '<div class="pg-card"><div class="pg-card-head"><h3>اتجاه الصح المستقل</h3><span>آخر ' + num(recent.length) + ' جلسة</span></div>' +
       '<div class="pg-trend">' + bars + '</div></div>';
 
     // توزيع حسب الصوت
@@ -515,7 +515,7 @@
         '<div class="pg-sound-bar"><i style="width:' + Math.max(2, avg) + '%"></i></div>' +
         '<em>' + num(avg + '%') + ' · ' + num(o.n) + ' جلسة</em></div>';
     }).join('');
-    html += '<div class="pg-card"><div class="pg-card-head"><h3>حسب الصوت</h3><span>متوسط الدقة</span></div>' + soundRows + '</div>';
+    html += '<div class="pg-card"><div class="pg-card-head"><h3>حسب الصوت</h3><span>متوسط الصح المستقل</span></div>' + soundRows + '</div>';
 
     // آخر 3 جلسات
     var rows = ks.slice(0, 3).map(function (s) {

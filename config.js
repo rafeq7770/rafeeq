@@ -94,13 +94,11 @@ function getSessionTrials(s){
     const logs=Array.isArray(s.trials)?s.trials:[];
     return logs.length;
 }
+// الرقم الوحيد المعروض لأي جلسة = نسبة الصح المستقل (من غير مساعدة ÷ كل المحاولات).
+// مفيش خلطة موزونة: أوزان التلميحات (100/75/50/25) ما وراهاش معيار منشور، فاتشالت من العرض والحساب.
+// weighted_score اللي بيرجع من السيرفر (لحد ما يتعدّل) مش بيتقري هنا.
 function getSessionScore(s){
-    if(!s) return 0;
-    const w=Number(s.weighted_score);
-    if(Number.isFinite(w)) return Math.max(0,Math.min(100,w));
-    if(Number.isFinite(Number(s.independent_pct))) return Math.max(0,Math.min(100,Number(s.independent_pct)));
-    const a=Number(s.accuracy_percentage);
-    return Number.isFinite(a)?Math.max(0,Math.min(100,a)):0;
+    return getIndependentPct(s);
 }
 function getSessionDay(s){
     const d=new Date(s?.completed_at||s?.created_at||0);
@@ -548,10 +546,10 @@ const CONFETTI_PRESETS=[
 // ============ ASSESSMENT SCALES (المقاييس المعيارية) ============
 const SCALES = {
     pcc: {
-        name: 'نسبة النجاح في التدريب',
+        name: 'نسبة الصح المستقل في التدريب',
         source: null,
         type: 'training_metric',
-        description: 'مؤشر تدريبي داخلي: مجموع أوزان الاستجابات ÷ إجمالي المحاولات. ليس مقياساً معيارياً ولا درجة PCC السريرية المستخلصة من كلام متصل.'
+        description: 'مؤشر تدريبي داخلي: الصح المستقل ÷ إجمالي المحاولات (من غير أوزان). ليس مقياساً معيارياً ولا درجة PCC السريرية المستخلصة من كلام متصل.'
     },
     cars: {
         name: 'قائمة ملاحظات أولية — ليست تشخيصاً',
@@ -712,6 +710,71 @@ function toArabicDigits(str){
     return String(str==null?'':str).replace(/[0-9]/g,function(d){return AR_DIGITS[+d]});
 }
 // جمع عربي سليم: ٣–١٠ بياخدوا «محاولات»، والباقي «محاولة»
+// ===== فصل الصح المستقل عن الصح بمساعدة، والخطأ نتيجة مش مستوى مساعدة =====
+// مستقل = صح من غير مساعدة. بصري/لفظي/لمسي/كامل = صح بعد مساعدة (مستويات المساعدة بس). خطأ = نتيجة منفصلة.
+var HELP_LEVELS=['visual','verbal','tactile','full'];
+var HELP_LABELS={visual:'بصري',verbal:'لفظي',tactile:'لمسي',full:'كامل'};
+function _n(x){return toArabicDigits(String(Number(x)||0))}
+function splitFromDist(dist,total,ind){
+    dist=dist||{};
+    var sp={total:Number(total)||0,ind:Number(ind)||0,assisted:null,error:null,notInd:0,help:{}};
+    var hasKeys=HELP_LEVELS.some(function(k){return dist[k]})||dist.wrong!=null||dist.independent!=null&&dist.prompted==null;
+    if(dist.prompted!=null&&!HELP_LEVELS.some(function(k){return dist[k]})&&!dist.wrong){
+        sp.notInd=Number(dist.prompted)||Math.max(0,sp.total-sp.ind);return sp;
+    }
+    var a=0;HELP_LEVELS.forEach(function(k){var v=Number(dist[k])||0;if(v){sp.help[k]=v;a+=v}});
+    sp.assisted=a;sp.error=Number(dist.wrong)||0;
+    if(dist.independent!=null)sp.ind=Number(dist.independent)||0;
+    sp.notInd=sp.assisted+sp.error;
+    return sp;
+}
+function splitFromTrials(trials,total,ind){
+    var d={};(trials||[]).forEach(function(t){if(t&&t.prompt)d[t.prompt]=(d[t.prompt]||0)+1});
+    if(d.independent==null)d.independent=0;
+    return splitFromDist(d,(trials||[]).length||total,d.independent);
+}
+// صف جلسة محفوظة: المحاولات لو موجودة، وإلا أعمدة assisted_count/error_count (بعد تطبيق ملف قاعدة البيانات)، وإلا المجموع بس.
+function splitOfRow(s){
+    s=s||{};var total=getSessionTrials(s),ind=Number(s.independent_count)||0;
+    if(Array.isArray(s.trials)&&s.trials.length&&s.trials[0]&&s.trials[0].prompt)return splitFromTrials(s.trials,total,ind);
+    var a=Number(s.assisted_count),e=Number(s.error_count);
+    if(s.assisted_count!=null&&s.error_count!=null&&Number.isFinite(a)&&Number.isFinite(e)&&ind+a+e===total)
+        return {total:total,ind:ind,assisted:a,error:e,notInd:a+e,help:{}};
+    return {total:total,ind:ind,assisted:null,error:null,notInd:Math.max(0,total-ind),help:{}};
+}
+function splitIndPct(sp){return sp.total>0?Math.round(sp.ind/sp.total*100):0}
+// جملة: «٧ صح مستقل، و٢ صح بمساعدة، و١ خطأ». mode='parent' بلغة بسيطة.
+function splitSentenceAr(sp,mode){
+    var indLbl=mode==='parent'?'صح لوحده':'صح مستقل',asLbl=mode==='parent'?'صح بمساعدة':'صح بمساعدة';
+    var parts=[_n(sp.ind)+' '+indLbl];
+    if(sp.assisted==null){ if(sp.notInd>0)parts.push(_n(sp.notInd)+' بمساعدة أو خطأ'); }
+    else{ if(sp.assisted>0)parts.push(_n(sp.assisted)+' '+asLbl); if(sp.error>0)parts.push(_n(sp.error)+' خطأ'); }
+    return parts.join('، و');
+}
+function splitHelpText(sp){
+    var out=[];HELP_LEVELS.forEach(function(k){if(sp.help&&sp.help[k])out.push(HELP_LABELS[k]+' ('+_n(sp.help[k])+')')});
+    return out.length?out.join(' | '):'لا يوجد';
+}
+// صفوف جدول O في التقرير: بتحل محل «نسبة النجاح المرجّحة» و«المحاولات بتلميحات» و«توزيع التلميحات».
+function splitRowsHtml(sp){
+    var td='padding:8px; border-bottom:1px solid #E2E8F0;';
+    function row(l,v){return '<tr><td style="'+td+'"><strong>'+l+':</strong></td><td style="'+td+'">'+v+'</td></tr>'}
+    var h=row('صح مستقل',_n(sp.ind)+' ('+_n(splitIndPct(sp))+'٪ من المحاولات)');
+    if(sp.assisted==null){
+        h+=row('بمساعدة أو خطأ',_n(sp.notInd)+' <span style="font-size:.72rem;color:#64748B">(التفصيل بين الصح بمساعدة والخطأ مش محفوظ لهذه الجلسة)</span>');
+    }else{
+        h+=row('صح بمساعدة',_n(sp.assisted));
+        h+=row('مستوى المساعدة (للصح بمساعدة بس)',splitHelpText(sp));
+        h+=row('خطأ',_n(sp.error));
+    }
+    return h;
+}
+function splitSoapText(sp){
+    var t='- صح مستقل: '+_n(sp.ind)+' ('+_n(splitIndPct(sp))+'٪)';
+    if(sp.assisted==null)t+='\n- بمساعدة أو خطأ: '+_n(sp.notInd)+' (التفصيل غير محفوظ)';
+    else t+='\n- صح بمساعدة: '+_n(sp.assisted)+'\n- مستوى المساعدة: '+splitHelpText(sp)+'\n- خطأ: '+_n(sp.error);
+    return t;
+}
 function attemptsAr(n){
     var x=Math.abs(Number(n)||0);
     if(x===1)return 'محاولة واحدة';

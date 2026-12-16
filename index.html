@@ -149,7 +149,7 @@
                     </div>
                     <div class="stat-row">
                         <div><b id="stat-sessions">0</b><span>جلسة</span></div>
-                        <div><b id="stat-accuracy">0%</b><span>متوسط الدقة</span></div>
+                        <div><b id="stat-accuracy">0%</b><span>متوسط الصح المستقل</span></div>
                         <div><b id="stat-kids">0</b><span>أطفال</span></div>
                     </div>
                     <div class="chart-box"><canvas id="progressChart"></canvas></div>
@@ -220,9 +220,9 @@
                     <!-- سطح التلميحات: 6 أزرار كبيرة، تدرّج واحد من الأقل تدخلاً للأكثر -->
                     <div class="sx-deck">
                         <div class="sx-deck-head">
-                            <span class="sx-deck-title">سجل التلميح</span>
+                            <span class="sx-deck-title">مستوى المساعدة</span>
                             <span class="sx-deck-hint hidden" id="voice-cmd-status"><i class="fa-solid fa-wave-square fa-fade"></i> بيسمع</span>
-                            <span class="sx-deck-hint">الأقل تدخلاً أولاً</span>
+                            <span class="sx-deck-hint">مستقل = من غير مساعدة</span>
                         </div>
                         <div class="prompt-grid">
                             <button class="prompt-btn p-independent" data-onclick="handlePrompt('independent')"><i class="fa-solid fa-star"></i><span>مستقل</span></button>
@@ -230,7 +230,10 @@
                             <button class="prompt-btn p-verbal" data-onclick="handlePrompt('verbal')"><i class="fa-solid fa-comment"></i><span>لفظي</span></button>
                             <button class="prompt-btn p-tactile" data-onclick="handlePrompt('tactile')"><i class="fa-solid fa-hand"></i><span>لمسي</span></button>
                             <button class="prompt-btn p-full" data-onclick="handlePrompt('full')"><i class="fa-solid fa-hands"></i><span>كامل</span></button>
-                            <button class="prompt-btn p-wrong" data-onclick="handlePrompt('wrong')"><i class="fa-solid fa-rotate-right"></i><span>حاول</span></button>
+                        </div>
+                        <div class="sx-outcome">
+                            <span class="sx-outcome-label">أو النتيجة</span>
+                            <button class="prompt-btn p-wrong" data-onclick="handlePrompt('wrong')"><i class="fa-solid fa-xmark"></i><span>خطأ</span></button>
                         </div>
 
                         <div id="error-type-section" class="sx-errors">
@@ -603,7 +606,7 @@
                         <button class="tool-btn" data-onclick="openAdvancedProgressReport()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center"><i class="fa-solid fa-chart-line" style="font-size:1.8rem;color:var(--danger)"></i><span style="font-size:0.85rem">تقرير متقدم</span></button>
                         <button class="tool-btn" data-onclick="openStandardizedAssessment()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center">
                             <i class="fa-solid fa-clipboard-check" style="font-size:1.8rem;color:var(--primary)"></i>
-                            <span style="font-size:0.85rem">التقييم المعياري</span>
+                            <span style="font-size:0.85rem">مؤشرات وقوائم ملاحظة</span>
                         </button>
                         <button class="tool-btn" data-onclick="openDevelopmentalProfile()" style="background:#fff;border:2px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center">
                             <i class="fa-solid fa-chart-pie" style="font-size:1.8rem;color:var(--purple)"></i>
@@ -961,7 +964,7 @@
             <h2 style="color:var(--danger)">إخلاء مسؤولية</h2>
             <div style="margin:1rem 0;text-align:right;font-size:0.85rem;line-height:1.7">
                 <p><strong>رفيق</strong> أداة مساعدة للأخصائي وليس بديلاً عن التشخيص الطبي.</p>
-                <p>جميع التقييمات داخل التطبيق (نسبة النجاح في التدريب، قوائم الملاحظات، تقييم اللغة) مؤشرات تدريبية وقوائم فحص أولي وليست تشخيصاً نهائياً. القرار النهائي يرجع للأخصائي المؤهل.</p>
+                <p>جميع التقييمات داخل التطبيق (نسبة الصح المستقل في التدريب، قوائم الملاحظات، تقييم اللغة) مؤشرات تدريبية وقوائم فحص أولي وليست تشخيصاً نهائياً. القرار النهائي يرجع للأخصائي المؤهل.</p>
                 <p>قوائم الفحص الأولية وصفية وليست درجات معيارية، وأعمار اكتساب الأصوات تقريبية وتختلف باللهجة. لا تُستخدم درجات غير معيارية للحكم على شدة حالة.</p>
             </div>
             <button class="btn btn-primary w-full" data-onclick="acceptDisclaimer()">أوافق</button>
@@ -1045,7 +1048,7 @@
             <div class="flex justify-between items-center mb-4"><h3>📊 مؤشرات التدريب وقوائم الملاحظة</h3><button class="btn btn-ghost btn-sm" data-onclick="closeModal('standardized-assessment-modal')"><i class="fa-solid fa-xmark"></i></button></div>
             <div style="padding:8px 12px;background:#F0F9FF;border-radius:8px;font-size:0.75rem;color:#0369A1;margin-bottom:12px;border-right:3px solid #0EA5E9">⚠️ <strong>تنبيه منهجي:</strong> هذه أدوات تدريبية وقوائم ملاحظة أولية داخل التطبيق، وليست اختبارات معيارية ولا تُنتج تشخيصاً أو تصنيف شدة.</div>
             <div style="display:flex; gap:8px; margin-bottom:16px; background:#f1f5f9; padding:4px; border-radius:12px">
-                <button id="tab-pcc" data-onclick="switchScaleTab('pcc')" style="flex:1; padding:10px; border:none; background:#fff; border-radius:9px; font-weight:700; font-family:inherit; cursor:pointer; color:var(--primary); font-size:0.85rem">نسبة النجاح في التدريب</button>
+                <button id="tab-pcc" data-onclick="switchScaleTab('pcc')" style="flex:1; padding:10px; border:none; background:#fff; border-radius:9px; font-weight:700; font-family:inherit; cursor:pointer; color:var(--primary); font-size:0.85rem">نسبة الصح المستقل في التدريب</button>
                 <button id="tab-cars" data-onclick="switchScaleTab('cars')" style="flex:1; padding:10px; border:none; background:transparent; border-radius:9px; font-weight:700; font-family:inherit; cursor:pointer; color:var(--text-muted); font-size:0.85rem">قائمة ملاحظات أولية</button>
             </div>
             <div id="standardized-assessment-content" style="max-height:60vh; overflow-y:auto;"></div>

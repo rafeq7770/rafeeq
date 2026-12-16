@@ -762,7 +762,7 @@ function renderDailyPlan(){
                             <span class="today-status ${st.cls==='done'?'done':'pending'}">${st.cls==='done'?'✓ ':''}${st.label}</span>
                         </div>
                         <div style="font-size:0.78rem;color:var(--text-muted);font-weight:700"><span class="num">${it.scheduled_time||'—'}</span> · ${meta}</div>
-                        ${acc?`<div style="font-size:0.78rem;color:var(--secondary);font-weight:800;margin-top:3px">دقة ${acc}</div>`:''}
+                        ${acc?`<div style="font-size:0.78rem;color:var(--secondary);font-weight:800;margin-top:3px">صح مستقل ${acc}</div>`:''}
                     </div>
                     <div style="display:flex;align-items:center;gap:6px">
                         ${it.status === 'pending' ? `<button class="today-start" data-onclick="startSessionFromPlan('${it.id}')">ابدأ</button>` : ''}
@@ -893,7 +893,7 @@ async function loadClinicReports(){
                     <div style="padding:8px;background:var(--danger-soft);border-radius:8px;text-align:center"><div style="font-size:1.2rem;font-weight:800;color:var(--danger)">${num2(missed)}</div><div style="font-size:0.7rem;color:var(--text-muted)">فاتت</div></div>
                     <div style="padding:8px;background:var(--primary-soft);border-radius:8px;text-align:center"><div style="font-size:1.2rem;font-weight:800;color:var(--primary)">${num2(mins)}د</div><div style="font-size:0.7rem;color:var(--text-muted)">وقت فعلي</div></div>
                 </div>
-                ${accs.length?`<div style="font-size:0.85rem;margin-bottom:8px"><strong>متوسط الدقة:</strong> <span style="color:${avgAcc>=80?'var(--secondary)':avgAcc>=50?'var(--accent)':'var(--danger)'};font-weight:800">${num2(avgAcc)}%</span></div>`:''}
+                ${accs.length?`<div style="font-size:0.85rem;margin-bottom:8px"><strong>متوسط الصح المستقل:</strong> <span style="color:${avgAcc>=80?'var(--secondary)':avgAcc>=50?'var(--accent)':'var(--danger)'};font-weight:800">${num2(avgAcc)}%</span></div>`:''}
                 <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px">
                     ${t.items.map(it=>`<div style="display:flex;justify-content:space-between;padding:4px 0;${it.st!=='pending'?'color:var(--text-muted)':''}"><span>${it.st==='completed'?'✅':it.st==='missed'?'❌':'⏳'} ${escapeHTML(it.child)} (${num2(it.time)})</span>${it.acc?`<span style="font-weight:700">${num2(it.acc)}%</span>`:''}</div>`).join('')}
                 </div>
@@ -938,7 +938,7 @@ async function loadClinicReports(){
                     <div style="padding:8px;background:var(--danger-soft);border-radius:8px;text-align:center"><div style="font-size:1.2rem;font-weight:800;color:var(--danger)">${missed}</div><div style="font-size:0.7rem;color:var(--text-muted)">فاتت</div></div>
                     <div style="padding:8px;background:var(--primary-soft);border-radius:8px;text-align:center"><div style="font-size:1.2rem;font-weight:800;color:var(--primary)">${Math.round(totalTime/60)}د</div><div style="font-size:0.7rem;color:var(--text-muted)">وقت فعلي</div></div>
                 </div>
-                ${done > 0 ? `<div style="font-size:0.85rem;margin-bottom:8px"><strong>متوسط الدقة:</strong> <span style="color:${avgAcc>=80?'var(--secondary)':avgAcc>=50?'var(--accent)':'var(--danger)'};font-weight:800">${avgAcc}%</span></div>` : ''}
+                ${done > 0 ? `<div style="font-size:0.85rem;margin-bottom:8px"><strong>متوسط الصح المستقل:</strong> <span style="color:${avgAcc>=80?'var(--secondary)':avgAcc>=50?'var(--accent)':'var(--danger)'};font-weight:800">${avgAcc}%</span></div>` : ''}
                 <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px">
                     ${items.map(it => `<div style="display:flex;justify-content:space-between;padding:4px 0;${it.status!=='pending'?'color:var(--text-muted)':''}"><span>${it.status==='completed'?'✅':it.status==='missed'?'❌':'⏳'} ${escapeHTML(it.child_name)} (${it.scheduled_time})</span>${it.accuracy_pct!==null&&it.accuracy_pct!==undefined?`<span style="font-weight:700">${Math.round(it.accuracy_pct)}%</span>`:''}</div>`).join('')}
                 </div>
@@ -975,7 +975,7 @@ async function saveAssessment(){
 
 function renderErrorPatterns(){const c=document.getElementById('patterns-content');if(!c)return;if(kids.length===0){c.innerHTML=emptyCardHTML('fa-solid fa-child-reaching','لسه مفيش أطفال','أضف طفل عشان نقدر نحلل أنماط الأخطاء من جلساته.','إضافة طفل','openModal(\'add-kid-modal\')');return}const kidId=kids[0].id;const kidSessions=sessions.filter(s=>s.child_id===kidId);const errorCounts={substitution:0,omission:0,distortion:0};kidSessions.forEach(s=>{if(s.error_breakdown){try{const eb=typeof s.error_breakdown==='string'?JSON.parse(s.error_breakdown):s.error_breakdown;Object.entries(eb).forEach(([k,v])=>{if(errorCounts[k]!==undefined)errorCounts[k]+=v})}catch(e){}}});const total=Object.values(errorCounts).reduce((a,b)=>a+b,0);if(total===0){c.innerHTML='<div class="card text-center" style="padding:2rem"><div style="font-size:3rem;margin-bottom:0.5rem">📊</div><p>مفيش بيانات كافية بعد — سجل 3 جلسات على الأقل</p><button class="btn btn-primary btn-sm" data-onclick="navigateTo(\'session\')"><i class="fa-solid fa-play"></i> ابدأ جلسة</button></div>';return}const labels={substitution:'إبدال',omission:'حذف',distortion:'تشويه'};const colors={substitution:'#EF4444',omission:'#F59E0B',distortion:'#8B5CF6'};let html=`<div class="card"><h4 style="margin:0 0 0.75rem">📊 ملخص (${kidSessions.length} جلسة)</h4>`;Object.entries(errorCounts).forEach(([k,v])=>{if(v===0)return;const pct=Math.round(v/total*100);html+=`<div class="error-pattern-item"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>${labels[k]}</strong><span style="color:${colors[k]};font-weight:800">${pct}% (${v})</span></div><div class="error-pattern-bar"><div class="error-pattern-fill" style="width:${pct}%;background:${colors[k]}"></div></div></div>`});html+=`</div>`;const dominant=Object.entries(errorCounts).sort((a,b)=>b[1]-a[1])[0];html+=`<div class="card" style="background:#f0f9ff;border-right:4px solid var(--primary)"><h4 style="margin:0 0 0.5rem;color:#0369a1">💡 التوصية</h4><p style="margin:0;font-size:0.85rem">النمط السائد: <strong>${labels[dominant[0]]}</strong>`;if(dominant[0]==='substitution')html+='<br>ركز على تمارين التمييز السمعي.';else if(dominant[0]==='omission')html+='<br>ركز على تمارين الوعي الصوتي.';else html+='<br>ركز على تمارين النطق البطيء.';html+='</p></div>';c.innerHTML=html}
 
-// ═══════════════ التقييم المعياري ═══════════════
+// ═══════════════ مؤشرات وقوائم ملاحظة (ماله علاقة بتقييم معياري) ═══════════════
 async function openStandardizedAssessment(){
     if(kids.length === 0) return showToast('أضف طفل أول', 'error');
     openModal('standardized-assessment-modal');
@@ -1001,7 +1001,7 @@ function renderPCCAssessment(){
     const container = document.getElementById('standardized-assessment-content');
     container.innerHTML = `
         <div class="card" style="background:linear-gradient(135deg,#F0FDFA,#E0F2FE);border-right:4px solid var(--primary)">
-            <h4 style="margin:0 0 6px">نسبة النجاح في التدريب</h4>
+            <h4 style="margin:0 0 6px">نسبة الصح المستقل في التدريب</h4>
             <p style="margin:0;font-size:0.8rem;color:var(--text-muted)">مؤشر داخلي من بيانات الجلسات — ليس مقياس PCC السريري</p>
         </div>
         <div class="input-group">
@@ -1033,7 +1033,7 @@ function renderPCCResult(){
     if(!result){container.innerHTML='<div class="card text-center" style="color:var(--text-muted)">لا توجد جلسات كافية لحساب مؤشر التدريب</div>';return}
     container.innerHTML=`
         <div class="card" style="text-align:center;border:2px solid var(--primary)">
-            <div style="font-size:0.9rem;color:var(--text-muted);margin-bottom:8px">نسبة النجاح في التدريب</div>
+            <div style="font-size:0.9rem;color:var(--text-muted);margin-bottom:8px">نسبة الصح المستقل في التدريب</div>
             <div style="font-size:3.5rem;font-weight:800;color:var(--primary);line-height:1">${result.score}%</div>
             <div style="font-size:0.8rem;color:var(--text-muted);margin-top:12px">مؤشر تدريبي داخلي — ليس درجة تشخيصية أو مقياس PCC السريري</div>
         </div>
@@ -1060,7 +1060,7 @@ function exportPCCReport(kidId){
     const content=document.createElement('div');
     content.style.cssText='padding:24px;font-family:Cairo,Tajawal,sans-serif;direction:rtl;background:#fff;width:190mm';
     content.innerHTML=`
-        <h1 style="color:#0F766E;text-align:center">تقرير نسبة النجاح في التدريب</h1>
+        <h1 style="color:#0F766E;text-align:center">تقرير نسبة الصح المستقل في التدريب</h1>
         <h2 style="color:#0F766E;border-bottom:2px solid;padding-bottom:8px">${escapeHTML(kid?.name||'')}</h2>
         <div style="font-size:2.5rem;text-align:center;font-weight:800;color:var(--primary);margin:16px 0">${result.score}%</div>
         <table style="width:100%;border-collapse:collapse">
@@ -1552,7 +1552,7 @@ async function loadParentContent(c,sessArg){
     const homeworkTarget=c.current_goal||'صوت /س/';
     document.getElementById('parent-content').innerHTML=`
         <div class="parent-section text-center"><h2 style="margin:0 0 0.5rem">${escapeHTML(c.name)}</h2><p style="margin:0;font-size:0.85rem">${c.age?yearsAr(c.age):'—'}</p></div>
-        <div class="parent-section text-center" style="border:2px solid var(--primary)"><div style="font-size:2.8rem;font-weight:800;color:var(--primary)">${avg}%</div><p style="margin:0">متوسط الدقة</p><p style="font-size:0.75rem;color:var(--text-muted);margin:0">${sessionsAr(sess.length)}</p></div>
+        <div class="parent-section text-center" style="border:2px solid var(--primary)"><div style="font-size:2.8rem;font-weight:800;color:var(--primary)">${avg}%</div><p style="margin:0">متوسط الصح المستقل</p><p style="font-size:0.75rem;color:var(--text-muted);margin:0">${sessionsAr(sess.length)}</p></div>
         <div class="parent-section" style="background:#F0FDFA;border-right:4px solid var(--primary)"><h4 style="margin:0 0 0.5rem;color:var(--primary)"><i class="fa-solid fa-circle-info"></i> آخر جلسة ببساطة</h4><p id="parent-last-session-sentence" style="margin:0;font-size:0.9rem;line-height:1.9">${(function(){try{var l=sess[0];if(!l)return 'لسه مفيش جلسة مسجّلة لطفلك.';var tgt=(l.target_sound?('/'+l.target_sound+'/'):'هدف الجلسة')+(typeof levelLabel==='function'&&levelLabel(l.target_position)?(' في '+levelLabel(l.target_position)):'');return parentSentenceAr({targetLabel:tgt,total:l.total_attempts,indep:l.independent_count,prompted:l.prompted_count,durationSec:l.actual_duration_sec||0})}catch(e){return 'لسه مفيش جلسة مسجّلة لطفلك.'}})()}</p></div>
         <div class="parent-section"><h4 style="margin:0 0 0.75rem;color:var(--primary)"><i class="fa-solid fa-trophy"></i> الإتقان</h4><div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-weight:700">${escapeHTML(homeworkTarget)}</span><span>${mastery.status}</span></div><div class="mastery-bar"><div class="mastery-fill" style="width:${mastery.pct}%"></div></div><p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">${mastery.mastered?'✅ متقن':'محتاج تدريب'}</p></div>
         <div class="parent-section" style="background:#fef9c3;border-right:4px solid var(--accent)"><h4 style="margin:0 0 0.75rem;color:#854d0e"><i class="fa-solid fa-book"></i> الواجب المنزلي</h4><p style="margin:0 0 0.5rem;font-size:0.85rem">تدرب مع طفلك يومياً على:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="background:#fff;padding:6px 12px;border-radius:20px;font-weight:700;font-size:0.85rem">${homeworkTarget}</span><span style="background:#fff;padding:6px 12px;border-radius:20px;font-weight:700;font-size:0.85rem">5 دقائق × 3 مرات</span></div><p style="margin:0.75rem 0 0;font-size:0.75rem;color:var(--text-muted)">💡 شجع طفلك على النطق الصحيح بابتسامة</p></div>
@@ -2095,11 +2095,11 @@ function enterDemoMode(){
         {id:'k3', name:'عمر', age:3, diagnosis:'تأخر نطق', current_goal:'صوت /ب/', parent_token:'demo-3', parent_pin:'123456'}
     ];
     sessions = [
-        {id: 's1', activities_count:20, child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:16, prompted_count:4, accuracy_percentage:80, created_at: new Date(Date.now()-1*24*60*60*1000).toISOString()},
-        {id: 's2', activities_count:20, child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:12, prompted_count:8, accuracy_percentage:60, created_at: new Date(Date.now()-2*24*60*60*1000).toISOString()},
-        {id: 's3', activities_count:20, child_id:'k3', child_name:'عمر', target_sound:'ب', target_position:'word_first', total_attempts:20, independent_count:18, prompted_count:2, accuracy_percentage:90, created_at: new Date(Date.now()-3*24*60*60*1000).toISOString()},
-        {id: 's4', activities_count:20, child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:17, prompted_count:3, accuracy_percentage:85, created_at: new Date(Date.now()-4*24*60*60*1000).toISOString()},
-        {id: 's5', activities_count:20, child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:15, prompted_count:5, accuracy_percentage:75, created_at: new Date(Date.now()-5*24*60*60*1000).toISOString()}
+        {id: 's1', activities_count:20, assisted_count:3, error_count:1, independent_pct:80, child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:16, prompted_count:4, accuracy_percentage:80, created_at: new Date(Date.now()-1*24*60*60*1000).toISOString()},
+        {id: 's2', activities_count:20, assisted_count:6, error_count:2, independent_pct:60, child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:12, prompted_count:8, accuracy_percentage:60, created_at: new Date(Date.now()-2*24*60*60*1000).toISOString()},
+        {id: 's3', activities_count:20, assisted_count:2, error_count:0, independent_pct:90, child_id:'k3', child_name:'عمر', target_sound:'ب', target_position:'word_first', total_attempts:20, independent_count:18, prompted_count:2, accuracy_percentage:90, created_at: new Date(Date.now()-3*24*60*60*1000).toISOString()},
+        {id: 's4', activities_count:20, assisted_count:2, error_count:1, independent_pct:85, child_id:'k1', child_name:'يوسف', target_sound:'س', target_position:'word_first', total_attempts:20, independent_count:17, prompted_count:3, accuracy_percentage:85, created_at: new Date(Date.now()-4*24*60*60*1000).toISOString()},
+        {id: 's5', activities_count:20, assisted_count:4, error_count:1, independent_pct:75, child_id:'k2', child_name:'مريم', target_sound:'ر', target_position:'word_first', total_attempts:20, independent_count:15, prompted_count:5, accuracy_percentage:75, created_at: new Date(Date.now()-5*24*60*60*1000).toISOString()}
     ];
     // أرقام الأطفال بتتحسب من جلسات العرض نفسها — مفيش رقم مكتوب باليد يخالف اللي في الشاشات التانية.
     kids.forEach(function(k){

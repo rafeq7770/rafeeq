@@ -226,7 +226,7 @@
       '</div>' +
       '<div class="dt-stats">' +
         '<div class="dt-stat"><b><span class="num">' + esc(ks.length) + '</span></b><span>جلسة</span></div>' +
-        '<div class="dt-stat"><b><span class="num">' + esc(acc) + '%</span></b><span>متوسط الدقة</span></div>' +
+        '<div class="dt-stat"><b><span class="num">' + esc(acc) + '%</span></b><span>متوسط الصح المستقل</span></div>' +
         '<div class="dt-stat"><b><span class="num">' + esc(best) + '%</span></b><span>أفضل جلسة</span></div>' +
       '</div>' +
       (last !== '—' ? '<div class="dt-meta" style="margin-top:8px">آخر جلسة <span class="num">' + esc(last) + '</span></div>' : '');
@@ -272,7 +272,7 @@
         '<i style="height:' + Math.max(6, p) + '%;background:' + tone(p) + '"></i>' +
         '<span><span class="num">' + esc(p) + '</span></span></div>';
     }).join('');
-    html += '<div class="pg-card"><div class="pg-card-head"><h3>اتجاه الدقة</h3><span>آخر <span class="num">' + esc(recent.length) + '</span> جلسة</span></div>' +
+    html += '<div class="pg-card"><div class="pg-card-head"><h3>اتجاه الصح المستقل</h3><span>آخر <span class="num">' + esc(recent.length) + '</span> جلسة</span></div>' +
       '<div class="pg-trend">' + bars + '</div></div>';
 
     var bySound = {};
@@ -289,7 +289,7 @@
         '<div class="pg-sound-bar"><i style="width:' + Math.max(2, avg) + '%"></i></div>' +
         '<em><span class="num">' + esc(avg) + '%</span> · <span class="num">' + esc(o.n) + '</span> جلسة</em></div>';
     }).join('');
-    html += '<div class="pg-card"><div class="pg-card-head"><h3>حسب الصوت</h3><span>متوسط الدقة</span></div>' + soundRows + '</div>';
+    html += '<div class="pg-card"><div class="pg-card-head"><h3>حسب الصوت</h3><span>متوسط الصح المستقل</span></div>' + soundRows + '</div>';
 
     var rows = ks.slice(0, 3).map(function (s) {
       var p = score(s);
@@ -389,7 +389,7 @@
             (levelLabel(_l.target_position) ? ' في ' + levelLabel(_l.target_position) : '');
           parentSentence = parentSentenceAr({
             targetLabel: _tgt, total: _l.total_attempts, indep: _l.independent_count,
-            prompted: _l.prompted_count, durationSec: _l.actual_duration_sec || 0
+            prompted: _l.prompted_count, split: splitOfRow(_l), durationSec: _l.actual_duration_sec || 0
           });
         } else {
           parentSentence = 'لسه مفيش جلسة مسجّلة لطفلك.';
@@ -431,7 +431,7 @@
         '<p style="margin:0;font-size:0.85rem"><span class="num">' + (c.age ? yearsAr(c.age) : '—') + '</span></p></div>' +
       '<div class="parent-section text-center" style="border:2px solid var(--primary)">' +
         '<div style="font-size:2.8rem;font-weight:800;color:var(--primary)"><span class="num">' + esc(avg) + '%</span></div>' +
-        '<p style="margin:0">متوسط الدقة في الجلسات</p>' +
+        '<p style="margin:0">متوسط الصح المستقل في الجلسات</p>' +
         '<p style="font-size:0.75rem;color:var(--text-muted);margin:0"><span class="num">' + sessionsAr(sess.length) + '</span></p></div>' +
       '<div class="parent-section"><h4 style="margin:0 0 0.75rem;color:var(--primary)"><i class="fa-solid fa-trophy"></i> الهدف والإتقان</h4>' +
         '<div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-weight:700">/' + esc(snd) + '/ · ' + esc(levelLabel(lvl)) + '</span><span>' + esc(m.status) + '</span></div>' +
@@ -496,6 +496,7 @@
     var wp = score(s);
     var ip = indep(s);
     var dist = promptDist(s);
+    var sp = splitOfRow(s);
     var eb = errBreakdown(s);
     // السيناريو/القصة/التمييز مش مستويات إتقان، فمفيش حالة إتقان تتحسب عليهم.
     var nonMastery = ['scenario', 'story', 'minimal_pairs', 'semantic'].indexOf(String(level || '')) !== -1;
@@ -503,7 +504,7 @@
     var notes = String(s.notes || '').trim();
 
     var promptsArr = [];
-    ['independent', 'visual', 'verbal', 'tactile', 'full', 'wrong'].forEach(function (k) {
+    HELP_LEVELS.forEach(function (k) {
       if (dist[k]) {
         var lbl = (typeof PROMPT_LEVELS !== 'undefined' && PROMPT_LEVELS[k]) ? PROMPT_LEVELS[k].label : k;
         promptsArr.push(lbl + ' (' + dist[k] + ')');
@@ -530,12 +531,12 @@
     var S = '<p style="margin-bottom:8px;"><strong>هدف الجلسة:</strong> ' + escapeHTML(targetStr) + '</p>' +
       '<p style="margin-bottom:8px;"><strong>هدف الخطة المسجّل للطفل:</strong> ' + escapeHTML(planGoal) + (planMismatch ? ' <span style="color:#B45309">(مختلف عن هدف الجلسة — راجع الخطة قبل الاعتماد)</span>' : '') + '</p>' +
       '<p style="margin-bottom:8px;"><strong>الملاحظات السريرية:</strong> ' + (escapeHTML(notes) || 'لا توجد ملاحظات إضافية.') + '</p>' +
-      '<p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الدقة. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>';
+      '<p style="margin-bottom:0;font-size:.78rem;color:#64748B">التفاعل والمزاج ما بيتقاسوش من نسبة الصح. لو محتاجهم في التقرير، اكتبهم في الملاحظات.</p>';
     // مسودة الأهداف والأرقام: بتتولّد من بيانات الجلسة نفسها (بدون أي API)، والأخصائي يعدّلها
     var _draftDist = (typeof dist === 'object' && dist) ? dist : {};
     var _draft = (typeof objectiveDraftAr === 'function') ? objectiveDraftAr({
       targetLabel: targetStr, kidName: (kid && kid.name) || '', total: total, indep: ind, prompted: prompted,
-      dist: _draftDist, errorText: errText, errorBreakdown: eb, durationSec: dur, dateLabel: (s.created_at ? fullDate(s.created_at) : formatArDate(new Date()))
+      dist: _draftDist, split: sp, errorText: errText, errorBreakdown: eb, durationSec: dur, dateLabel: (s.created_at ? fullDate(s.created_at) : formatArDate(new Date()))
     }) : '';
     var O = (_draft ? '<div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:10px 12px;margin-bottom:10px">' +
       '<div style="font-size:.74rem;font-weight:800;color:#0F766E;margin-bottom:4px">مسودة تلقائية من أرقام الجلسة — راجعها وكمّلها</div>' +
@@ -543,10 +544,7 @@
       '<table style="width:100%; border-collapse: collapse; margin-top: 5px;">' +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0; width: 40%;"><strong>الهدف:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(targetStr) + '</td></tr>' +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>إجمالي المحاولات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + total + '</td></tr>' +
-      '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات المستقلة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + ind + ' (استقلال ' + ip + '%)</td></tr>' +
-      '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>نسبة النجاح المرجّحة:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + wp + '% (أوزان التلميحات: 100/75/50/25/0/0)</td></tr>' +
-      '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>المحاولات بتلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + prompted + '</td></tr>' +
-      '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>توزيع التلميحات:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(promptsText) + '</td></tr>' +
+      splitRowsHtml(sp) +
       '<tr><td style="padding:8px; border-bottom:1px solid #E2E8F0;"><strong>أنواع الأخطاء:</strong></td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">' + escapeHTML(errText) + '</td></tr>' +
       '</table>';
     // أرقام القسم كله عربية-هندية (المسودة والجدول) — الجدول بيتولّد آلياً فمفيش خطر على نص المستخدم.
@@ -560,7 +558,7 @@
       : 'تُحسب عبر جلستين في يومين مختلفين بنسبة ≥80%، وكل جلسة ≥' + minT + ' محاولات');
     var A = '<p style="margin-bottom:8px;"><strong>حالة الإتقان:</strong> ' + escapeHTML(masteryLine) + '</p>' +
       shortNote +
-      '<p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> نسبة النجاح المرجّحة ' + wp + '%، ونسبة الاستقلال ' + ip + '%. ' + (wp >= 80 ? 'أداء قوي في هذه الجلسة.' : 'يحتاج إلى تعديل التلميحات أو تبسيط المستوى.') + '</p>' +
+      '<p style="margin-bottom:8px;"><strong>تحليل الأداء:</strong> ' + splitSentenceAr(sp) + '. ' + (ip >= 80 ? 'استقلال قوي في هذه الجلسة.' : 'يحتاج إلى تقليل المساعدة أو تبسيط المستوى.') + '</p>' +
       '<p style="margin-bottom:0;"><strong>التقييم الوظيفي (ICF):</strong> غير مقيس — أثر الهدف على مشاركة الطفل في البيت والمدرسة يُكتب في الملاحظات السريرية لما يتلاحظ.</p>';
     var nxt = (m && m.mastered) ? nextLevel(level) : level;
     var actionText = nonMastery
@@ -573,11 +571,11 @@
 
     var soapText = '📋 تقرير جلسة (SOAP)\n\n👤 الطفل: ' + (kid.name || '—') + '\n📅 التاريخ: ' + (s.created_at ? fullDate(s.created_at) : '—') +
       '\n⏱️ المدة: ' + durationAr(dur) +
-      '\n\n🟢 S:\n- ' + (notes || 'لا يوجد') + '\n\n🔵 O:\n- الهدف: ' + targetStr + '\n- المحاولات: ' + total + ' (مستقل: ' + ind + ' | تلميحات: ' + prompted + ')' +
-      '\n- نسبة النجاح المرجّحة: ' + wp + '%\n- نسبة الاستقلال: ' + ip + '%\n- التلميحات: ' + promptsText + '\n- الأخطاء: ' + errText +
+      '\n\n🟢 S:\n- ' + (notes || 'لا يوجد') + '\n\n🔵 O:\n- الهدف: ' + targetStr + '\n- المحاولات: ' + total +
+      '\n' + splitSoapText(sp) + '\n- أنواع الأخطاء: ' + errText +
       '\n\n🟡 A:\n- الإتقان: ' + (m ? m.status : '—') + (total < minT ? '\n- ملاحظة: الجلسة أقل من ' + minT + ' محاولات، فمش هتتحسب في الإتقان.' : '') +
       '\n\n🔴 P:\n- الإجراء: ' + ((m && m.mastered) ? 'الانتقال' : 'الاستمرار') + '\n- التعميم: موقف واحد بره العيادة\n- الواجب: ' + hw.text;
-    var wa = '👋 تقرير ' + (kid.name || '') + ':\n🎯 ' + targetStr + '\n📊 ' + attemptsAr(total) + '\n✅ نسبة النجاح: ' + wp + '%\n💡 تلميحات: ' + prompted + '\n📝 ' + (notes || 'لا توجد ملاحظات');
+    var wa = '👋 تقرير ' + (kid.name || '') + ':\n🎯 ' + targetStr + '\n📊 ' + attemptsAr(total) + '\n✅ ' + splitSentenceAr(sp) + '\n📝 ' + (notes || 'لا توجد ملاحظات');
 
     return { kid: kid, S: S, O: O, A: A, P: P, soap: soapText, wa: wa, dur: dur, total: total, wp: wp, ip: ip, mastery: m, sound: sound, level: level, nextLevel: nxt };
   }
