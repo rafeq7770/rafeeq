@@ -1,8 +1,10 @@
 /* ============================================================
    word-photos.js — رفيق | صور فوتوغرافية للكلمات (عيّنة صوت /ل/)
-   كل صورة هنا مرخّصة للاستخدام التجاري (Unsplash License) — مفيش
-   أي مجموعة رموز غير تجارية. السجل الكامل مع المصدر والمصوّر
-   والترخيص وتاريخ التنزيل: assets/words/manifest.json
+   الدفعة الأولى (13) من Unsplash License، والدفعة التانية (30) من
+   Openverse (Flickr/Wikimedia) بتراخيص CC0 / Public Domain / CC BY / CC BY-SA.
+   السجل الكامل مع المصدر والمصوّر والترخيص وتاريخ التنزيل:
+   assets/words/manifest.json — وقرارات الكلمات اللي فضلت رمز:
+   assets/words/photo-decisions.json
    الطبقة دي عرض بس: ما بتغيّرش أي بيانات، ولو الكلمة مالها صورة
    بترجع للـemoji زي الأول.
    ============================================================ */
@@ -54,10 +56,7 @@
     'كاس': { p: 'assets/words/cards/9b755c4a3c.webp', by: 'Dr Jean Fortunet', src: 'https://commons.wikimedia.org/wiki/File%3AFasting_4-Fasting-a-glass-of-water-on-an-empty-plate.jpg', lic: 'CC BY-SA 3.0' },
     'رمل': { p: 'assets/words/cards/d3a5cb7181.webp', by: 'Giles Laurent', src: 'https://commons.wikimedia.org/wiki/File%3A006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg', lic: 'CC BY-SA 4.0' },
     'كيس': { p: 'assets/words/cards/9cbbb303dd.webp', by: 'Jeffrey Beall', src: 'https://www.flickr.com/photos/31437555@N00/4436331373', lic: 'BY-SA 2.0' },
-    'سور': { p: 'assets/words/cards/5fe6ab7494.webp', by: 'bartoszjanusz', src: 'https://www.flickr.com/photos/68782296@N04/6344746584', lic: 'CC0 1.0' },
-    'توب': { p: 'assets/words/cards/5f2c12fb20.webp', by: 'Sean MacEntee', src: 'https://www.flickr.com/photos/18090920@N07/16093676127', lic: 'BY 2.0' },
     'سكر': { p: 'assets/words/cards/33aa80f160.webp', by: 'rockindave1', src: 'https://www.flickr.com/photos/63723146@N08/7164573186', lic: 'BY 2.0' },
-    'سحاب': { p: 'assets/words/cards/f8ebf87e66.webp', by: 'D Coetzee', src: 'https://www.flickr.com/photos/29507259@N02/3527136781', lic: 'CC0 1.0' },
     'بطة': { p: 'assets/words/cards/b49854cd29.webp', by: 'John-Morgan', src: 'https://www.flickr.com/photos/24742305@N00/4204877203', lic: 'BY 2.0' },
     'باب': { p: 'assets/words/cards/92eac274be.webp', by: 'Smabs Sputzer (1956-2017)', src: 'https://www.flickr.com/photos/10413717@N08/6905238415', lic: 'BY 2.0' },
     'بالون': { p: 'assets/words/cards/8a1331704e.webp', by: 'spemone', src: 'https://stocksnap.io/photo/balloon-colorful-LKSL191V5M', lic: 'CC0 1.0' },
@@ -116,7 +115,6 @@
     'شوكولاتة': { p: 'assets/words/cards/abe3eca656.webp', by: 'osde8info', src: 'https://www.flickr.com/photos/8764442@N07/7954246588', lic: 'BY-SA 2.0' },
     'نمر': { p: 'assets/words/cards/1f07898a3f.webp', by: "Mathias Appel", src: 'https://commons.wikimedia.org/w/index.php?curid=148396462', lic: 'CC0 1.0' },
     'جبل': { p: 'assets/words/cards/dc3fca46d3.webp', by: "VincentD'Amico", src: 'https://www.flickr.com/photos/58917221@N08/16189880796', lic: 'CC BY 2.0' },
-    'نيل': { p: 'assets/words/cards/b9a2d7fa07.webp', by: "shaimaa ahmed saleh from egypt", src: 'https://commons.wikimedia.org/w/index.php?curid=10266058', lic: 'CC BY-SA 2.0' },
     'أرنب': { p: 'assets/words/cards/b74ee57acc.webp', by: 'KevinJump', src: 'https://www.flickr.com/photos/84199233@N00/2425318471', lic: 'BY 2.0' },
     'عنب': { p: 'assets/words/cards/b6256aea4b.webp', by: 'elements_of_this_world', src: 'https://www.flickr.com/photos/135717563@N05/30127815198', lic: 'BY 2.0' },
     'تمر': { p: 'assets/words/cards/406154ebd8.webp', by: 'storebukkebruse', src: 'https://www.flickr.com/photos/8536261@N07/7837744436', lic: 'BY 2.0' },
@@ -144,8 +142,6 @@
     'نمل': { p: 'assets/words/cards/8892f3591d.webp', by: 'spotter_nl', src: 'https://www.flickr.com/photos/30733371@N00/28671685151', lic: 'BY 2.0' },
     'جبل': { p: 'assets/words/cards/dc3fca46d3.webp', by: "VincentD'Amico", src: 'https://www.flickr.com/photos/58917221@N08/16189880796', lic: 'CC BY 2.0' },
     'ليل': { p: 'assets/words/cards/1e20364884.webp', by: 'Michael J. Bennett', src: 'https://commons.wikimedia.org/w/index.php?curid=26017472', lic: 'BY-SA 3.0' },
-    'نيل': { p: 'assets/words/cards/b9a2d7fa07.webp', by: "shaimaa ahmed saleh from egypt", src: 'https://commons.wikimedia.org/w/index.php?curid=10266058', lic: 'CC BY-SA 2.0' },
-    'تين': { p: 'assets/words/cards/1cd5063eeb.webp', by: "katerha", src: 'https://www.flickr.com/photos/8489692@N03/9634120507', lic: 'CC BY 2.0' },
     'جمل': { p: 'assets/words/cards/da970cf447.webp', by: 'xikita', src: 'https://www.flickr.com/photos/77361856@N00/48647105', lic: 'CC BY 2.0' },
     'قلب': { p: 'assets/words/cards/e7796c01c2.webp', by: 'homegets.com', src: 'https://www.flickr.com/photos/141436406@N04/49503371862', lic: 'CC BY 2.0' },
     'بقر': { p: 'assets/words/cards/a4929a2819.webp', by: 'tom-oneill', src: 'https://www.flickr.com/photos/134842423@N07/44213301854', lic: 'BY 2.0' },
@@ -201,9 +197,6 @@
     'ساندوتش': { p: 'assets/words/cards/4bd5112dce.webp', by: 'adactio', src: 'https://www.flickr.com/photos/74105777@N00/78755315', lic: 'BY 2.0' },
     'قفاز': { p: 'assets/words/cards/dab597c901.webp', by: 'el cajon yacht club', src: 'https://www.flickr.com/photos/60944636@N00/41485371462', lic: 'BY 2.0' },
     'أكل': { p: 'assets/words/cards/7eb9f52034.webp', by: 'Sean MacEntee', src: 'https://www.flickr.com/photos/18090920@N07/21936418155', lic: 'BY 2.0' },
-    'شمع': { p: 'assets/words/cards/d09b0fd619.webp', by: 'spcbrass', src: 'https://www.flickr.com/photos/14347196@N00/4744175365', lic: 'BY-SA 2.0' },
-    'ماس': { p: 'assets/words/cards/b391e49e6e.webp', by: 'Jeffrey Beall', src: 'https://www.flickr.com/photos/31437555@N00/8476801743', lic: 'BY-SA 2.0' },
-    'زهر': { p: 'assets/words/cards/44cec3770e.webp', by: 'Sheba Also 18 Million Views', src: 'https://www.flickr.com/photos/34534185@N00/120196332', lic: 'BY-SA 2.0' },
     'فستان': { p: 'assets/words/cards/cf17c99701.webp', by: 'be creator', src: 'https://www.flickr.com/photos/119678691@N02/29055595412', lic: 'BY 2.0' },
     'رمان': { p: 'assets/words/cards/a041a5a1ed.webp', by: 'ahisgett', src: 'https://www.flickr.com/photos/37804979@N00/3977642274', lic: 'BY 2.0' },
     'خروف': { p: 'assets/words/cards/3f17d3cab0.webp', by: 'Gaspa', src: 'https://www.flickr.com/photos/20945389@N00/294629918', lic: 'BY 2.0' },
@@ -229,7 +222,6 @@
     'سحابة': { p: 'assets/words/cards/c53fa93093.webp', by: 'JeepersMedia', src: 'https://www.flickr.com/photos/39160147@N03/13933231897', lic: 'BY 2.0' },
     'ملح': { p: 'assets/words/cards/cc7aaf2cbd.webp', by: 'SoraZG', src: 'https://www.flickr.com/photos/11939863@N08/3794105536', lic: 'BY 2.0' },
     'صمغ': { p: 'assets/words/cards/9af4ac36c0.webp', by: 'Molly DG', src: 'https://www.flickr.com/photos/54400117@N03/5069080676', lic: 'BY 2.0' },
-    'سوق': { p: 'assets/words/cards/95081a1f86.webp', by: 'dungodung', src: 'https://www.flickr.com/photos/16953270@N00/2715600222', lic: 'BY-SA 2.0' },
     'بامية': { p: 'assets/words/cards/8c75920592.webp', by: 'Todd Dwyer', src: 'https://www.flickr.com/photos/36813683@N03/5705422092', lic: 'BY-SA 2.0' },
     'حمام': { p: 'assets/words/cards/3e0e8dcecd.webp', by: 'Becky Matsubara', src: 'https://www.flickr.com/photos/130819719@N05/35684561906', lic: 'BY 2.0' },
     'ثوب': { p: 'assets/words/cards/838964db51.webp', by: 'Ammar Hassan', src: 'https://commons.wikimedia.org/w/index.php?curid=135288701', lic: 'BY 2.0' },
@@ -249,7 +241,6 @@
     'حلاق': { p: 'assets/words/cards/c15f4b1d42.webp', by: 'tja', src: 'https://www.flickr.com/photos/73993204@N00/3059873506', lic: 'BY 2.0' },
     'راديو': { p: 'assets/words/cards/88e5938d63.webp', by: 'PoloGoomba', src: 'https://www.flickr.com/photos/22293491@N07/3395483300', lic: 'BY 2.0' },
     'قبقاب': { p: 'assets/words/cards/dbe3adaebe.webp', by: 'DJM Photos', src: 'https://www.flickr.com/photos/136371668@N06/21522642598', lic: 'BY 2.0' },
-    'سبع': { p: 'assets/words/cards/f222c6349f.webp', by: 'Yagan Kiely', src: 'https://www.flickr.com/photos/26320335@N06/4006895689', lic: 'BY-SA 2.0' },
     'قميص': { p: 'assets/words/cards/d7f2049323.webp', by: 'ichigonotsukikage', src: 'https://www.flickr.com/photos/27902937@N00/2460566811', lic: 'BY 2.0' },
     'أثاث': { p: 'assets/words/cards/6a0d184271.webp', by: 'librariantiff', src: 'https://www.flickr.com/photos/49483751@N02/35130620894', lic: 'BY-SA 2.0' },
     'تاج': { p: 'assets/words/cards/42138206df.webp', by: 'archer10 (Dennis)', src: 'https://www.flickr.com/photos/22490717@N02/3996177146', lic: 'BY-SA 2.0' },
@@ -272,6 +263,36 @@
     'صيف': { p: 'assets/words/cards/e30d83df57.webp', by: 'Sean MacEntee', src: 'https://www.flickr.com/photos/18090920@N07/14372113941', lic: 'BY 2.0' },
     'حج': { p: 'assets/words/cards/6e2dbe0676.webp', by: 'Al Jazeera English', src: 'https://www.flickr.com/photos/32834977@N03/4131098106', lic: 'BY-SA 2.0' },
     'تمساح': { p: 'assets/words/cards/6d3f335f18.webp', by: 'Wikimedia Commons', src: 'https://commons.wikimedia.org/wiki/File:Mugger_crocodile_(Crocodylus_palustris)_Gal_Oya.jpg', lic: 'CC BY-SA 4.0' },
+    'بيت': { p: 'assets/words/cards/7d7b96a3b2.webp', by: "teofilo", src: 'https://www.flickr.com/photos/72558920@N00/2780746079', lic: 'CC BY' },
+    'ثور': { p: 'assets/words/cards/eff6dc1224.webp', by: "steve p2008", src: 'https://www.flickr.com/photos/32558319@N03/3562536507', lic: 'CC BY' },
+    'مثلث': { p: 'assets/words/cards/21c3a30017.webp', by: "Dmitry Djouce", src: 'https://www.flickr.com/photos/46721940@N00/272393590', lic: 'CC BY' },
+    'شيخ': { p: 'assets/words/cards/e626c41c68.webp', by: "moyerphotos", src: 'https://www.flickr.com/photos/33283655@N02/4120903977', lic: 'CC BY' },
+    'دكتور': { p: 'assets/words/cards/fa741d8cb3.webp', by: "Jonas B", src: 'https://www.flickr.com/photos/14738242@N00/2261010883', lic: 'CC BY' },
+    'جزرة': { p: 'assets/words/cards/d123f8f664.webp', by: "color line", src: 'https://www.flickr.com/photos/36131061@N00/35819369', lic: 'CC BY' },
+    'بصل': { p: 'assets/words/cards/0e47d47535.webp', by: "JeepersMedia", src: 'https://www.flickr.com/photos/39160147@N03/16078327962', lic: 'CC BY' },
+    'بيضة': { p: 'assets/words/cards/d376353cd4.webp', by: "John-Morgan", src: 'https://www.flickr.com/photos/24742305@N00/4634923304', lic: 'CC BY' },
+    'منظار': { p: 'assets/words/cards/a0aeac174a.webp', by: "Dana Beveridge", src: 'https://www.flickr.com/photos/21832592@N05/4857071188', lic: 'CC BY' },
+    'عربية': { p: 'assets/words/cards/7191c8d0e6.webp', by: "Prayitno / Thank you for (12 millions +) view", src: 'https://www.flickr.com/photos/34128007@N04/5749995251', lic: 'CC BY' },
+    'شارع': { p: 'assets/words/cards/0d5f961e1a.webp', by: "markhillary", src: 'https://www.flickr.com/photos/56087830@N00/3228664132', lic: 'CC BY' },
+    'حرف': { p: 'assets/words/cards/62fba406a8.webp', by: "SeeMidTN.com (aka Brent)", src: 'https://www.flickr.com/photos/94502827@N00/107105718', lic: 'CC BY' },
+    'ماما': { p: 'assets/words/cards/08f7b6715b.webp', by: "asim chaudhuri(anurupa_chowdhury_yahoo.co.in", src: 'https://www.flickr.com/photos/11587757@N07/5821685822', lic: 'CC BY' },
+    'فم': { p: 'assets/words/cards/527ffd409f.webp', by: "Monkieyes", src: 'https://www.flickr.com/photos/8659136@N05/542896538', lic: 'CC BY' },
+    'جوافة': { p: 'assets/words/cards/ce324e0626.webp', by: "Vegan Feast Catering", src: 'https://www.flickr.com/photos/25128194@N02/4485581698', lic: 'CC BY' },
+    'نادي': { p: 'assets/words/cards/f167d35dbe.webp', by: "Gareth1953 All Right Now", src: 'https://www.flickr.com/photos/40837632@N05/16333115187', lic: 'CC BY' },
+    'دربكة': { p: 'assets/words/cards/870d0ca9db.webp', by: "YannickWhee", src: 'https://www.flickr.com/photos/143309222@N07/28915068650', lic: 'CC BY' },
+    'صالة': { p: 'assets/words/cards/12a96c8d71.webp', by: "The Pug Father", src: 'https://www.flickr.com/photos/76929828@N00/1394346975', lic: 'CC BY' },
+    'لبس': { p: 'assets/words/cards/a99b14cfe2.webp', by: "JD Hancock", src: 'https://www.flickr.com/photos/83346641@N00/3167651092', lic: 'CC BY' },
+    'هدوم': { p: 'assets/words/cards/584d7fa66e.webp', by: "neyugnd", src: 'https://www.flickr.com/photos/59343576@N00/220435848', lic: 'CC BY' },
+    'موبايل': { p: 'assets/words/cards/3193ba358f.webp', by: "believekevin", src: 'https://www.flickr.com/photos/63313714@N00/4828740096', lic: 'CC BY' },
+    'وش': { p: 'assets/words/cards/6e31c57512.webp', by: "svintus2010", src: 'https://www.flickr.com/photos/49601746@N04/4548488065', lic: 'CC BY' },
+    'ضرس': { p: 'assets/words/cards/cc3c1f2673.webp', by: "Jenn Durfey", src: 'https://www.flickr.com/photos/52498245@N03/5204477142', lic: 'CC BY' },
+    'خط': { p: 'assets/words/cards/409dda0e96.webp', by: "bjohnson", src: 'https://www.flickr.com/photos/37996631033@N01/189136513', lic: 'CC BY SA ' },
+    'ظهر': { p: 'assets/words/cards/bf6b1901e2.webp', by: "stevendamron", src: 'https://www.flickr.com/photos/97719890@N00/3962078743', lic: 'CC BY' },
+    'نقطة': { p: 'assets/words/cards/8486ed9d1f.webp', by: "Håkan Dahlström", src: 'https://www.flickr.com/photos/93755244@N00/4601580531', lic: 'CC BY' },
+    'ملك': { p: 'assets/words/cards/d1becfd301.webp', by: "trainjason", src: 'https://www.flickr.com/photos/98004108@N03/9195944224', lic: 'CC BY' },
+    'بنطلون': { p: 'assets/words/cards/da3dbeddd6.webp', by: "crayolarabbit", src: 'https://www.flickr.com/photos/94464290@N00/859798792', lic: 'CC BY SA ' },
+    'سن': { p: 'assets/words/cards/68d7b0101b.webp', by: "No machine-readable author provided. Gleam~commonswiki assumed (based on copyright claims).", src: 'https://commons.wikimedia.org/w/index.php?curid=1180645', lic: 'CC BY SA ' },
+    'كورة': { p: 'assets/words/cards/3cc3fc3a83.webp', by: "mags20_eb", src: 'https://www.flickr.com/photos/16937950@N05/5083218589', lic: 'CC BY SA ' },
   };
   Object.keys(CARDS).forEach(function (k) { PHOTOS[k] = CARDS[k]; });
 
