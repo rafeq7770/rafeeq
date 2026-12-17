@@ -2189,9 +2189,9 @@ function switchAuthMode(m){authMode=m;const tl=document.getElementById('tab-logi
 async function handleAuth(){
     const email=document.getElementById('auth-email').value.trim(),pass=document.getElementById('auth-password').value.trim(),name=document.getElementById('auth-name').value.trim();
     if(authMode==='signup'){var _emErr=(typeof emailShapeError==='function')?emailShapeError(email):'';if(_emErr)return showAuthError(_emErr);}
-    else if(!email||!email.includes('@'))return showAuthError('إيميل غير صحيح');
-    if(!pass||pass.length<8)return showAuthError('كلمة المرور 8 أحرف على الأقل');
-    if(!/\d/.test(pass))return showAuthError('لازم رقم واحد على الأقل');
+    else if(!email||!email.includes('@'))return showAuthError('الإيميل ده مش مظبوط — شوفه تاني.');
+    if(!pass||pass.length<8)return showAuthError('كلمة المرور قصيرة — 8 حروف على الأقل.');
+    if(!/\d/.test(pass))return showAuthError('كلمة المرور محتاجة رقم على الأقل.');
     const btn=document.getElementById('btn-auth'),old=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>...';btn.disabled=true;
     try{var _eb=document.getElementById('auth-error');if(_eb)_eb.style.display='none'}catch(e){}
     try{

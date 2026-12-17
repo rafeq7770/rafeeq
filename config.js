@@ -103,21 +103,21 @@ function getSessionTrials(s){
 //    وsubdomains مقبولة: name@mail.example.co.uk
 function emailShapeError(email){
     var v=String(email==null?'':email).trim();
-    if(!v)return 'اكتب الإيميل الأول';
-    if(/\s/.test(v))return 'الإيميل مش فيه مسافات — اكتبه كله ورا بعضه';
+    if(!v)return 'اكتب إيميلك الأول.';
+    if(/\s/.test(v))return 'الإيميل مش فيه مسافات — اكتبه كله ورا بعضه.';
     var parts=v.split('@');
-    if(parts.length!==2)return 'الإيميل لازم يكون فيه @ واحدة بس، زي name@gmail.com';
+    if(parts.length!==2)return 'الإيميل ناقصه @ أو فيه أكتر من واحدة — شوفه تاني.';
     var local=parts[0],dom=parts[1];
-    if(!local)return 'الإيميل ناقص الاسم اللي قبل @ — زي name@gmail.com';
-    if(/^\.|\.$|\.\./.test(local))return 'قبل @ فيه نقطة زيادة — زي name@gmail.com';
-    if(!dom)return 'الإيميل ناقصه الجزء اللي بعد @ — زي gmail.com';
-    if(/^\.|\.$|\.\./.test(dom))return 'بعد @ فيه نقطة زيادة — زي gmail.com';
+    if(!local)return 'الإيميل ناقصه الاسم اللي قبل @.';
+    if(/^\.|\.$|\.\./.test(local))return 'الإيميل فيه نقطة زيادة — شوفه تاني.';
+    if(!dom)return 'الإيميل ناقصه الجزء اللي بعد @.';
+    if(/^\.|\.$|\.\./.test(dom))return 'الإيميل فيه نقطة زيادة بعد @ — شوفه تاني.';
     var labels=dom.split('.');
-    if(labels.length<2)return 'بعد @ لازم يكون فيه نقطة وامتداد، زي gmail.com';
+    if(labels.length<2)return 'الإيميل ناقصه الجزء الأخير بعد النقطة، زي gmail.com.';
     var tld=labels[labels.length-1];
-    if(!/^[A-Za-z]{2,24}$/.test(tld))return 'بعد النقطة الأخيرة لازم يكون امتداد الموقع بحروف بس (زي com أو net). الأرقام أو نقطة زيادة بعد الامتداد بتخلي الإيميل مش صحيح';
+    if(!/^[A-Za-z]{2,24}$/.test(tld))try{console.warn('[rafeeq] email tld invalid:',tld)}catch(_){};return 'الإيميل ده مش مظبوط — شوفه تاني، غالباً فيه حرف زيادة أو ناقص.';
     for(var i=0;i<labels.length;i++){
-        if(!/^[A-Za-z0-9-]{1,63}$/.test(labels[i]))return 'فيه جزء في الدومين مش صح — الدومين بيبقى حروف وأرقام وشرطة بس';
+        if(!/^[A-Za-z0-9-]{1,63}$/.test(labels[i]))return 'الإيميل فيه حرف مش مسموح — شوفه تاني.';
     }
     return '';
 }
