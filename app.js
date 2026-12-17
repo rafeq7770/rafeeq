@@ -132,6 +132,23 @@ function getMasteryStatus(cid,snd,lvl){
 }
 function updateHierarchyStatus(){const k=document.getElementById('session-kid-select')?.value,s=document.getElementById('session-sound-select')?.value,l=document.getElementById('session-level-select')?.value;if(!k||!s||!l)return;const m=getMasteryStatus(k,s,l),el=document.getElementById('mastery-info');if(!el)return;let r=m.mastered?'✅ إتقان تدريبي — تحقق من التعميم خارج العيادة والثبات بعد التوقف قبل الانتقال':m.count>=1?'📈 استمر حتى جلستين مستقلتين في يومين مختلفين':'💡 جرب تلميحات أكثر';el.style.cssText=`background:${m.mastered?'#f0fdf4':'#f0f9ff'};border-right:4px solid ${m.mastered?'var(--secondary)':'var(--primary)'};color:${m.mastered?'#166534':'#0369a1'};padding:0.75rem;border-radius:12px;margin-bottom:1rem;font-size:0.85rem;display:block`;el.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><strong>الإتقان:</strong> <span>${m.status}</span></div><div style="font-size:0.8rem;background:rgba(255,255,255,0.5);padding:0.5rem;border-radius:8px">${r}</div>`}
 
+async function markTrialExpired(){
+    if(!userProfile||userProfile.subscription_status!=='trial')return;
+    userProfile.subscription_status='expired';
+    try{await sb.rpc('expire_due_trials')}catch(e){}
+    showExpiredScreenOnce();
+}
+function showExpiredScreenOnce(){
+    if(sessionStorage.getItem('raf_expired_seen'))return;
+    sessionStorage.setItem('raf_expired_seen','1');
+    openModal('expired-modal');
+}
+function showTrialEndingOnce(daysLeft){
+    if(sessionStorage.getItem('raf_trial_warn_seen'))return;
+    sessionStorage.setItem('raf_trial_warn_seen','1');
+    const el=document.getElementById('trial-warn-days'); if(el)el.innerText=daysLeft;
+    openModal('trial-ending-modal');
+}
 function updateUI(){
     const greetingEl = document.getElementById('user-greeting');
     if(greetingEl) greetingEl.innerText=`مرحباً، ${currentUser?.user_metadata?.name||userProfile?.name||'دكتور'} 👋`;
@@ -142,10 +159,12 @@ function updateUI(){
         const daysLeft=Math.max(0,Math.ceil((endDate-new Date())/(1000*60*60*24)));
         const td = document.getElementById('trial-days'); if(td) td.innerText=daysLeft;
         if(st) st.innerText='فترة تجريبية';
-        if(daysLeft<=0){setTimeout(()=>{showToast('انتهت فترة التجربة','error');openModal('paywall-modal')},1000)}
+        if(daysLeft<=0){markTrialExpired()}
+        else if(daysLeft<=2){setTimeout(()=>showTrialEndingOnce(daysLeft),800)}
     }else{
         document.getElementById('trial-banner')?.classList.add('hidden');
-        if(st) st.innerText=userProfile?.subscription_status==='active'?'✅ نشط':'غير مفعل';
+        if(st) st.innerText=userProfile?.subscription_status==='active'?'✅ نشط':(userProfile?.subscription_status==='expired'?'انتهت التجربة':'غير مفعل');
+        if(userProfile?.subscription_status==='expired'){setTimeout(()=>showExpiredScreenOnce(),600)}
     }
     const ss = document.getElementById('stat-sessions'); if(ss) ss.innerText=sessions.length;
     const avg=sessions.length?Math.round(sessions.reduce((a,b)=>a+((b.independent_count||b.correct_count||0)/Math.max(1,b.total_attempts)*100),0)/sessions.length):0;
@@ -612,6 +631,7 @@ async function verifyAdmin(){
     closeModal('admin-login-modal');loadAdminData();openModal('admin-dashboard-modal');
 }
 async function loadAdminData(){
+    try{await sb.rpc('expire_due_trials')}catch(e){}
     if(!(await checkAdminAccess())) return showToast('غير مصرح', 'error');
     document.getElementById('admin-content').innerHTML='<div style="text-align:center;padding:2rem"><i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:var(--primary)"></i></div>';try{const{data:t}=await sb.from('therapists').select('*');adminAllTherapists=t||[];const{data:p}=await sb.from('payment_requests').select('*');adminAllPayments=p||[];document.getElementById('adm-stat-total').innerText=adminAllTherapists.length;document.getElementById('adm-stat-active').innerText=adminAllTherapists.filter(x=>x.subscription_status==='active').length;document.getElementById('adm-stat-trial').innerText=adminAllTherapists.filter(x=>x.subscription_status==='trial').length;document.getElementById('adm-stat-pending').innerText=adminAllPayments.filter(x=>x.status==='pending').length;renderAdminTab()}catch(e){document.getElementById('admin-content').innerHTML=`<div style="text-align:center;padding:2rem;color:var(--danger)">${e.message}</div>`}}
 function switchAdminTab(t){adminCurrentTab=t;document.querySelectorAll('.adm-tab').forEach(x=>{x.style.color='var(--text-muted)';x.style.borderBottom='3px solid transparent'});const a=document.querySelector(`.adm-tab[data-admtab="${t}"]`);if(a){a.style.color='var(--primary)';a.style.borderBottom='3px solid var(--primary)'}renderAdminTab()}

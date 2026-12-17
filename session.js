@@ -76,6 +76,8 @@ function wordPool(sound,level){
 }
 
 function startSession(){
+    if(userProfile&&userProfile.subscription_status==='expired'){showToast('التجربة انتهت — الحساب للقراءة فقط','error');try{showExpiredScreenOnce()}catch(e){}return}
+
     const p=document.getElementById('session-protocol-select').value;
     if(p==='minimal_pairs'&&currentSessionMode==='articulation')return startMinimalPairsSession();
     const kidId=document.getElementById('session-kid-select').value;if(!kidId)return showToast('اختر طفلاً','error');
@@ -273,7 +275,7 @@ function renderMinimalPairsTrial(){
         box.appendChild(card);
     });
     box.classList.add('mp-container');
-    document.getElementById('game-score').innerText=`${currentSession.index} / ${currentSession.trials.length}`;
+    document.getElementById('game-score').innerText=`${currentSession.index+1} / ${currentSession.trials.length}`;
     speakWord(t.target.w);
 }
 
@@ -346,7 +348,7 @@ function renderTrial(){
         fdiv.textContent=frame;
         document.getElementById('game-word').appendChild(fdiv);
     }
-    document.getElementById('game-score').innerText=currentSession.isScenario?`${currentSession.scenarioName}: ${currentSession.index+1}/${currentSession.trials.length}`:currentSession.isStory?`${currentSession.storyTitle}: ${currentSession.index+1}/${currentSession.trials.length}`:`${currentSession.index} من ${currentSession.trials.length}`;
+    document.getElementById('game-score').innerText=currentSession.isScenario?`${currentSession.scenarioName}: ${currentSession.index+1}/${currentSession.trials.length}`:currentSession.isStory?`${currentSession.storyTitle}: ${currentSession.index+1}/${currentSession.trials.length}`:`${currentSession.index+1} من ${currentSession.trials.length}`;
     const lvl=HIERARCHY.find(h=>h.key===currentSession.level);
     {const _b=document.getElementById('game-level-badge');
      const _ic=currentSession.isStory||currentSession.isScenario?'📖':(lvl?lvl.icon:(currentSession.level==='semantic'?'🧠':''));
@@ -529,6 +531,7 @@ function parentSentenceAr(o){
 }
 
 async function finishSession(){
+    if(userProfile&&userProfile.subscription_status==='expired'){showToast('التجربة انتهت — الحساب للقراءة فقط','error');try{showExpiredScreenOnce()}catch(e){}return}
     if(currentSession.total===0){try{clearSessionDraft()}catch(e){}return navigateTo('home');}
     try{clearSessionDraft()}catch(e){}
     const total=currentSession.total,indep=currentSession.independent,prompted=currentSession.prompted;
@@ -1203,7 +1206,7 @@ function confirmAsrPrompt(p){document.getElementById('speech-result-modal')?.rem
 // ============ FOCUS / CLINIC ============
 function toggleFocusMode(){isFocusMode=!isFocusMode;const h=document.querySelector('.app-header'),n=document.querySelector('.bottom-nav'),b=document.getElementById('focus-btn');if(isFocusMode){h.style.display='none';n.style.display='none';b.innerHTML='<i class="fa-solid fa-compress"></i> إلغاء';b.style.background='var(--primary)';b.style.color='#fff'}else{h.style.display='flex';n.style.display='flex';b.innerHTML='<i class="fa-solid fa-expand"></i> تركيز';b.style.background='#fff';b.style.color='var(--primary)'}}
 function toggleClinicMode(){isClinicModeActive=!isClinicModeActive;const s=document.getElementById('clinic-mode-screen');if(isClinicModeActive){s.classList.remove('hidden');updateClinicDisplay()}else s.classList.add('hidden')}
-function updateClinicDisplay(){if(!isClinicModeActive)return;const t=currentSession.trials[currentSession.index];if(!t)return;document.getElementById('clinic-image').innerHTML=`<img src="${(typeof wordImageSrc==='function'?wordImageSrc(t.w,t.e):getTwemojiUrl(t.e||'🔤'))}" style="width:60%;height:60%;object-fit:contain">`;document.getElementById('clinic-word').innerText=t.w;document.getElementById('clinic-progress').innerText=`${currentSession.index} / ${currentSession.trials.length}`}
+function updateClinicDisplay(){if(!isClinicModeActive)return;const t=currentSession.trials[currentSession.index];if(!t)return;document.getElementById('clinic-image').innerHTML=`<img src="${(typeof wordImageSrc==='function'?wordImageSrc(t.w,t.e):getTwemojiUrl(t.e||'🔤'))}" style="width:60%;height:60%;object-fit:contain">`;document.getElementById('clinic-word').innerText=t.w;document.getElementById('clinic-progress').innerText=`${currentSession.index+1} / ${currentSession.trials.length}`}
 function clinicPrompt(l){handlePrompt(l);setTimeout(()=>updateClinicDisplay(),100)}
 
 // ============ VOICE COMMANDS ============
