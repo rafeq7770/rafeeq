@@ -7,7 +7,7 @@
 <meta name="description" content="رفيق بيسجّل كل محاولة في جلسة التخاطب بضغطة، وبيطلّع تقرير SOAP بالعربي في آخرها. 14 يوم مجاناً من غير بطاقة.">
 <meta property="og:title" content="رفيق — جلسة كاملة وتقرير جاهز">
 <meta property="og:description" content="تسجيل كل محاولة بضغطة، وتقرير SOAP جاهز في آخر الجلسة. 14 يوم مجاناً من غير بطاقة.">
-<meta property="og:image" content="https://rafeq7770.github.io/rafeeq/landing-session.png?v=2">
+<meta property="og:image" content="https://rafeqapp.pages.dev/landing-session.png?v=2">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230F766E%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22>ر</text></svg>">
@@ -72,19 +72,27 @@ footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;text-al
 footer .credit{color:#334155;font-weight:700}
 footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
 </style>
+<script>
+(function(){try{
+  var p=new URLSearchParams(location.search);
+  var src={page:location.pathname+(location.search?location.search:''),ref:document.referrer||'',utm:{},ts:new Date().toISOString()};
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){var v=p.get(k);if(v)src.utm[k]=String(v).slice(0,80)});
+  localStorage.setItem('rafeeq_source',JSON.stringify(src));
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
 
   <header>
     <div class="brand"><span class="dot">ر</span> رفيق</div>
-    <a class="login-link" href="https://rafeq7770.github.io/rafeeq/">الدخول</a>
+    <a class="login-link" href="https://rafeqapp.pages.dev/">الدخول</a>
   </header>
 
   <section class="hero">
     <h1>جلسة كاملة… وتقرير جاهز قبل ما الطفل يمشي</h1>
     <p class="lead">رفيق بيسجّل كل محاولة في الجلسة بضغطة واحدة، وبيطلّع تقرير SOAP بالعربي في آخرها. اتعمل لأخصائي التخاطب اللي بيشتغل لوحده.</p>
-    <a class="cta" href="https://rafeq7770.github.io/rafeeq/?signup=1">ابدأ 14 يوم مجاناً</a>
+    <a class="cta" href="https://rafeqapp.pages.dev/?signup=1">ابدأ 14 يوم مجاناً</a>
     <p class="micro">من غير بطاقة. من غير مكالمة. بتعمل حساب وبتدخل على طول.</p>
     <p class="price">بعد كده <b><span data-price>250</span> جنيه</b> في الشهر — وبتسيب وقت ما تحب.</p>
   </section>
@@ -132,7 +140,7 @@ footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--
   </section>
 
   <section class="end">
-    <a class="cta" href="https://rafeq7770.github.io/rafeeq/?signup=1">ابدأ 14 يوم مجاناً</a>
+    <a class="cta" href="https://rafeqapp.pages.dev/?signup=1">ابدأ 14 يوم مجاناً</a>
     <p class="note">بتعمل الحساب في دقيقة، وأول جلسة تجريبية جاهزة بعدها على طول.</p>
   </section>
 

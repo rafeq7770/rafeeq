@@ -2168,7 +2168,7 @@ async function handleAuth(){
             const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name:dn}}});
             if(error)throw error;
             if(data.user){
-                await sb.from('therapists').upsert({id:data.user.id,email:email,name:dn,subscription_status:'trial',trial_start:new Date().toISOString(),trial_end:new Date(Date.now()+14*24*60*60*1000).toISOString()});
+                await sb.from('therapists').upsert({id:data.user.id,email:email,name:dn,subscription_status:'trial',trial_start:new Date().toISOString(),trial_end:new Date(Date.now()+14*24*60*60*1000).toISOString(),signup_source:(function(){try{return JSON.parse(localStorage.getItem('rafeeq_source')||'null')}catch(e){return null}})()});
                 // ✅ تثبيت الإسناد وقت التسجيل (مش وقت الدفع) — RPC على السيرفر
                 if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);showToast('🎉 أهلاً بك!','success');await initApp();setTimeout(function(){try{trialOfferOpen()}catch(e){}},700)}
                 else{showToast('✅ راجع إيميلك','success');setTimeout(()=>{btn.innerHTML=old;btn.disabled=false;switchAuthMode('login')},4000);return}

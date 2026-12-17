@@ -33,6 +33,14 @@
     <link rel="stylesheet" href="brand-theme.css">
     <link rel="stylesheet" href="ui-v2.css">
     <link rel="stylesheet" href="assets/words/word-photos.css">
+<script>
+(function(){try{
+  var p=new URLSearchParams(location.search);
+  var src={page:location.pathname+(location.search?location.search:''),ref:document.referrer||'',utm:{},ts:new Date().toISOString()};
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){var v=p.get(k);if(v)src.utm[k]=String(v).slice(0,80)});
+  localStorage.setItem('rafeeq_source',JSON.stringify(src));
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="app-container" id="app-root">
