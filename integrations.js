@@ -517,7 +517,8 @@
     if (eb.distortion > 0) errList.push('تشويه (' + eb.distortion + ')');
     var _errTotal = (sp && typeof sp.error === 'number') ? sp.error : 0;
     var errText = errList.length ? errList.join(' | ')
-      : (_errTotal > 0 ? ('خطأ بدون تحديد نوع (' + _errTotal + ')') : 'لا توجد أخطاء مسجلة');
+      : (_errTotal > 0 ? ('خطأ بدون تحديد نوع (' + _errTotal + ')')
+        : ((sp && sp.notInd > 0) ? ('مفيش تفصيل مسجّل — ' + sp.notInd + ' بمساعدة أو خطأ') : 'لا توجد أخطاء مسجلة'));
     var hw = (nonMastery && typeof homeworkFor === 'function')
       ? { sound: sound, text: homeworkFor(sound, level), chips: [] }
       : homework(kid);
