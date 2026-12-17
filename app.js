@@ -2200,7 +2200,8 @@ async function handleAuth(){
             if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);await initApp();showToast('✅ أهلاً بعودتك!','success')}
         }
     }catch(err){
-        var _m=(err&&/invalid login|invalid credentials/i.test(err.message||''))?'الإيميل أو كلمة المرور غلط':humanError(err);
+        // لو الرسالة عربية فهي رسالة التطبيق نفسها — متتحولش لرسالة عامة.
+        var _m=(err&&/[\u0600-\u06FF]/.test(err.message||''))?err.message:humanError(err);
         showToast('❌ '+_m,'error');
         // رسالة داخل الشاشة نفسها: التوست مش باين في شاشة الدخول، وفشل صامت بيبان كأن التطبيق واقف.
         try{
@@ -2219,6 +2220,8 @@ async function handleAuth(){
 function trialOfferOpen(){
     try{
         if(document.getElementById('trial-offer'))return;
+        // متقاطعش الشغل اللي الشخص بيعمله: مفيش عرض فوق تقرير أو جلسة شغالة.
+        try{var _pg=(document.querySelector('.page.active')||{}).id||'';if(/report|session|progress/i.test(_pg))return}catch(e){}
         // العرض هو أول حاجة يشوفها — من غير ما تكون شاشة «أضف طفلك» واقفة وراه
         try{ if(typeof skipOnboarding==='function') skipOnboarding(); }catch(e){}
         var d=document.createElement('div');
