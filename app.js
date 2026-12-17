@@ -434,47 +434,6 @@ window.revokeParentToken=async function(id){
         openParentLinkPanel(id);
     }catch(e){showToast('تعذر الإلغاء: '+(e.message||''),'error')}
 };
-// حذف ملف الطفل: تأكيد باسم الطفل، وبعدها حذف نهائي من السيرفر.
-window.deleteKidFile=function(id){
-    const kid=(kids||[]).find(function(k){return String(k.id)===String(id)});
-    if(!kid)return;
-    if(currentUser&&currentUser.id==='demo-user')return showToast('وضع العرض — الحذف بيتنفذ على السيرفر','info');
-    const old=document.getElementById('kid-delete-panel');if(old)old.remove();
-    const d=document.createElement('div');
-    d.id='kid-delete-panel';d.className='modal-overlay active';d.style.zIndex='99997';
-    d.innerHTML='<div class="modal-content" style="max-width:420px;text-align:right">'+
-      '<h3 style="margin:0 0 8px">حذف ملف «'+escTxt(kid.name||'')+'»؟</h3>'+
-      '<p style="font-size:.86rem;color:#334155;line-height:1.9;margin:0 0 10px">هيتحذف معاه كل اللي على الملف ده:</p>'+
-      '<ul style="font-size:.84rem;color:#334155;line-height:1.9;margin:0 0 12px;padding-inline-start:20px">'+
-        '<li>كل جلساته وتقاريره</li>'+
-        '<li>رابط بوابة الأهل بتاعه (الولي مش هيقدر يدخل تاني)</li>'+
-        '<li>ملف الطفل نفسه وإقراره</li>'+
-      '</ul>'+
-      '<p style="font-size:.8rem;color:#991B1B;font-weight:700;margin:0 0 12px">الحذف نهائي ومش ممكن الرجوع فيه.</p>'+
-      '<div style="display:flex;gap:8px">'+
-        '<button class="btn btn-outline btn-sm" style="flex:1" data-onclick="closeKidDeletePanel()">إلغاء</button>'+
-        '<button class="btn btn-primary btn-sm" style="flex:1;background:#B91C1C;border-color:#B91C1C" data-onclick="confirmDeleteKidFile(\''+escTxt(kid.id)+'\')">احذف نهائياً</button>'+
-      '</div>'+
-    '</div>';
-    document.body.appendChild(d);
-};
-window.closeKidDeletePanel=function(){var d=document.getElementById('kid-delete-panel');if(d)d.remove()};
-window.confirmDeleteKidFile=async function(id){
-    const kid=(kids||[]).find(function(k){return String(k.id)===String(id)});
-    if(!kid)return;
-    try{
-        const r=await sb.from('children').delete().eq('id',id);
-        if(r&&r.error)throw r.error;
-    }catch(e){
-        closeKidDeletePanel();
-        return showToast('مقدرناش نحذف الملف: '+((e&&e.message)||'')+' — جرّب تاني أو كلّم الدعم','error');
-    }
-    kids=(kids||[]).filter(function(k){return String(k.id)!==String(id)});
-    closeKidDeletePanel();
-    try{if(typeof renderKidsList==='function')renderKidsList()}catch(e){}
-    try{updateUI()}catch(e){}
-    showToast('✅ اتحذف ملف «'+stripTags(kid.name||'')+'» وكل اللي كان عليه','success');
-};
 // توليد كود جديد قرار متعمّد: تأكيد صريح، وبعدها الكود القديم يبقى لاغي.
 async function rotateParentPin(id){
     const kid=kids.find(k=>k.id===id);if(!kid)return;
@@ -611,9 +570,10 @@ async function handleReceiptUpload(input){
         // Store the private object path only. Admins use createSignedUrl() to view it.
         // الكود والخصم بيتسجلوا مع الطلب؛ السيرفر بيعيد التحقق والحساب في approve_payment_request
         const refFields=(window.rafeeqReferral&&window.rafeeqReferral.paymentFields)?window.rafeeqReferral.paymentFields(amount):{};
-        await sb.from('payment_requests').insert({therapist_id:currentUser.id,email:currentUser.email,amount:amount,plan_type:selectedPlanType,receipt_image_url:fn,status:'pending',...refFields});
+        const{error:insErr}=await sb.from('payment_requests').insert({therapist_id:currentUser.id,email:currentUser.email,amount:amount,plan_type:selectedPlanType,receipt_image_url:fn,status:'pending',...refFields});
+        if(insErr)throw insErr;
         showToast('تم!','success');closeModal('paywall-modal');input.value=''
-    }catch(e){showToast('خطأ في رفع الإيصال','error')}
+    }catch(e){showToast('خطأ في رفع الإيصال: '+String(e&&e.message||'').slice(0,80),'error')}
     finally{if(btn){btn.innerHTML='رفع الإيصال';btn.disabled=false}}
 }
 async function logout(){
@@ -1500,17 +1460,6 @@ function humanError(e){
     if(/Invalid login|invalid_credentials/i.test(m)) return 'الإيميل أو كلمة المرور غلط.';
     return 'تعذر إتمام العملية — جرب تاني.';
 }
-function showAuthError(msg){
-    try{showToast('❌ '+msg,'error')}catch(e){}
-    try{
-        var b=document.getElementById('btn-auth');if(!b)return;
-        var box=document.getElementById('auth-error');
-        if(!box){box=document.createElement('div');box.id='auth-error';
-            box.style.cssText='margin-top:10px;font-size:.85rem;color:#991B1B;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:10px;text-align:center;line-height:1.8';
-            b.parentElement.insertBefore(box,b);}
-        box.textContent=msg;box.style.display='block';
-    }catch(e){}
-}
 function num2(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))});}
 function fmtDay(iso){
     if(!iso) return '—';
@@ -2188,12 +2137,11 @@ async function exportAISReport(){
 function switchAuthMode(m){authMode=m;const tl=document.getElementById('tab-login'),ts=document.getElementById('tab-signup'),btn=document.getElementById('btn-auth'),ng=document.getElementById('name-group'),hint=document.getElementById('auth-hint');if(m==='login'){if(tl){tl.style.background='#fff';tl.style.color='var(--primary)';}if(ts){ts.style.background='transparent';ts.style.color='var(--text-muted)';}if(btn)btn.innerHTML='<i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول';if(ng)ng.style.display='none';if(hint)hint.innerHTML='معندكش حساب؟ اضغط "حساب جديد"'}else{if(ts){ts.style.background='#fff';ts.style.color='var(--primary)';}if(tl){tl.style.background='transparent';tl.style.color='var(--text-muted)';}if(btn)btn.innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء حساب';if(ng)ng.style.display='block';if(hint)hint.innerHTML='✨ <b>14 يوم مجاني</b>'}}
 async function handleAuth(){
     const email=document.getElementById('auth-email').value.trim(),pass=document.getElementById('auth-password').value.trim(),name=document.getElementById('auth-name').value.trim();
-    if(authMode==='signup'){var _emErr=(typeof emailShapeError==='function')?emailShapeError(email):'';if(_emErr)return showAuthError(_emErr);}
-    else if(!email||!email.includes('@'))return showAuthError('الإيميل ده مش مظبوط — شوفه تاني.');
-    if(!pass||pass.length<8)return showAuthError('كلمة المرور قصيرة — 8 حروف على الأقل.');
-    if(!/\d/.test(pass))return showAuthError('كلمة المرور محتاجة رقم على الأقل.');
+    if(authMode==='signup'){var _emErr=(typeof emailShapeError==='function')?emailShapeError(email):'';if(_emErr)return showToast(_emErr,'error');}
+    else if(!email||!email.includes('@'))return showToast('إيميل غير صحيح','error');
+    if(!pass||pass.length<8)return showToast('كلمة المرور 8 أحرف على الأقل','error');
+    if(!/\d/.test(pass))return showToast('لازم رقم واحد على الأقل','error');
     const btn=document.getElementById('btn-auth'),old=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>...';btn.disabled=true;
-    try{var _eb=document.getElementById('auth-error');if(_eb)_eb.style.display='none'}catch(e){}
     try{
         if(authMode==='signup'){
             const dn=name||email.split('@')[0];
@@ -2210,11 +2158,7 @@ async function handleAuth(){
             if(error){if(error.message.includes('Invalid login'))throw new Error('الإيميل أو كلمة المرور غلط');if(error.message.includes('Email not confirmed'))throw new Error('الإيميل مش متفعل');throw error}
             if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);await initApp();showToast('✅ أهلاً بعودتك!','success')}
         }
-    }catch(err){
-        // لو الرسالة عربية فهي رسالة التطبيق نفسها — متتحولش لرسالة عامة.
-        var _m=(err&&/[\u0600-\u06FF]/.test(err.message||''))?err.message:humanError(err);
-        showAuthError(_m);
-    }finally{btn.innerHTML=old;btn.disabled=false}
+    }catch(err){showToast('❌ '+humanError(err),'error')}finally{btn.innerHTML=old;btn.disabled=false}
 }
 
 /* ===== أول جلسة بعد التسجيل: عرض جلسة قبل أي ملف طفل =====
@@ -2223,8 +2167,6 @@ async function handleAuth(){
 function trialOfferOpen(){
     try{
         if(document.getElementById('trial-offer'))return;
-        // متقاطعش الشغل اللي الشخص بيعمله: مفيش عرض فوق تقرير أو جلسة شغالة.
-        try{var _pg=(document.querySelector('.page.active')||{}).id||'';if(/report|session|progress/i.test(_pg))return}catch(e){}
         // العرض هو أول حاجة يشوفها — من غير ما تكون شاشة «أضف طفلك» واقفة وراه
         try{ if(typeof skipOnboarding==='function') skipOnboarding(); }catch(e){}
         var d=document.createElement('div');
