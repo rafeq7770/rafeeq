@@ -2182,6 +2182,7 @@ async function handleAuth(){
     if(!pass||pass.length<8)return showToast('كلمة المرور 8 أحرف على الأقل','error');
     if(!/\d/.test(pass))return showToast('لازم رقم واحد على الأقل','error');
     const btn=document.getElementById('btn-auth'),old=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>...';btn.disabled=true;
+    try{var _eb=document.getElementById('auth-error');if(_eb)_eb.style.display='none'}catch(e){}
     try{
         if(authMode==='signup'){
             const dn=name||email.split('@')[0];
@@ -2198,7 +2199,18 @@ async function handleAuth(){
             if(error){if(error.message.includes('Invalid login'))throw new Error('الإيميل أو كلمة المرور غلط');if(error.message.includes('Email not confirmed'))throw new Error('الإيميل مش متفعل');throw error}
             if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);await initApp();showToast('✅ أهلاً بعودتك!','success')}
         }
-    }catch(err){showToast('❌ '+humanError(err),'error')}finally{btn.innerHTML=old;btn.disabled=false}
+    }catch(err){
+        var _m=humanError(err);
+        showToast('❌ '+_m,'error');
+        // رسالة داخل الشاشة نفسها: التوست مش باين في شاشة الدخول، وفشل صامت بيبان كأن التطبيق واقف.
+        try{
+            var _b=document.getElementById('auth-error');
+            if(!_b){_b=document.createElement('div');_b.id='auth-error';
+                _b.style.cssText='margin-top:10px;font-size:.85rem;color:#991B1B;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:10px;text-align:center;line-height:1.8';
+                btn.parentElement.appendChild(_b);}
+            _b.textContent=_m;_b.style.display='block';
+        }catch(e){}
+    }finally{btn.innerHTML=old;btn.disabled=false}
 }
 
 /* ===== أول جلسة بعد التسجيل: عرض جلسة قبل أي ملف طفل =====
