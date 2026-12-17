@@ -175,7 +175,7 @@
     'هدية': { p: 'assets/words/cards/b306f7eb59.webp', by: 'Creative Tools', src: 'https://www.flickr.com/photos/33907867@N02/5299374697', lic: 'BY 2.0' },
     'مدفع': { p: 'assets/words/cards/1061ca6dd3.webp', by: 'archer10 (Dennis)', src: 'https://www.flickr.com/photos/22490717@N02/4157852485', lic: 'BY-SA 2.0' },
     'قمر': { p: 'assets/words/cards/8cff27f4d3.webp', by: 'darrenprice187', src: 'https://www.flickr.com/photos/100769237@N03/15896364887', lic: 'BY 2.0' },
-    'بيض': { p: 'assets/words/cards/1965440b45.webp', by: '401(K) 2013', src: 'https://www.flickr.com/photos/68751915@N05/6793810655', lic: 'BY-SA 2.0' },
+    'بيض': { p: 'assets/words/cards/713d12c415.webp', by: "Evan-Amos", src: 'https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg', lic: 'Public Domain' },
     'نار': { p: 'assets/words/cards/acde056369.webp', by: 'Energetic Spirit', src: 'https://www.flickr.com/photos/12329264@N07/1419856591', lic: 'BY-SA 2.0' },
     'نافذة': { p: 'assets/words/cards/46eece3448.webp', by: 'Mullica', src: 'https://www.flickr.com/photos/8561516@N08/5459504420', lic: 'BY 2.0' },
     'هاتف': { p: 'assets/words/cards/82e8925741.webp', by: 'plenty.r.', src: 'https://www.flickr.com/photos/13434526@N00/3360322975', lic: 'BY-SA 2.0' },

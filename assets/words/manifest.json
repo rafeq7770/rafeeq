@@ -740,6 +740,17 @@
    "fetched": "2026-12-17",
    "depicts": "مصاصة",
    "bytes": 40870
+  },
+  {
+   "word": "بيض",
+   "file": "assets/words/cards/713d12c415.webp",
+   "source_url": "https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg",
+   "author": "Evan-Amos",
+   "license": "Public Domain",
+   "license_url": "",
+   "fetched": "2026-12-17",
+   "depicts": "بيض",
+   "bytes": 15358
   }
  ]
 }
