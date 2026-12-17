@@ -1,15 +1,15 @@
-/* word-photos.css — كروت الكلمات بالصور (عيّنة صوت /ل/) */
-.word-chip-photo{display:inline-flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:6px;width:92px;box-sizing:border-box;vertical-align:top;text-align:center}
-.word-chip-photo img{width:78px;height:78px;border-radius:10px;object-fit:cover;display:block;background:#F1F5F9}
-.word-chip-photo b{font-size:.8rem;font-weight:800;color:#0F766E;line-height:1.25}
-
-/* الصورة في كارت الجلسة تملأ الكارت (الـemoji بيفضل متوسّط بحشو زي الأول) */
+/* word-photos.css — كروت الكلمات (عيّنة صوت /ل/)
+   عائلة بصرية واحدة: نفس الإطار، نفس القص 1:1، نفس اللابل، ونفس الأرضية
+   الدافية للصورة وللرمز — مفيش حاجة عايمة على أبيض. */
+.word-chip-photo{display:inline-flex;flex-direction:column;align-items:center;gap:6px;background:#FFFBF5;border:1px solid #EFE3D3;border-radius:14px;padding:6px;width:92px;box-sizing:border-box;vertical-align:top;text-align:center;box-shadow:0 1px 2px rgba(15,118,110,.06)}
+.word-chip-photo img{width:78px;height:78px;border-radius:10px;object-fit:cover;display:block;background:#FFFBF5}
+.word-chip-photo b{font-size:.78rem;font-weight:800;color:#0F766E;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.word-chip-photo.word-chip-icon img{object-fit:contain;padding:9px;background:#FFFBF5}
+.content-page .word-chip.word-chip-photo{background:#FFFBF5;border:1px solid #EFE3D3;color:#0F766E;padding:6px}
+.content-page .word-grid .word-chip-photo{width:100%}
+.content-page .word-grid .word-chip-photo img{width:100%;height:auto;aspect-ratio:1/1}
 .word-image-container img.word-photo-fill,
-#session-game .word-image-container img.word-photo-fill{padding:0;object-fit:cover;background:#fff}
-
-/* كارت الإيموجي بقى SVG محلي: يتوسّط بحشو ثابت ومفيش اعتماد على خط الجهاز */
+#session-game .word-image-container img.word-photo-fill{padding:0;object-fit:cover;background:#FFFBF5}
 .word-image-container img.word-emoji-fill,
-#session-game .word-image-container img.word-emoji-fill{padding:12%;object-fit:contain;background:#F8FAFC}
-
-/* أيقونات الواجهة من الحزمة المحلية */
+#session-game .word-image-container img.word-emoji-fill{padding:12%;object-fit:contain;background:#FFFBF5}
 .ui-emoji{width:1.1em;height:1.1em;display:inline-block;vertical-align:-0.18em}

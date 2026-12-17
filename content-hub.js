@@ -56,7 +56,9 @@
         var word = (w && w.w) ? w.w : w;
         var photo = (typeof wordPhotoFor === 'function') ? wordPhotoFor(word) : null;
         if (photo) return '<span class="word-chip-photo"><img src="' + E(photo) + '" alt="' + E(word) + '" loading="lazy" decoding="async" width="78" height="78"><b>' + E(word) + '</b></span>';
-        return '<span style="background:#f0fdfa;color:#0F766E;padding:4px 9px;border-radius:9px;font-weight:700">' + E((w && w.e) || '') + ' ' + E(word) + '</span>';
+        var em = (typeof getTwemojiUrl === 'function' && w && w.e) ? getTwemojiUrl(w.e) : '';
+        if (em) return '<span class="word-chip-photo word-chip-icon"><img src="' + E(em) + '" alt="' + E(word) + '" loading="lazy" decoding="async" width="78" height="78"><b>' + E(word) + '</b></span>';
+        return '<span class="word-chip-photo word-chip-icon"><b>' + E(word) + '</b></span>';
       }).join('') + '</div>';
   }
   function renderWords() {

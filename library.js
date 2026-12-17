@@ -115,7 +115,9 @@ function renderBook(){
 function wordChipHTML(w){
   const photo = (typeof wordPhotoFor === 'function') ? wordPhotoFor(w.w) : null;
   if(photo) return `<div class="word-chip word-chip-photo"><img src="${photo}" alt="${w.w}" loading="lazy" decoding="async" width="78" height="78"><b>${w.w}</b></div>`;
-  return `<div class="word-chip">${w.e} ${w.w}</div>`;
+  const em = (typeof getTwemojiUrl === 'function' && w.e) ? getTwemojiUrl(w.e) : '';
+  if(em) return `<div class="word-chip word-chip-photo word-chip-icon"><img src="${em}" alt="${w.w}" loading="lazy" decoding="async" width="78" height="78"><b>${w.w}</b></div>`;
+  return `<div class="word-chip word-chip-photo word-chip-icon"><b>${w.w}</b></div>`;
 }
 
 function renderWords(){
