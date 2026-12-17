@@ -9,6 +9,7 @@
 /* شبكة المكتبة: صفوف تملأ من اليمين للشمال وكروت بعرض ثابت — مفيش خلايا فاضية */
 .content-page .word-grid.word-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;justify-content:flex-start}
 .content-page .word-grid .word-chip-photo{width:92px;flex:0 0 auto;margin:0}
+.wg-pos{font-style:normal;font-size:.62rem;font-weight:700;color:#94A3B8;display:block;margin-top:1px;line-height:1}
 .word-image-container img.word-photo-fill,
 #session-game .word-image-container img.word-photo-fill{padding:0;object-fit:cover;background:#FFFBF5}
 .word-image-container img.word-emoji-fill,

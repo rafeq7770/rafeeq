@@ -112,12 +112,13 @@ function renderBook(){
   `).join('');
 }
 
-function wordChipHTML(w){
+const POS_LABEL = { word_first: 'أول', word_mid: 'وسط', word_last: 'آخر' };
+function wordChipHTML(w, withPos){
   const photo = (typeof wordPhotoFor === 'function') ? wordPhotoFor(w.w) : null;
-  if(photo) return `<div class="word-chip word-chip-photo"><img src="${photo}" alt="${w.w}" loading="lazy" decoding="async" width="78" height="78"><b>${w.w}</b></div>`;
+  if(photo) return `<div class="word-chip word-chip-photo"><img src="${photo}" alt="${w.w}" loading="lazy" decoding="async" width="78" height="78"><b>${w.w}</b>${withPos && POS_LABEL[w.p] ? `<i class="wg-pos">${POS_LABEL[w.p]}</i>` : ''}</div>`;
   const em = (typeof getTwemojiUrl === 'function' && w.e) ? getTwemojiUrl(w.e) : '';
-  if(em) return `<div class="word-chip word-chip-photo word-chip-icon"><img src="${em}" alt="${w.w}" loading="lazy" decoding="async" width="78" height="78"><b>${w.w}</b></div>`;
-  return `<div class="word-chip word-chip-photo word-chip-icon"><b>${w.w}</b></div>`;
+  if(em) return `<div class="word-chip word-chip-photo word-chip-icon"><img src="${em}" alt="${w.w}" loading="lazy" decoding="async" width="78" height="78"><b>${w.w}</b>${withPos && POS_LABEL[w.p] ? `<i class="wg-pos">${POS_LABEL[w.p]}</i>` : ''}</div>`;
+  return `<div class="word-chip word-chip-photo word-chip-icon"><b>${w.w}</b>${withPos && POS_LABEL[w.p] ? `<i class="wg-pos">${POS_LABEL[w.p]}</i>` : ''}</div>`;
 }
 
 function renderWords(){
@@ -127,9 +128,8 @@ function renderWords(){
     const mid = words.filter(w => w.p === 'word_mid');
     const last = words.filter(w => w.p === 'word_last');
     html += `<h3>حرف /${sound}/ — ${(PHONEME_ATLAS[sound] && PHONEME_ATLAS[sound].n) || ''}</h3>`;
-    if(first.length) html += `<p><strong>أول الكلمة:</strong></p><div class="word-grid">${first.map(wordChipHTML).join('')}</div>`;
-    if(mid.length) html += `<p><strong>وسط الكلمة:</strong></p><div class="word-grid">${mid.map(wordChipHTML).join('')}</div>`;
-    if(last.length) html += `<p><strong>آخر الكلمة:</strong></p><div class="word-grid">${last.map(wordChipHTML).join('')}</div>`;
+    // صف واحد لكل حرف: الموضع مكتوب على الكارت نفسه، فالصفوف بتتملّى من غير خلايا فاضية
+    html += `<div class="word-grid">${[...first, ...mid, ...last].map(w => wordChipHTML(w, true)).join('')}</div>`;
   }
   html += `<h2>💡 كلمات يومية إضافية</h2><p>كلمات من حياة الطفل اليومية — استخدمها في الجلسات الطبيعية.</p>`;
   for(const [sound, words] of Object.entries(DAILY_WORDS)){
