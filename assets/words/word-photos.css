@@ -4,7 +4,7 @@
 .word-chip-photo{display:inline-flex;flex-direction:column;align-items:center;gap:6px;background:#FFFBF5;border:1px solid #EFE3D3;border-radius:14px;padding:6px;width:92px;box-sizing:border-box;vertical-align:top;text-align:center;box-shadow:0 1px 2px rgba(15,118,110,.06)}
 .word-chip-photo img{width:78px;height:78px;border-radius:10px;object-fit:cover;display:block;background:#FFFBF5}
 .word-chip-photo b{font-size:.78rem;font-weight:800;color:#0F766E;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.word-chip-photo.word-chip-icon img{object-fit:contain;padding:9px;background:#FFFBF5}
+.word-chip-photo.word-chip-icon img{object-fit:contain;padding:13px;background:#FFFBF5}
 .content-page .word-chip.word-chip-photo{background:#FFFBF5;border:1px solid #EFE3D3;color:#0F766E;padding:6px}
 .content-page .word-grid .word-chip-photo{width:100%}
 .content-page .word-grid .word-chip-photo img{width:100%;height:auto;aspect-ratio:1/1}
