@@ -2207,7 +2207,7 @@ async function handleAuth(){
             var _b=document.getElementById('auth-error');
             if(!_b){_b=document.createElement('div');_b.id='auth-error';
                 _b.style.cssText='margin-top:10px;font-size:.85rem;color:#991B1B;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:10px;text-align:center;line-height:1.8';
-                btn.parentElement.appendChild(_b);}
+                btn.parentElement.insertBefore(_b,btn);}
             _b.textContent=_m;_b.style.display='block';
         }catch(e){}
     }finally{btn.innerHTML=old;btn.disabled=false}
