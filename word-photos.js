@@ -91,7 +91,7 @@
     'عين': { p: 'assets/words/cards/6fbf5a3d46.webp', by: 'Emilio_13', src: 'https://www.flickr.com/photos/58748148@N08/6862586191', lic: 'BY-SA 2.0' },
     'معكرونة': { p: 'assets/words/cards/701ff8a7b6.webp', by: 'junyaogura', src: 'https://www.flickr.com/photos/73344268@N00/5070928771', lic: 'BY 2.0' },
     'غزال': { p: 'assets/words/cards/57bbc41163.webp', by: 'Martin Svedén', src: 'https://www.flickr.com/photos/27542001@N05/4538953021', lic: 'BY 2.0' },
-    'مفتاح': { p: 'assets/words/cards/52a33b571e.webp', by: '', src: 'https://collections.museumsvictoria.com.au/items/258992', lic: 'BY 4.0' },
+    'مفتاح': { p: 'assets/words/cards/ddd3455823.webp', by: "Richard-G", src: 'https://www.flickr.com/photos/19579419@N00/3549285383', lic: 'CC BY' },
     'تلفون': { p: 'assets/words/cards/7371a16e4b.webp', by: 'Images_of_Money', src: 'https://www.flickr.com/photos/59937401@N07/5856572477', lic: 'BY 2.0' },
     'كرسي': { p: 'assets/words/cards/d4727d0473.webp', by: 'hellethom', src: 'https://www.flickr.com/photos/96356427@N00/3580505831', lic: 'BY 2.0' },
     'كوباية': { p: 'assets/words/cards/741575417b.webp', by: 'insidious_plots', src: 'https://www.flickr.com/photos/70928775@N00/4719142040', lic: 'BY 2.0' },

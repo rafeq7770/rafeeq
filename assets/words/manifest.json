@@ -533,6 +533,18 @@
       "search_term": "mallard duck",
       "depicts": "بطة خضراء على الماية",
       "bytes": 12840
+    },
+    {
+      "word": "مفتاح",
+      "file": "assets/words/cards/ddd3455823.webp",
+      "source_url": "https://www.flickr.com/photos/19579419@N00/3549285383",
+      "author": "Richard-G",
+      "license": "BY",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "fetched": "2026-12-17",
+      "search_term": "door key metal",
+      "depicts": "مفتاحين معدنيين على أرضية داكنة",
+      "bytes": 22822
     }
   ],
   "not_replaced": [

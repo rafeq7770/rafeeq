@@ -6,8 +6,9 @@
 .word-chip-photo b{font-size:.78rem;font-weight:800;color:#0F766E;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .word-chip-photo.word-chip-icon img{object-fit:contain;padding:13px;background:#FFFBF5}
 .content-page .word-chip.word-chip-photo{background:#FFFBF5;border:1px solid #EFE3D3;color:#0F766E;padding:6px}
-.content-page .word-grid .word-chip-photo{width:100%}
-.content-page .word-grid .word-chip-photo img{width:100%;height:auto;aspect-ratio:1/1}
+/* شبكة المكتبة: صفوف تملأ من اليمين للشمال وكروت بعرض ثابت — مفيش خلايا فاضية */
+.content-page .word-grid.word-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;justify-content:flex-start}
+.content-page .word-grid .word-chip-photo{width:92px;flex:0 0 auto;margin:0}
 .word-image-container img.word-photo-fill,
 #session-game .word-image-container img.word-photo-fill{padding:0;object-fit:cover;background:#FFFBF5}
 .word-image-container img.word-emoji-fill,
