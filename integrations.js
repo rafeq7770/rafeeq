@@ -515,7 +515,9 @@
     if (eb.substitution > 0) errList.push('إبدال (' + eb.substitution + ')');
     if (eb.omission > 0) errList.push('حذف (' + eb.omission + ')');
     if (eb.distortion > 0) errList.push('تشويه (' + eb.distortion + ')');
-    var errText = errList.length ? errList.join(' | ') : 'لا توجد أخطاء مسجلة';
+    var _errTotal = (sp && typeof sp.error === 'number') ? sp.error : 0;
+    var errText = errList.length ? errList.join(' | ')
+      : (_errTotal > 0 ? ('خطأ بدون تحديد نوع (' + _errTotal + ')') : 'لا توجد أخطاء مسجلة');
     var hw = (nonMastery && typeof homeworkFor === 'function')
       ? { sound: sound, text: homeworkFor(sound, level), chips: [] }
       : homework(kid);
