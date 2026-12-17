@@ -2200,7 +2200,7 @@ async function handleAuth(){
             if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);await initApp();showToast('✅ أهلاً بعودتك!','success')}
         }
     }catch(err){
-        var _m=humanError(err);
+        var _m=(err&&/invalid login|invalid credentials/i.test(err.message||''))?'الإيميل أو كلمة المرور غلط':humanError(err);
         showToast('❌ '+_m,'error');
         // رسالة داخل الشاشة نفسها: التوست مش باين في شاشة الدخول، وفشل صامت بيبان كأن التطبيق واقف.
         try{
