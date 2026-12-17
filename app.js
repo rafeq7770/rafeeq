@@ -1500,6 +1500,17 @@ function humanError(e){
     if(/Invalid login|invalid_credentials/i.test(m)) return 'الإيميل أو كلمة المرور غلط.';
     return 'تعذر إتمام العملية — جرب تاني.';
 }
+function showAuthError(msg){
+    try{showToast('❌ '+msg,'error')}catch(e){}
+    try{
+        var b=document.getElementById('btn-auth');if(!b)return;
+        var box=document.getElementById('auth-error');
+        if(!box){box=document.createElement('div');box.id='auth-error';
+            box.style.cssText='margin-top:10px;font-size:.85rem;color:#991B1B;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:10px;text-align:center;line-height:1.8';
+            b.parentElement.insertBefore(box,b);}
+        box.textContent=msg;box.style.display='block';
+    }catch(e){}
+}
 function num2(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))});}
 function fmtDay(iso){
     if(!iso) return '—';
@@ -2177,10 +2188,10 @@ async function exportAISReport(){
 function switchAuthMode(m){authMode=m;const tl=document.getElementById('tab-login'),ts=document.getElementById('tab-signup'),btn=document.getElementById('btn-auth'),ng=document.getElementById('name-group'),hint=document.getElementById('auth-hint');if(m==='login'){if(tl){tl.style.background='#fff';tl.style.color='var(--primary)';}if(ts){ts.style.background='transparent';ts.style.color='var(--text-muted)';}if(btn)btn.innerHTML='<i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول';if(ng)ng.style.display='none';if(hint)hint.innerHTML='معندكش حساب؟ اضغط "حساب جديد"'}else{if(ts){ts.style.background='#fff';ts.style.color='var(--primary)';}if(tl){tl.style.background='transparent';tl.style.color='var(--text-muted)';}if(btn)btn.innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء حساب';if(ng)ng.style.display='block';if(hint)hint.innerHTML='✨ <b>14 يوم مجاني</b>'}}
 async function handleAuth(){
     const email=document.getElementById('auth-email').value.trim(),pass=document.getElementById('auth-password').value.trim(),name=document.getElementById('auth-name').value.trim();
-    if(authMode==='signup'){var _emErr=(typeof emailShapeError==='function')?emailShapeError(email):'';if(_emErr)return showToast(_emErr,'error');}
-    else if(!email||!email.includes('@'))return showToast('إيميل غير صحيح','error');
-    if(!pass||pass.length<8)return showToast('كلمة المرور 8 أحرف على الأقل','error');
-    if(!/\d/.test(pass))return showToast('لازم رقم واحد على الأقل','error');
+    if(authMode==='signup'){var _emErr=(typeof emailShapeError==='function')?emailShapeError(email):'';if(_emErr)return showAuthError(_emErr);}
+    else if(!email||!email.includes('@'))return showAuthError('إيميل غير صحيح');
+    if(!pass||pass.length<8)return showAuthError('كلمة المرور 8 أحرف على الأقل');
+    if(!/\d/.test(pass))return showAuthError('لازم رقم واحد على الأقل');
     const btn=document.getElementById('btn-auth'),old=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>...';btn.disabled=true;
     try{var _eb=document.getElementById('auth-error');if(_eb)_eb.style.display='none'}catch(e){}
     try{
@@ -2202,15 +2213,7 @@ async function handleAuth(){
     }catch(err){
         // لو الرسالة عربية فهي رسالة التطبيق نفسها — متتحولش لرسالة عامة.
         var _m=(err&&/[\u0600-\u06FF]/.test(err.message||''))?err.message:humanError(err);
-        showToast('❌ '+_m,'error');
-        // رسالة داخل الشاشة نفسها: التوست مش باين في شاشة الدخول، وفشل صامت بيبان كأن التطبيق واقف.
-        try{
-            var _b=document.getElementById('auth-error');
-            if(!_b){_b=document.createElement('div');_b.id='auth-error';
-                _b.style.cssText='margin-top:10px;font-size:.85rem;color:#991B1B;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:10px;text-align:center;line-height:1.8';
-                btn.parentElement.insertBefore(_b,btn);}
-            _b.textContent=_m;_b.style.display='block';
-        }catch(e){}
+        showAuthError(_m);
     }finally{btn.innerHTML=old;btn.disabled=false}
 }
 
