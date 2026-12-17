@@ -509,6 +509,30 @@
       "search_term": "soccer ball",
       "depicts": "soccer ball",
       "bytes": 15232
+    },
+    {
+      "word": "عنب",
+      "file": "assets/words/cards/49d1dc6e4e.webp",
+      "source_url": "https://www.flickr.com/photos/132795455@N08/22111478661",
+      "author": "Image Catalog",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "fetched": "2026-12-17",
+      "search_term": "purple grapes",
+      "depicts": "عنقود عنب بنفسجي على الشجرة",
+      "bytes": 21504
+    },
+    {
+      "word": "بطة",
+      "file": "assets/words/cards/0506810906.webp",
+      "source_url": "https://www.flickr.com/photos/22490717@N02/27491533876",
+      "author": "archer10 (Dennis)",
+      "license": "BY-SA",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "fetched": "2026-12-17",
+      "search_term": "mallard duck",
+      "depicts": "بطة خضراء على الماية",
+      "bytes": 12840
     }
   ],
   "not_replaced": [
