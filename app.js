@@ -434,6 +434,47 @@ window.revokeParentToken=async function(id){
         openParentLinkPanel(id);
     }catch(e){showToast('تعذر الإلغاء: '+(e.message||''),'error')}
 };
+// حذف ملف الطفل: تأكيد باسم الطفل، وبعدها حذف نهائي من السيرفر.
+window.deleteKidFile=function(id){
+    const kid=(kids||[]).find(function(k){return String(k.id)===String(id)});
+    if(!kid)return;
+    if(currentUser&&currentUser.id==='demo-user')return showToast('وضع العرض — الحذف بيتنفذ على السيرفر','info');
+    const old=document.getElementById('kid-delete-panel');if(old)old.remove();
+    const d=document.createElement('div');
+    d.id='kid-delete-panel';d.className='modal-overlay active';d.style.zIndex='99997';
+    d.innerHTML='<div class="modal-content" style="max-width:420px;text-align:right">'+
+      '<h3 style="margin:0 0 8px">حذف ملف «'+escTxt(kid.name||'')+'»؟</h3>'+
+      '<p style="font-size:.86rem;color:#334155;line-height:1.9;margin:0 0 10px">هيتحذف معاه كل اللي على الملف ده:</p>'+
+      '<ul style="font-size:.84rem;color:#334155;line-height:1.9;margin:0 0 12px;padding-inline-start:20px">'+
+        '<li>كل جلساته وتقاريره</li>'+
+        '<li>رابط بوابة الأهل بتاعه (الولي مش هيقدر يدخل تاني)</li>'+
+        '<li>ملف الطفل نفسه وإقراره</li>'+
+      '</ul>'+
+      '<p style="font-size:.8rem;color:#991B1B;font-weight:700;margin:0 0 12px">الحذف نهائي ومش ممكن الرجوع فيه.</p>'+
+      '<div style="display:flex;gap:8px">'+
+        '<button class="btn btn-outline btn-sm" style="flex:1" data-onclick="closeKidDeletePanel()">إلغاء</button>'+
+        '<button class="btn btn-primary btn-sm" style="flex:1;background:#B91C1C;border-color:#B91C1C" data-onclick="confirmDeleteKidFile(\''+escTxt(kid.id)+'\')">احذف نهائياً</button>'+
+      '</div>'+
+    '</div>';
+    document.body.appendChild(d);
+};
+window.closeKidDeletePanel=function(){var d=document.getElementById('kid-delete-panel');if(d)d.remove()};
+window.confirmDeleteKidFile=async function(id){
+    const kid=(kids||[]).find(function(k){return String(k.id)===String(id)});
+    if(!kid)return;
+    try{
+        const r=await sb.from('children').delete().eq('id',id);
+        if(r&&r.error)throw r.error;
+    }catch(e){
+        closeKidDeletePanel();
+        return showToast('مقدرناش نحذف الملف: '+((e&&e.message)||'')+' — جرّب تاني أو كلّم الدعم','error');
+    }
+    kids=(kids||[]).filter(function(k){return String(k.id)!==String(id)});
+    closeKidDeletePanel();
+    try{if(typeof renderKidsList==='function')renderKidsList()}catch(e){}
+    try{updateUI()}catch(e){}
+    showToast('✅ اتحذف ملف «'+stripTags(kid.name||'')+'» وكل اللي كان عليه','success');
+};
 // توليد كود جديد قرار متعمّد: تأكيد صريح، وبعدها الكود القديم يبقى لاغي.
 async function rotateParentPin(id){
     const kid=kids.find(k=>k.id===id);if(!kid)return;
