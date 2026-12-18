@@ -115,7 +115,7 @@ function emailShapeError(email){
     var labels=dom.split('.');
     if(labels.length<2)return 'الإيميل ناقصه الجزء الأخير بعد النقطة، زي gmail.com.';
     var tld=labels[labels.length-1];
-    if(!/^[A-Za-z]{2,24}$/.test(tld))try{console.warn('[rafeeq] email tld invalid:',tld)}catch(_){};return 'الإيميل ده مش مظبوط — شوفه تاني، غالباً فيه حرف زيادة أو ناقص.';
+    if(!/^[A-Za-z]{2,24}$/.test(tld)){try{console.warn('[rafeeq] email tld invalid:',tld)}catch(_){};return 'الإيميل ده مش مظبوط — شوفه تاني، غالباً فيه حرف زيادة أو ناقص.';}
     for(var i=0;i<labels.length;i++){
         if(!/^[A-Za-z0-9-]{1,63}$/.test(labels[i]))return 'الإيميل فيه حرف مش مسموح — شوفه تاني.';
     }
