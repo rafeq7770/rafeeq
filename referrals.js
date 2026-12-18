@@ -93,12 +93,9 @@
 
   // بيرجّع أجزاء النص: strings && {code:'X'}
   function noteParts() {
-    if (!state.partner) return null;
+    // بنعرض الخصم بس لو ده حساب جديد جاي بالكود && لسه ما دفعش
+    if (!state.partner || !discountLive()) return null;
     var base = planPrice('pro');
-    if (!discountLive()) {
-      return ['كود ', { code: state.partner.code },
-        ' (' + state.partner.name + ') مسجّل — الخصم على أول دفعة بس، وانت عندك دفعة معتمدة قبل كده.'];
-    }
     var pr = pricing(base);
     return ['🎁 كود ', { code: state.partner.code },
       ' — خصم ' + pr.discount + '% على أول دفعة: ' + money(pr.net) + ' ج بدل ' + money(base) +
@@ -493,6 +490,7 @@
     bound: function () { return state.bound; },
     partner: function () { return state.partner; },
     setCode: setCode,
+    refreshPartner: fetchPartner,
     pricing: pricing,
     refreshPaywall: refreshPaywall,
     bindAfterAuth: bindAfterAuth,

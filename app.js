@@ -2178,7 +2178,8 @@ async function handleAuth(){
         }else{
             const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
             if(error){if(error.message.includes('Invalid login'))throw new Error('الإيميل أو كلمة المرور غلط');if(error.message.includes('Email not confirmed'))throw new Error('الإيميل مش متفعل');throw error}
-            if(data.session){currentUser=data.user;if(window.rafeeqReferral)await window.rafeeqReferral.bindAfterAuth(email);await initApp();showToast('✅ أهلاً بعودتك!','success')}
+            // الإسناد بيحصل وقت إنشاء الحساب بس — دخول بكود في اللينك ما بيربطش حساب قديم بحد
+            if(data.session){currentUser=data.user;await initApp();if(window.rafeeqReferral&&window.rafeeqReferral.refreshPartner)window.rafeeqReferral.refreshPartner();showToast('✅ أهلاً بعودتك!','success')}
         }
     }catch(err){showToast('❌ '+humanError(err),'error')}finally{btn.innerHTML=old;btn.disabled=false}
 }
